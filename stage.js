@@ -171,7 +171,12 @@ export function createStage(scene, onPose) {
   function paint(now) {
     requestAnimationFrame(paint)
     if (!init || document.hidden || now - last < 15) return
-    if (document.querySelector('dialog[open]') && cast.classList.contains('rigged')) return
+    if (
+      !scene.closest('.nightCall') &&
+      document.querySelector('dialog[open]') &&
+      cast.classList.contains('rigged')
+    )
+      return
     const dt = Math.min(0.067, (now - last) / 1000)
     last = now
     const still = motionOff(),

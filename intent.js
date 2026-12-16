@@ -19,6 +19,12 @@ export function directAnswer(s, raw, recent) {
     return hit(
       prev ? '你刚才说的是「' + prev.slice(0, 65) + '」。' : '这次见面，你还没跟我说起上回的事。',
     )
+  if (!y && /你(?:今年)?(?:多大|几岁)|你的?年龄/.test(t)) return hit('我今年二十四岁。')
+  if (!y && /你(?:有)?多高|你的?身高/.test(t)) return hit('一米八六。书架顶上的书，叫我来拿就好。')
+  if (!y && /你的?\s*mbti|你是什么人格/i.test(t))
+    return hit('INFP。看本书能走神好几回，想象自己住在故事里。')
+  if (!y && /你(?:是做什么|做什么工作|在哪.*上班|的职业)/.test(t))
+    return hit('我在海边的旧书店当店员。靠窗那排书归我整理。')
   if (/你(?:的名字|叫什么|是谁)|怎么称呼你/.test(t))
     return hit(y ? '我叫树年！树叶的树，年轮的年。' : '我叫树年。树木的树，年岁的年。')
   if (/我叫(什么|啥)|我的名字|我是谁/.test(t))

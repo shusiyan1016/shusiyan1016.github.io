@@ -7,15 +7,16 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"
     />
     <meta name="theme-color" content="#fcf7ec" />
-    <link rel="icon" href="./assets/window.webp" />
-    <title>今天也很黏人 · 1.6</title>
+    <link rel="icon" type="image/png" href="./assets/icon.png" />
+    <link rel="apple-touch-icon" href="./assets/icon.png" />
+    <title>今天也很黏人 · 1.7</title>
     <link rel="stylesheet" href="./style.css" />
     <link rel="stylesheet" href="./light.css" />
     <link rel="stylesheet" href="./sunset.css" />
     <script defer src="./live/purismcore.js"></script>
     <script type="module" src="./app.js"></script>
   </head>
-  <body>
+  <body class="booting">
     <main id="game" class="adult" aria-label="今天也很黏人">
       <div id="scene">
         <div id="cast"></div>
@@ -86,21 +87,27 @@
       <span id="accept" hidden>松手给我吧</span>
     </main>
     <dialog id="intro" aria-label="初见树年">
+      <button type="button" id="music"></button>
       <form id="meet">
-        <div class="frontispiece"><span>树 年　 /　初 见</span></div>
         <section>
           <small>来 自 海 边 的 邀 请</small>
-          <h1>今天也很黏人</h1>
+          <h1 aria-label="今天也很黏人 · A Little Closer"></h1>
           <p>“我叫树年。窗边给你留了个位子，想聊聊今天的事吗？”</p>
-          <p>轻碰他的发梢，或送他一束花。点开手机和他聊聊。那张票根里，藏着一场海边的约会。</p>
+
           <label for="nickname">希望树年怎么称呼你？</label>
           <input id="nickname" maxlength="12" placeholder="user" autocomplete="off" />
-          <button id="enter" value="enter">坐到他身边</button>
+          <button id="enter" value="enter">进入游戏</button>
           <small
             >称呼可修改。私聊与留言会在服务开启时发送给 DeepSeek，听写与朗读由硅基流动处理。</small
           >
         </section>
       </form>
+      <section id="passage" hidden role="status">
+        <div>
+          <p>嘘，树年在窗边等你。</p>
+          <progress aria-label="准备书房" max="4" value="0"></progress>
+        </div>
+      </section>
     </dialog>
     <dialog id="story" aria-label="牵住落日 剧情"></dialog>
     <dialog id="viewer"></dialog>

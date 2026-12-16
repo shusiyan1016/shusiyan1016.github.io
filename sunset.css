@@ -651,3 +651,414 @@ body:has(#phone[open]) #panel::backdrop {
     padding: 6px;
   }
 }
+
+#story .nightCall {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(140deg, #433334eb, #644531db),
+    url(assets/room.webp) center/cover;
+}
+.callScreen {
+  --room: url(assets/room.webp);
+  width: min(100%, 520px);
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  color: #fff6df;
+  background:
+    linear-gradient(#412a25d9, #291616ad),
+    url(assets/room.webp) center/cover;
+}
+.ringing .callScreen:before {
+  content: '';
+  width: clamp(86px, 19dvh, 156px);
+  aspect-ratio: 1;
+  position: absolute;
+  left: 50%;
+  top: 31%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: url(assets/adult.webp) center/cover;
+  box-shadow:
+    0 0 0 1px #fff2d6,
+    0 0 0 14px #fff4e417,
+    0 0 0 30px #fff4e40a;
+}
+.callScreen #scene {
+  position: absolute;
+  inset: 0 auto auto 50%;
+  transform: translate(-50%, 0);
+  height: 110%;
+  max-height: none;
+  width: auto;
+  aspect-ratio: 1671/941;
+  pointer-events: none;
+  filter: saturate(0.9) brightness(0.94);
+}
+.callScreen:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#2a120d85, transparent 26%, transparent 50%, #260f0be8 88%);
+  pointer-events: none;
+}
+.callScreen .caller,
+.callCaption {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  text-align: center;
+  padding-inline: 20px;
+  text-shadow: 0 2px 8px #331807;
+}
+.callScreen .caller {
+  top: max(24px, env(safe-area-inset-top));
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  font-size: 14px;
+}
+.callScreen .caller strong {
+  font-size: 20px;
+  letter-spacing: 0.1em;
+}
+.ringing .caller {
+  top: 48%;
+  gap: 14px;
+}
+.ringing .caller strong {
+  font-size: 28px;
+}
+.callCaption {
+  bottom: max(5dvh, env(safe-area-inset-bottom));
+  display: grid;
+  gap: 14px;
+}
+.callCaption p {
+  font-size: 17px;
+  line-height: 1.75;
+  margin: 0;
+  text-align: left;
+}
+.callCaption small {
+  color: #ffe2a9;
+  letter-spacing: 0.13em;
+}
+.callActions {
+  display: grid;
+  gap: 10px;
+}
+.callActions button,
+.caller button {
+  min-height: 44px;
+  border-radius: 24px;
+  border: 1px solid #fff7;
+  color: inherit;
+  background: #38211c80;
+}
+.callActions .answerCall {
+  color: #643820;
+  background: #fff5e3;
+}
+.caller :is(.hang, .speakerToggle) {
+  position: absolute;
+  right: 14px;
+  top: 0;
+  padding: 0 16px;
+  background: #b34036;
+  color: white;
+}
+.caller .speakerToggle {
+  left: 14px;
+  right: auto;
+  background: #3e2918ac;
+}
+.caller .speakerToggle[aria-pressed='true'] {
+  background: #736f4e;
+}
+.ringing .callActions {
+  display: flex;
+  justify-content: space-around;
+  margin-bottom: 5dvh;
+}
+.ringing .callActions button {
+  width: 104px;
+  min-height: 52px;
+  color: white;
+}
+.ringing .callActions .pick {
+  background: #307458;
+}
+.ringing .callActions .decline {
+  background: #a93c31;
+}
+#viewer .replayCall {
+  display: inline-block;
+  margin-left: 8px;
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  .callScreen {
+    width: 100%;
+  }
+  .nightCall:not(.ringing) #scene {
+    left: 28%;
+    height: 136%;
+  }
+  .nightCall:not(.ringing) .callCaption {
+    left: 48%;
+    bottom: 10%;
+    background: #35170f90;
+    padding: 14px;
+  }
+  .ringing .caller {
+    top: 49%;
+    gap: 2px;
+  }
+  .ringing .callCaption {
+    bottom: 3%;
+    gap: 4px;
+  }
+}
+
+.booting #game {
+  visibility: hidden;
+}
+body.booting {
+  background: #fff2de url(assets/launch.png) center/cover;
+}
+#intro[open] {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border-radius: 0;
+  border: none;
+  background:
+    linear-gradient(90deg, #fff4e8a0, transparent 63%),
+    url(assets/launch.png) 65% center/cover #fcf3e4;
+  margin: 0;
+  color: #512e1a;
+  padding: 0;
+}
+#intro #meet {
+  min-height: 100%;
+  display: flex;
+  width: 55%;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  line-height: 1.6;
+}
+#intro #meet section {
+  padding: 40px 8% 24px;
+  width: 100%;
+}
+#meet h1 {
+  width: 100%;
+  aspect-ratio: 3;
+  background: url(assets/logo.png) center/contain no-repeat;
+  margin: 12px auto 24px;
+}
+#meet section small:first-child {
+  font-size: 13px;
+  color: #8b582d;
+  letter-spacing: 0.36em;
+}
+#meet p {
+  font-size: clamp(14px, 1.2vw, 18px);
+  text-wrap: balance;
+}
+#meet label {
+  margin: 24px auto 8px;
+}
+#meet #nickname,
+#meet #enter {
+  width: min(342px, 92%);
+  margin: auto;
+  border-radius: 28px;
+  height: 48px;
+  text-align: center;
+}
+#meet #nickname {
+  border-color: #a3653566;
+  font-size: 16px;
+  background: #fffaf3bd;
+}
+#intro #meet #enter {
+  margin: 14px auto 20px;
+  font-weight: 600;
+  outline: none;
+  background: linear-gradient(105deg, #995128, #ae7040 52%, #955126);
+  box-shadow:
+    0 5px 18px #9a4f1833,
+    inset 0 0 0 2px #ffe2b570;
+}
+#intro #meet #enter:focus-visible {
+  outline: 2px solid #a65e26;
+  outline-offset: 4px;
+}
+#meet #enter:before,
+#meet #enter:after {
+  content: '　✦　';
+  color: #ffdb99;
+}
+#meet small:last-child {
+  max-width: 380px;
+  margin: auto;
+  color: #654431;
+  text-shadow: 0 0 5px white;
+}
+#music {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  right: 20px;
+  min-height: 42px;
+  background: #4025178a;
+  border: 1px solid #fff6e5b3;
+  color: ivory;
+  backdrop-filter: blur(8px);
+  border-radius: 24px;
+  padding: 0 16px;
+  z-index: 1;
+  font-size: 13px;
+}
+#passage:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  background: url(assets/load.png) center/cover #ffedd6;
+  z-index: 3;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  animation: softOpen 0.36s ease;
+}
+#intro:has(#passage:not([hidden])) :is(#meet, #music) {
+  visibility: hidden;
+}
+#passage div {
+  margin-bottom: max(10dvh, env(safe-area-inset-bottom));
+  width: min(300px, 70vw);
+  text-align: center;
+  letter-spacing: 0.14em;
+}
+#passage progress {
+  display: block;
+  width: 100%;
+  height: 4px;
+  appearance: none;
+  border: none;
+  background: #e6c697;
+}
+#passage progress::-webkit-progress-bar {
+  background: #ddc2a070;
+}
+#passage progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #aa6e38, #e4af5b);
+  transition: width 0.8s ease;
+}
+@keyframes softOpen {
+  from {
+    opacity: 0.15;
+  }
+  to {
+    opacity: 1;
+  }
+}
+#panel #content input[type='range'] {
+  display: block;
+  width: 100%;
+  accent-color: #985429;
+  padding: 6px 0;
+}
+.portraitSheet {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px #9f5a181a;
+}
+@media (max-aspect-ratio: 1/1) {
+  #intro[open],
+  body.booting {
+    background:
+      linear-gradient(transparent 29%, #fff3e73b 38%, #fff3e7eb 58%, #fff4e5 85%),
+      url(assets/launch.png) 85% top/auto 65dvh no-repeat #fff3e6;
+  }
+  #intro #meet {
+    width: 100%;
+    align-items: flex-end;
+  }
+  #intro #meet section {
+    padding: 38dvh 18px max(22px, env(safe-area-inset-bottom));
+    max-width: 540px;
+  }
+  #intro #meet h1 {
+    width: min(88vw, 46dvh, 440px);
+    margin: 0 auto 10px;
+    filter: drop-shadow(0 1px 5px #ffefcf);
+  }
+  #meet section small:first-child {
+    display: none;
+  }
+  #meet p {
+    margin: 6px auto;
+    max-width: 340px;
+  }
+  #meet label {
+    margin: 14px 0 6px;
+  }
+  #meet #nickname,
+  #meet #enter {
+    height: 44px;
+  }
+  #intro #meet #enter {
+    margin: 10px auto 13px;
+  }
+  #passage:not([hidden]) {
+    background-size: auto 88%;
+    background-position: center top;
+    background-repeat: no-repeat;
+  }
+  #passage div {
+    margin-bottom: 14dvh;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #intro #meet section {
+    padding: 14px 5%;
+  }
+  #meet section small:first-child {
+    display: none;
+  }
+  #meet h1 {
+    width: min(80%, 54dvh);
+    margin: 0 auto;
+  }
+  #meet p,
+  #meet label {
+    font-size: 13px;
+    margin: 6px auto;
+  }
+  #meet #nickname,
+  #meet #enter {
+    height: 38px;
+    padding: 6px;
+  }
+  #intro #meet #enter {
+    margin: 8px auto;
+  }
+  #passage div {
+    margin-bottom: 6dvh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #passage:not([hidden]) {
+    animation: none;
+  }
+}

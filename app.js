@@ -1,3 +1,4 @@
+import { soundtrack } from './music.js'
 import { answerBear } from './bears.js'
 import { links, readLine } from './links.js'
 import { wrapGifts } from './gifting.js'
@@ -365,7 +366,11 @@ function open(name) {
   else if (daily.pages.includes(name)) {
     daily.show(name)
   } else if (name === '树年的档案') {
-    item('树年　·　住在海边的旧书爱好者')
+    const profile = document.createElement('img')
+    profile.className = 'portraitSheet'
+    profile.src = window.artURL?.profile || 'assets/profile.png'
+    profile.alt = '姓名 树年，年龄 24 岁，身高 186 cm，MBTI INFP，身份 海边旧书店店员'
+    $('content').append(profile)
     item(
       '总爱把树叶压进读过的书，过很久再翻到，就知道当时是怎样的天气。他偏爱带点苦味的茉莉茶，饼干会把脆的那半留给你。',
     )
@@ -480,10 +485,10 @@ function open(name) {
         open(name)
       })
   } else if (name === '设置') {
-    item('今天也很黏人　·　Demo 1.6\n时间随设备，光照为场景演示。')
+    music.settings(item, () => open(name))
     item('我的称呼 · ' + s.nickname + '  ›', () => {
       $('panel').close()
-      introduction()
+      introduction(true)
     })
     item('头像、拍一拍与语音  ›', () => open('手机设置'))
     item('树年的档案  ›', () => open('树年的档案'))
@@ -553,6 +558,7 @@ try {
 s.useRemote = false
 s.nickname ||= 'user'
 s.ai = true
+const music = soundtrack(s, persist, toast)
 if (location.hostname === 'shusiyan1016.github.io') {
   const info = document.querySelector('#meet small:last-child')
   info.textContent =
@@ -586,7 +592,7 @@ parcel = wrapGifts(s, {
   },
 })
 chat = makeChat($, daily.avatar, s, send, toast)
-album = createAlbum(s, { $, open, persist, toast, avatar: daily.avatar, remote })
+album = createAlbum(s, { stage, $, open, persist, toast, avatar: daily.avatar, remote })
 $('ticket').onclick = () => {
   if (!busy) {
     voice.cancel()
@@ -598,7 +604,12 @@ $('story').addEventListener('close', () => render())
 say(greeting(s, welcome(s)))
 document.querySelectorAll('[data-page]').forEach((b) => (b.onclick = () => open(b.dataset.page)))
 
-function introduction() {
+function introduction(rename = false) {
+  $('enter').textContent = rename ? '保存称呼' : s.introduced ? '继续游戏' : '进入游戏'
+  $('intro').classList.toggle('rename', rename)
+  $('intro').oncancel = (e) => {
+    if (!rename) e.preventDefault()
+  }
   $('nickname').value = s.nickname === 'user' ? '' : s.nickname
   $('intro').showModal()
   $('enter').focus({ preventScroll: true })
@@ -610,6 +621,32 @@ $('meet').onsubmit = async (e) => {
     $('nickname')
       .value.replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g, '')
       .trim() || 'user'
+  if ($('enter').disabled) return
+  if (!$('intro').classList.contains('rename')) {
+    music.play()
+    $('enter').disabled = true
+    $('passage').hidden = false
+    const meter = $('passage').querySelector('progress')
+    meter.value = 0
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+    const form = s.young ? 'young' : 'adult'
+    const preload = ['room', form + 'body', form + '-faces', form + 'wave'].map(async (id) => {
+      const img = new Image()
+      img.src = window.artURL?.[id] || 'assets/' + id + '.webp'
+      try {
+        await img.decode()
+      } catch {
+      } finally {
+        meter.value++
+      }
+    })
+    await Promise.all([
+      wait(s.still || matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1450),
+      Promise.race([Promise.all(preload), wait(5500)]),
+    ])
+    $('passage').hidden = true
+    $('enter').disabled = false
+  }
   s.introduced = true
   $('intro').close()
   source = '初见'
@@ -618,7 +655,8 @@ $('meet').onsubmit = async (e) => {
 
   await persist()
 }
-if (!s.introduced) introduction()
+introduction()
+document.body.classList.remove('booting')
 
 window.addEventListener('pageshow', (e) => {
   if (e.persisted) {

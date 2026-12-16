@@ -71,6 +71,10 @@ export function makeChat($, avatar, s, send, toast) {
           playing?.pause()
           links.stop()
           playing = new Audio(clips.get(msg.id))
+          playing.hidden = true
+          const clip = playing
+          clip.onended = clip.onpause = () => clip.remove()
+          bubble.append(clip)
           playing.play().catch(() => hint('无法播放录音'))
         }
         bubble.replaceChildren(b)

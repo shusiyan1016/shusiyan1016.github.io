@@ -1,3 +1,4 @@
+import { afterHours } from './call.js'
 import { inspectCard } from './foil.js'
 import { adjust } from './core.js'
 import { startSunset } from './sunset.js'
@@ -166,7 +167,7 @@ export function momentAnswer(s, p, t, previous) {
       : '后来我把这张照片留了下来，想下次和你一起看。'
   return p.reply
 }
-export function createAlbum(s, { $, open, persist, toast, avatar, remote }) {
+export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote }) {
   s.savedArt ??= []
   s.discussion ??= []
   s.since ??= Date.now() - 12 * 60000
@@ -226,7 +227,17 @@ export function createAlbum(s, { $, open, persist, toast, avatar, remote }) {
     if (!$('panel').open) {
       $('phoneInput').blur()
     }
-    startSunset({ story, s, persist, finish, markStory, make, button, pic })
+    startSunset({
+      story,
+      s,
+      persist,
+      finish: (route) =>
+        afterHours({ story, s, stage, route, make, button, done: () => finish(route) }),
+      markStory,
+      make,
+      button,
+      pic,
+    })
     function finish(route) {
       const first = !(s.routes || [s.sunset]).includes(route)
       s.sunset = route
@@ -312,7 +323,32 @@ export function createAlbum(s, { $, open, persist, toast, avatar, remote }) {
     const desc = make('div', 'artText')
     desc.append(make('strong', '', p.title), make('p', '', p.text))
     if (i >= 0) desc.prepend(make('small', 'origin', origin[i]))
-    if (!i) desc.append(storyButton('storyLink'))
+    if (!i) {
+      desc.append(storyButton('storyLink'))
+      if (s.sunset)
+        desc.append(
+          button(
+            '彩蛋 · 视频通话',
+            () => {
+              viewer.close()
+              afterHours({
+                story,
+                s,
+                stage,
+                route: s.sunset,
+                make,
+                button,
+                done: () => {
+                  story.close()
+                  story.onkeydown = null
+                  display(list, index)
+                },
+              })
+            },
+            'storyLink replayCall',
+          ),
+        )
+    }
     if (p.id === 'park') desc.append(storyButton('storyLink'))
     foot.append(desc, save)
     if (i >= 0) {

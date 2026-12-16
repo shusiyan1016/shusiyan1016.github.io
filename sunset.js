@@ -254,8 +254,8 @@ export function startSunset({ story, s, persist, finish, markStory, make, button
     choices.hidden = !choice
     root.classList.toggle('choosing', !!choice)
     advance.hidden = !!choice
-    advance.setAttribute('aria-label', index === pages.length - 1 ? '查看纪念照' : '继续')
-    advance.textContent = index === pages.length - 1 ? '查看纪念照' : ''
+    advance.setAttribute('aria-label', index === pages.length - 1 ? '回到家中' : '继续')
+    advance.textContent = index === pages.length - 1 ? '回到家中' : ''
     if (entry.phone) auto = false
     if (choice) {
       auto = false
@@ -303,6 +303,9 @@ export function startSunset({ story, s, persist, finish, markStory, make, button
     if (entry.choice) return
     if (index === pages.length - 1) {
       closed = true
+      links.stop()
+      actor?.close()
+      actor = null
       delete s.sunsetDraft
       finish(state.route)
       return
