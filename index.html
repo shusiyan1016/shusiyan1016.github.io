@@ -1,0 +1,149 @@
+<!doctype html>
+<html data-worker lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"
+    />
+    <meta name="theme-color" content="#fcf7ec" />
+    <link rel="icon" href="./assets/window.webp" />
+    <title>今天也很黏人 · 1.6</title>
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./light.css" />
+    <link rel="stylesheet" href="./sunset.css" />
+    <script defer src="./live/purismcore.js"></script>
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <main id="game" class="adult" aria-label="今天也很黏人">
+      <div id="scene">
+        <div id="cast"></div>
+        <div id="table"></div>
+        <div id="veil"></div>
+        <button id="head" class="hot" aria-label="摸摸头" data-tip="摸摸头"></button>
+        <button id="eyes" class="hot" aria-label="对视" data-tip="对视"></button>
+        <button id="cheek" class="hot" aria-label="轻点脸颊" data-tip="轻点脸颊"></button>
+        <button id="shoulder" class="hot" aria-label="拍拍肩" data-tip="拍拍肩"></button>
+        <button id="shoulderR" class="hot" aria-label="拍右肩" data-tip="拍右肩"></button>
+        <button id="hand" class="hot" aria-label="碰手" data-tip="碰手"></button>
+        <button id="handR" class="hot" aria-label="碰右手" data-tip="碰右手"></button>
+        <button id="pages" class="hot" aria-label="一起看书" data-tip="一起看书"></button>
+        <button id="tea" class="hot" aria-label="一起喝茶" data-tip="一起喝茶"></button>
+        <button
+          id="book"
+          class="hot"
+          aria-label="打开桌上的日记"
+          data-tip="打开桌上的日记"
+        ></button>
+      </div>
+      <div id="dust" aria-hidden="true"></div>
+      <header>
+        <div class="name">树年<span data-icon="leaf"></span></div>
+        <button id="switch" title="形态">
+          <span id="formName"></span><span data-icon="switch"></span>
+        </button>
+      </header>
+      <div id="utility">
+        <button id="time" data-page="提醒" aria-label="提醒">
+          <span id="date"></span><b id="clock"></b></button
+        ><button data-page="提醒" id="bell" aria-label="我的提醒">
+          <span data-icon="bell"></span><small id="next"></small></button
+        ><button id="gear" data-page="设置" aria-label="设置">
+          <span data-icon="gear"></span>
+        </button>
+      </div>
+      <section id="stats" role="button" tabindex="0" aria-label="查看心情和陪伴记录"></section>
+      <button id="ticket" aria-label="进入剧情 牵住落日">
+        <span class="stub">✧</span><span><small>卡面故事</small><b>牵住落日</b></span></button
+      ><button id="due" hidden></button>
+      <button id="speech">
+        <span id="caption"><b>树年</b>・<span id="mood"></span><span id="activity"></span></span
+        ><span id="line" aria-live="polite"></span>
+      </button>
+      <div id="dock">
+        <nav>
+          <button
+            id="history"
+            title="手机"
+            aria-label="手机"
+            aria-haspopup="dialog"
+            aria-controls="phone"
+          >
+            <span data-icon="mobile"></span>
+          </button>
+
+          <button id="giftButton" aria-expanded="false" aria-controls="giftTray">
+            <span data-icon="gift"></span>送礼
+          </button>
+          <button data-page="日记"><span data-icon="book"></span>日记</button>
+          <button data-page="图鉴"><span data-icon="cards"></span>图鉴</button>
+        </nav>
+      </div>
+      <section id="giftTray" hidden aria-label="礼物">
+        <div>把礼物拖到树年身上<button id="wrap" aria-label="收起礼物">×</button></div>
+      </section>
+      <span id="accept" hidden>松手给我吧</span>
+    </main>
+    <dialog id="intro" aria-label="初见树年">
+      <form id="meet">
+        <div class="frontispiece"><span>树 年　 /　初 见</span></div>
+        <section>
+          <small>来 自 海 边 的 邀 请</small>
+          <h1>今天也很黏人</h1>
+          <p>“我叫树年。窗边给你留了个位子，想聊聊今天的事吗？”</p>
+          <p>轻碰他的发梢，或送他一束花。点开手机和他聊聊。那张票根里，藏着一场海边的约会。</p>
+          <label for="nickname">希望树年怎么称呼你？</label>
+          <input id="nickname" maxlength="12" placeholder="user" autocomplete="off" />
+          <button id="enter" value="enter">坐到他身边</button>
+          <small
+            >称呼可修改。私聊与留言会在服务开启时发送给 DeepSeek，听写与朗读由硅基流动处理。</small
+          >
+        </section>
+      </form>
+    </dialog>
+    <dialog id="story" aria-label="牵住落日 剧情"></dialog>
+    <dialog id="viewer"></dialog>
+    <dialog id="phone" aria-label="手机 · 树年">
+      <div class="chatTop">
+        <button id="back" aria-label="收起聊天">‹</button>
+        <div id="chatFace" aria-hidden="true"></div>
+        <strong>树年</strong><button id="modeLabel" data-page="手机设置" title="手机设置"></button
+        ><button data-page="手机设置" aria-label="手机设置" id="config">•••</button>
+      </div>
+      <div id="thread" role="log" aria-live="polite"></div>
+      <div id="voiceNote" hidden role="status"></div>
+      <div id="stickers" hidden></div>
+      <div id="recordBar" hidden>
+        <button id="discard">取消</button><button id="dictate">转文字</button
+        ><button id="sendAudio">发语音</button>
+      </div>
+      <div id="tools">
+        <button data-page="朋友圈" id="feed">
+          <span data-icon="moments"></span>朋友圈<em id="badge" hidden></em></button
+        ><button id="pat">拍一拍</button><button id="emoji">☺　表情</button>
+      </div>
+      <form id="phoneChat">
+        <button type="button" id="mic" aria-label="录制语音" title="语音输入">
+          <span data-icon="mic"></span></button
+        ><input
+          id="phoneInput"
+          placeholder="和树年说点什么…"
+          maxlength="200"
+          autocomplete="off"
+          aria-label="聊天消息"
+          required
+        /><button id="phoneSend" aria-label="发送" data-icon="send"></button>
+      </form>
+    </dialog>
+    <dialog id="panel">
+      <div class="bar">
+        <button id="close" aria-label="关闭">‹</button>
+        <h2 id="title"></h2>
+        <button id="inbox" aria-label="互动消息" data-icon="bell"></button>
+      </div>
+      <section id="content"></section>
+    </dialog>
+    <div id="toast" role="status"></div>
+  </body>
+</html>

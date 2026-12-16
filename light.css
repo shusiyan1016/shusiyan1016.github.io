@@ -1,0 +1,1226 @@
+/* Shared rhythm across the room, phone, gallery and story */
+:root {
+  --edge: clamp(16px, 3vw, 48px);
+  --sage: #255952;
+  --green: #255952;
+  --ink: #203833;
+  --paper: #fcfaf5;
+  --accent: #ad583d;
+  --rule: 1px solid #274d4524;
+  --safe: max(16px, env(safe-area-inset-bottom));
+  --round: 20px;
+  --ui: 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+}
+body,
+body * {
+  font-family: var(--ui) !important;
+  font-variant-numeric: tabular-nums;
+}
+body {
+  color: var(--ink);
+}
+button:active {
+  scale: 0.975;
+}
+#game:after {
+  background:
+    linear-gradient(180deg, #1c171668, transparent 21%, transparent 54%, #1b1715ad 92%),
+    linear-gradient(90deg, #28160922, transparent 36%);
+}
+#game header,
+#game #utility {
+  top: max(20px, env(safe-area-inset-top));
+  gap: 12px;
+  height: 48px;
+}
+#game header {
+  left: var(--edge);
+}
+#game #utility {
+  right: var(--edge);
+}
+#game .name {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+.name svg {
+  color: #ffdea4;
+}
+#game :is(#bell, #gear, #switch) {
+  background: #18362d70;
+  color: #fffcf3;
+  border: 1px solid #fff6;
+  box-shadow: none;
+  backdrop-filter: blur(20px);
+  height: 44px;
+  border-radius: 22px;
+  font-size: 14px;
+}
+#game :is(#bell, #gear) {
+  width: 44px;
+}
+#game #time {
+  font-size: 13px;
+}
+#game #clock {
+  font-size: 20px;
+}
+:is(#gear, #bell, nav) svg [fill] {
+  fill: none;
+}
+#game #stats:before,
+#game #ticket:after,
+#game nav button span:before,
+#game nav button span:after {
+  display: none;
+}
+#game #stats,
+#game #ticket {
+  top: 96px;
+  border-radius: var(--round);
+  padding: 12px 16px;
+  box-shadow: 0 8px 24px #2b201320;
+  border: 1px solid #fff7;
+  backdrop-filter: blur(22px);
+  outline: none;
+  transform: none;
+}
+#game #stats {
+  left: var(--edge);
+  background: #fffdf0de;
+  width: 164px;
+  color: #30463c;
+}
+#game .stat {
+  font-size: 13px;
+  padding: 6px 0;
+  gap: 10px;
+}
+.stat b {
+  font-size: 14px;
+  font-weight: 600;
+}
+.stat i {
+  height: 3px;
+}
+#game #ticket {
+  right: var(--edge);
+  background:
+    linear-gradient(90deg, #182e30da, #21202338),
+    url(assets/park.webp) center/cover;
+  color: white;
+  width: 208px;
+  height: 106px;
+  align-items: center;
+}
+#game #ticket .stub {
+  font-style: normal;
+  font-size: 26px;
+  border: 0;
+  width: auto;
+  color: #ffdda4;
+  align-self: flex-start;
+}
+#game #ticket span + span {
+  padding: 0 0 0 12px;
+}
+#ticket small {
+  font-size: 12px;
+  color: #fff5db;
+  letter-spacing: 0.18em;
+}
+#ticket b {
+  font-size: 22px;
+}
+#game #speech,
+#game #dock {
+  width: min(640px, 100% - 2 * var(--edge));
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  max-width: none;
+}
+#game #dock {
+  bottom: var(--safe);
+}
+#game nav {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 6px;
+  gap: 4px;
+  background: #fdfaf1ed;
+  box-shadow: 0 6px 24px #201d1b30;
+  border-radius: 24px;
+  backdrop-filter: blur(20px);
+  border: 1px solid #fff7;
+}
+#game nav button {
+  position: relative;
+  flex-direction: row;
+  gap: 8px;
+  justify-content: center;
+  color: #334841;
+  font-size: 14px;
+  height: 54px;
+  font-weight: 500;
+  border-radius: 18px;
+  text-shadow: none;
+  letter-spacing: 0;
+}
+#game nav button:hover {
+  background: #28534412;
+}
+#game nav button#history {
+  background: var(--sage);
+  color: #fff9ed;
+}
+#game nav button:is(#giftButton, #history, #feed, [data-page]) > span {
+  filter: none;
+  rotate: none;
+  scale: 1;
+  transform: none;
+  background: none;
+  border: 0;
+  width: 24px;
+  height: 24px;
+  color: inherit;
+}
+#game nav button:not(#history) svg,
+#game #history svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+#game #speech {
+  top: auto;
+  bottom: calc(var(--safe) + 84px);
+  text-align: left;
+  background: linear-gradient(105deg, #122d2ae8, #1c302bd6);
+  color: #fffcf5;
+  border-radius: var(--round);
+  border: 1px solid #fff4;
+  padding: 16px 24px;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 6px 20px #16181526;
+}
+#game #caption {
+  color: #ffdaa7;
+  font-size: 13px;
+}
+#game #caption b {
+  font-size: 16px;
+}
+#game #activity {
+  color: #e1e8d8;
+}
+#game #line {
+  font-size: 17px;
+  margin-top: 6px;
+}
+#game #giftTray {
+  width: min(520px, 96%);
+  border-radius: var(--round);
+  bottom: var(--safe);
+}
+#giftTray small {
+  display: block;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--green);
+}
+#phone:not([open]) {
+  display: none !important;
+}
+#phone[open],
+.storyPhone {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  width: min(434px, 100vw);
+  height: min(808px, 92dvh);
+  max-width: none;
+  max-height: none;
+  border: 1px solid #fff9;
+  border-radius: 30px;
+  background: #fcfaf6;
+  box-shadow: 0 20px 90px #1419156b;
+  color: var(--ink);
+  overflow: hidden;
+  animation: settle 0.3s both;
+  z-index: 5;
+}
+dialog::backdrop {
+  background: #17292768;
+  backdrop-filter: blur(10px);
+}
+#phone .chatTop,
+.storyPhone > strong,
+.bar {
+  padding: 12px 16px;
+  min-height: 66px;
+  gap: 10px;
+  background: var(--paper);
+  color: var(--ink);
+}
+#back,
+#config,
+#close,
+#inbox {
+  width: 40px;
+  height: 40px;
+  background: #21433b0c;
+  border-radius: 50%;
+}
+#phone #back {
+  display: grid;
+  line-height: 1;
+}
+#modeLabel {
+  color: #3f655b;
+  margin-left: auto;
+}
+#thread,
+.storyThread {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 20px 16px;
+  background:
+    linear-gradient(#fffdf2b0, #fff8edf2),
+    url(assets/sky.webp) center/cover;
+}
+#thread .chatDate:only-child:after {
+  display: block;
+  content: '从这里开始聊天吧';
+  text-align: center;
+  margin-top: 6px;
+}
+#thread .chatDate:only-child {
+  padding: 12px 20px;
+  border-radius: 18px;
+}
+#tools,
+#stickers,
+#recordBar,
+.responses {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 10px 16px 0;
+}
+#tools button,
+#recordBar button,
+.responses button {
+  padding: 8px 14px;
+  border-radius: 18px;
+  background: #e4ede6;
+  color: #2d554c;
+  font-size: 14px;
+  min-height: 40px;
+}
+#recordBar #sendAudio,
+.responses button:last-child,
+#phoneSend,
+#enter {
+  background: var(--sage);
+  color: white;
+}
+#stickers button {
+  font-size: 23px;
+  height: 40px;
+  width: 40px;
+}
+#phoneChat {
+  padding: 10px 16px var(--safe);
+  background: var(--paper);
+}
+#mic.listening {
+  background: #c26947;
+  color: white;
+  animation: pulse 1s infinite;
+}
+#phone #voiceNote {
+  background: #204e46;
+  color: white;
+  padding: 8px 14px;
+  font-size: 13px;
+  position: static;
+  transform: none;
+  border-radius: 0;
+  text-align: center;
+}
+.bubble {
+  color: #243c35;
+  background: #fffefa;
+}
+.mine .bubble {
+  background: #215950;
+  color: white;
+}
+.message small {
+  color: #3c443f;
+}
+.listen {
+  display: block;
+  color: var(--green);
+  font-size: 12px;
+  padding-top: 6px;
+}
+.avatars {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(3, 1fr);
+}
+.avatars button {
+  aspect-ratio: 1;
+  border-radius: 18px;
+  background-size: cover;
+  background-position: center;
+}
+.avatars button[aria-pressed='true'] {
+  outline: 3px solid var(--sage);
+  outline-offset: 2px;
+}
+.storyPhone {
+  height: min(660px, 80dvh);
+  width: min(414px, 92vw);
+}
+.storyPhone > strong {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.storyPhone .responses {
+  padding: 12px;
+}
+.responses button {
+  width: 100%;
+}
+.messaging :is(.storyText, .decide, .readingTools) {
+  display: none;
+}
+.messaging .storyPlace {
+  filter: blur(8px) brightness(0.62);
+}
+.storyPhone .message {
+  display: flex;
+}
+#panel,
+#intro,
+#viewer {
+  border-radius: 24px;
+  background: var(--paper);
+}
+#content {
+  padding: 16px 20px 24px;
+}
+#content > p {
+  font-size: 15px;
+  line-height: 1.85;
+}
+#content > button:not(.alertBar, .chapter) {
+  border-radius: 16px;
+  padding: 14px 16px;
+  min-height: 48px;
+}
+#story .storyText {
+  border-radius: var(--round);
+  border: 1px solid #fff4;
+  background: linear-gradient(105deg, #122d2aed, #172c28d1);
+  backdrop-filter: blur(20px);
+  padding: 20px 28px;
+}
+#story .speaker {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+#story .spoken {
+  font-size: 17px;
+  line-height: 1.82;
+  letter-spacing: 0.025em;
+}
+#story .option {
+  border-radius: 18px;
+  background: var(--paper);
+  color: var(--green);
+  border: 1px solid #fff9;
+  outline: 0;
+}
+#story .option:hover {
+  background: #dbebe1;
+}
+#meet h1 {
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+#meet section > small:first-child {
+  color: var(--sage);
+}
+#meet #enter {
+  margin-bottom: 12px;
+}
+@media (max-width: 680px) {
+  :root {
+    --edge: 16px;
+  }
+  #game header,
+  #game #utility {
+    gap: 6px;
+    top: max(12px, env(safe-area-inset-top));
+  }
+  #game .name {
+    font-size: 20px;
+  }
+  #game #time {
+    display: none;
+  }
+  #game :is(#bell, #gear, #switch) {
+    height: 40px;
+    font-size: 12px;
+  }
+  #game :is(#bell, #gear) {
+    width: 40px;
+  }
+  #game #stats,
+  #game #ticket {
+    top: 76px;
+    border-radius: 16px;
+    padding: 8px;
+    width: 84px;
+  }
+  #game #stats {
+    background: #fffdf3cb;
+    width: 64px;
+  }
+  #game .stat {
+    font-size: 0;
+    gap: 6px;
+    padding: 5px 0;
+  }
+  #game .stat svg {
+    width: 16px;
+    height: 16px;
+  }
+  #game .stat b {
+    font-size: 13px;
+  }
+  #game .stat i {
+    display: none;
+  }
+  #game #ticket {
+    height: 76px;
+    justify-content: center;
+  }
+  #game #ticket .stub {
+    display: none;
+  }
+  #game #ticket span + span {
+    padding: 0;
+    text-align: center;
+  }
+  #game #ticket b {
+    font-size: 14px;
+  }
+  #game #ticket small {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+  #game nav button {
+    flex-direction: column;
+    font-size: 12px;
+    gap: 4px;
+    height: 58px;
+  }
+  #game #speech {
+    bottom: calc(var(--safe) + 84px);
+    padding: 14px 16px;
+  }
+  #game #line {
+    font-size: 15px;
+  }
+  #phone[open] {
+    width: 100vw;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+  #phone .chatTop {
+    padding-top: max(10px, env(safe-area-inset-top));
+    gap: 6px;
+  }
+  #story .storyText {
+    padding: 14px 16px;
+    width: calc(100% - 32px);
+    bottom: var(--safe);
+  }
+  #story .spoken {
+    font-size: 15px;
+    margin-right: 14px;
+  }
+  #story .speaker {
+    font-size: 16px;
+  }
+  #giftTray small {
+    font-size: 10px;
+  }
+}
+@media (max-height: 540px) {
+  :root {
+    --safe: 8px;
+  }
+  #game #stats,
+  #game #ticket {
+    top: 68px;
+    padding: 6px 10px;
+  }
+  #game #ticket {
+    height: 56px;
+    width: auto;
+  }
+  #game #ticket b {
+    font-size: 15px;
+  }
+  #game #stats {
+    width: 116px;
+  }
+  #game .stat {
+    padding: 2px;
+    font-size: 11px;
+  }
+  #game nav button {
+    height: 40px;
+    flex-direction: row;
+  }
+  #game #speech {
+    bottom: 68px;
+    padding: 8px 16px;
+  }
+  #game #line {
+    font-size: 14px;
+  }
+  #game #caption {
+    display: none;
+  }
+  .storyPhone {
+    height: 92dvh;
+    width: min(420px, 79vw);
+  }
+  #story .storyText {
+    padding: 10px 16px;
+    bottom: 10px;
+  }
+  #story .spoken {
+    font-size: 14px;
+    min-height: 0;
+  }
+  #phone[open] {
+    height: 100dvh;
+    border-radius: 0;
+  }
+}
+
+#game:has(#giftTray:not([hidden])) :is(#speech, #dock) {
+  display: none;
+}
+#game #giftTray {
+  background: #fffcf5;
+}
+#game #giftTray > button {
+  align-self: start;
+}
+#thread .message {
+  margin-bottom: 16px;
+}
+#game .stat i {
+  overflow: hidden;
+}
+@media (max-width: 680px) {
+  #game .stat div {
+    line-height: 16px;
+  }
+}
+@media (max-height: 480px) {
+  #game #speech {
+    width: min(480px, 62%);
+  }
+  .storyPhone > strong {
+    min-height: 42px;
+    padding: 6px 16px;
+  }
+  .storyPhone .responses {
+    padding: 6px;
+  }
+  .responses button {
+    min-height: 36px;
+    padding: 4px 12px;
+  }
+}
+
+#viewer .earned {
+  color: #215950;
+  background: #e3efe4;
+  padding: 5px 12px;
+  border-radius: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.summary > div {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  border-radius: 16px;
+  font-size: 13px;
+  background: #e6efe7;
+  padding: 12px;
+}
+.summary strong {
+  font-size: 24px;
+}
+#content .receipt {
+  font-size: 13px;
+  line-height: 1.7;
+  border-bottom: var(--rule);
+  padding-bottom: 10px;
+}
+#content .receipt:first-line {
+  font-size: 15px;
+  color: var(--sage);
+}
+#content .subheading {
+  font-weight: 600;
+  color: var(--accent);
+  font-size: 16px;
+  margin-top: 20px;
+}
+#content .subheading ~ p:not(.receipt, .subheading) {
+  font-size: 14px;
+}
+#giftTray small {
+  max-width: 108px;
+  margin: auto;
+  text-wrap: balance;
+}
+
+/* 暮色 · shared stage and private phone */
+#game nav {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: #3d271f52;
+  border: 1px solid #ffebc85c;
+  box-shadow: 0 4px 20px #2618091a;
+  backdrop-filter: blur(10px);
+}
+#game nav button,
+#game nav button span {
+  color: #fff4da;
+  background: transparent;
+  text-shadow: 0 1px 4px #301807;
+}
+#game nav button:hover {
+  background: #fff1da20;
+}
+#game #history svg {
+  width: 24px;
+  height: 24px;
+}
+#game #history {
+  flex-direction: row;
+}
+#game:has(#badge:not([hidden]), #feed.fresh) #history:after,
+body:has(#badge:not([hidden]), #feed.fresh) #history:after {
+  position: absolute;
+  content: '';
+  top: 12%;
+  left: 60%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ea705a;
+}
+#game #stats {
+  width: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: #6c4028;
+  background: #fff3dbd9;
+  transform: rotate(-3deg);
+  border-radius: 3px;
+  box-shadow: 0 4px 9px #562c1521;
+  font-size: 13px;
+}
+#game #stats svg {
+  width: 18px;
+  height: 18px;
+}
+#game #ticket {
+  background:
+    linear-gradient(100deg, #fff1d0 22%, #ffeed8f5 62%, #ffe6cda8),
+    url(assets/park.webp) center/cover;
+  transform: rotate(4deg);
+  color: #643519;
+  border-radius: 4px;
+  gap: 0;
+  width: 182px;
+  height: 78px;
+  padding: 0;
+  outline: 1px solid #b6845147;
+  outline-offset: -5px;
+  mask:
+    radial-gradient(circle at 0 50%, transparent 2px, #000 2.5px) left/51% 10px repeat-y,
+    radial-gradient(circle at 100% 50%, transparent 2px, #000 2.5px) right/51% 10px repeat-y;
+}
+#game #ticket:hover {
+  transform: rotate(1deg) translateY(-3px);
+}
+#game #ticket .stub {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  border-right: 1px dashed #ac754d;
+  width: 26%;
+  color: #b06e3c;
+  font-size: 24px;
+}
+#game #ticket small {
+  color: #955b35;
+}
+#game #ticket b {
+  letter-spacing: 0.09em;
+}
+#game #speech,
+#story .storyText {
+  background: linear-gradient(100deg, #24150f85, #39201459 75%, #44221442);
+  border: 1px solid #ffe6b38a;
+  box-shadow:
+    inset 0 1px 16px #f2c3780c,
+    0 4px 30px #2f13092b;
+  text-shadow:
+    0 1px 5px #251303,
+    0 0 9px #27140588;
+  border-radius: 14px;
+  backdrop-filter: blur(3px);
+}
+#game #caption,
+#game #activity,
+#story .speaker {
+  color: #ffe8bc;
+}
+#game #caption b:after {
+  content: '  ✧';
+  color: #ffde94;
+}
+#game #speech:after {
+  content: '✦';
+  position: absolute;
+  right: 8%;
+  bottom: -10px;
+  font-size: 16px;
+  color: #ffe2a9;
+  text-shadow: 0 0 10px #ffda86;
+}
+#game #giftTray button small {
+  white-space: normal;
+  font-size: 11px;
+}
+#panel #content .paperNote {
+  font-size: 19px;
+  line-height: 1.85;
+  color: #704626;
+  white-space: pre-wrap;
+  padding: 26px 20px;
+  background: repeating-linear-gradient(transparent 0 34px, #bd9d741f 34px 35px), #fff6e7;
+  box-shadow: 0 6px 16px #9954240c;
+}
+#viewer .earned {
+  color: #8a532d;
+  background: transparent;
+  letter-spacing: 0.04em;
+}
+@media (max-width: 700px), (max-height: 500px) {
+  #game #ticket {
+    width: 116px;
+    height: 56px;
+  }
+  #game #ticket .stub {
+    font-size: 18px;
+  }
+  #game #ticket span + span {
+    padding: 0 7px;
+  }
+  #game #ticket b {
+    font-size: 15px;
+  }
+  #game #ticket small {
+    font-size: 10px;
+  }
+  #game #stats {
+    padding: 0 12px;
+  }
+  #game #stats span {
+    display: none;
+  }
+}
+/* Opaque, separate scene. No room canvas underneath. */
+body:has(#phone[open], #story[open] .messaging) #game {
+  visibility: hidden;
+  pointer-events: none;
+}
+#phone::backdrop,
+#story .novel.messaging {
+  background:
+    linear-gradient(170deg, #e9dff5b5, #fddcc0b8),
+    url(assets/sky.webp) center/cover #f0d5c6;
+  backdrop-filter: none;
+}
+#story .messaging :is(.storyTop, .scenery, .readMeter),
+#story .messaging:before,
+#story .messaging:after {
+  display: none;
+}
+#phone[open],
+#story .storyPhone:not([hidden]) {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  isolation: isolate;
+  color: #392e2a;
+  background: #fbf5ef;
+  width: min(420px, 92vw);
+  height: min(850px, 100dvh - 48px);
+  border-radius: 40px;
+  border: 7px solid #211e1c;
+  box-shadow:
+    0 0 0 2px #d4c6ba,
+    0 0 0 3px #786357,
+    0 0 0 4px #f1e5d6,
+    0 18px 56px #28141e42;
+  padding: 22px 0 12px;
+}
+#phone[open]:before,
+#story .storyPhone:before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 94px;
+  height: 21px;
+  border-radius: 15px;
+  background: radial-gradient(circle at 88% 48%, #263043 2px, transparent 4px), #171412;
+  z-index: 1;
+}
+#phone[open]:after,
+#story .storyPhone:after {
+  content: '';
+  position: absolute;
+  bottom: 6px;
+  left: 34%;
+  right: 34%;
+  height: 4px;
+  border-radius: 5px;
+  background: #302726;
+}
+#phone .chatTop,
+#story .storyPhone > strong {
+  position: relative;
+  min-height: 62px;
+  padding: 10px 12px;
+  background: #fbf5ef;
+  color: #432c21;
+  flex-shrink: 0;
+}
+#story .exitPhone {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  font-size: 28px;
+}
+#phone #thread,
+#story .storyThread {
+  background:
+    linear-gradient(#fae5e4d1, #ffe6d3b8),
+    url(assets/park.webp) center/cover;
+}
+#phone .mine .bubble,
+#story .mine .bubble {
+  background: #ffdec6;
+  color: #42291f;
+}
+#phone .bubble,
+#story .bubble {
+  box-shadow: 0 2px 10px #68361410;
+}
+#phone #tools,
+#phone #phoneChat,
+#story .responses {
+  background: #fbf5ef;
+}
+#phone #tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 4px;
+  padding: 6px 6px 0;
+}
+#phone #tools button {
+  display: flex;
+  align-items: center;
+  position: relative;
+  padding: 4px 9px;
+  background: transparent;
+  color: #765239;
+  font-size: 13px;
+  gap: 4px;
+}
+#phone #feed svg {
+  width: 16px;
+  height: 16px;
+}
+#phone #feed.fresh:after {
+  content: '';
+  background: #d15136;
+  width: 6px;
+  height: 6px;
+  position: absolute;
+  top: 5px;
+  right: 2px;
+  border-radius: 50%;
+}
+#phone #phoneSend,
+#story .responses button {
+  background: #805039;
+  color: #fff9ee;
+}
+#story .responses {
+  padding: 12px;
+  flex-shrink: 0;
+}
+@media (max-width: 600px), (max-height: 530px) {
+  #phone[open],
+  #story .storyPhone:not([hidden]) {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding: env(safe-area-inset-top) 0 0;
+  }
+  #phone[open]:before,
+  #story .storyPhone:before,
+  #phone[open]:after,
+  #story .storyPhone:after {
+    display: none;
+  }
+  #phone .chatTop,
+  #story .storyPhone > strong {
+    min-height: 48px;
+    padding: 4px 10px;
+  }
+  #story .responses {
+    padding: 6px 12px max(6px, env(safe-area-inset-bottom));
+  }
+}
+
+#phone #feed span:before,
+#phone #feed span:after {
+  display: none;
+}
+#game nav button#history {
+  background: transparent;
+  box-shadow: none;
+}
+#game nav button#history:hover {
+  background: #fff2d61c;
+}
+#viewer {
+  background:
+    radial-gradient(ellipse at 50% 42%, #fffdf2ad, #fff2e6ec),
+    url(assets/window.webp) center/cover;
+  border-radius: 0;
+}
+#viewer .framed {
+  --fx: 28%;
+  --fy: 20%;
+  --angle: 113deg;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  transition: transform 0.34s cubic-bezier(0.17, 0.86, 0.25, 1);
+  border-radius: 10px;
+  box-shadow:
+    0 17px 32px #6e3e243d,
+    0 0 0 2px #dbbb80,
+    0 0 0 5px #fffaee;
+}
+#viewer .framed.held {
+  cursor: grabbing;
+  transition: none;
+  animation: none;
+}
+#viewer .framed:not(.plain):before {
+  background: radial-gradient(circle at var(--fx) var(--fy), #fffce29c, transparent 35%);
+  mix-blend-mode: screen;
+}
+.foil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.35;
+  mix-blend-mode: color-dodge;
+  transition: opacity 0.3s;
+  background:
+    radial-gradient(ellipse at var(--fx) var(--fy), #fff9ed 0%, transparent 28%),
+    repeating-linear-gradient(
+      var(--angle),
+      #ff7f85 0%,
+      #fae498 3%,
+      #70ffca 5%,
+      #6996ff 7%,
+      #ff81dc 9%,
+      transparent 10%,
+      transparent 17%
+    ),
+    repeating-radial-gradient(circle at 25% 60%, #fffa 0px, transparent 1px, transparent 4px);
+  background-size:
+    100% 100%,
+    270% 270%,
+    7px 7px;
+  background-position:
+    center,
+    var(--fx) var(--fy),
+    var(--fy) var(--fx);
+  mask-image:
+    linear-gradient(90deg, black, transparent 14%, transparent 86%, black),
+    linear-gradient(0deg, black, transparent 10%, transparent 83%, black),
+    radial-gradient(ellipse at var(--fx) var(--fy), #0007, transparent 45%);
+}
+.framed.moving .foil {
+  opacity: 0.86;
+}
+.framed.plain .foil {
+  display: none;
+}
+#viewer .viewerFoot,
+#viewer .viewerHead,
+#viewer .before,
+#viewer .after {
+  position: relative;
+  z-index: 4;
+}
+#viewer .before,
+#viewer .after {
+  position: absolute;
+}
+#viewer .viewerFoot button:not(.storyLink) {
+  padding: 7px clamp(9px, 2.6vw, 16px);
+  min-height: 40px;
+}
+#viewer.zoomed .framed {
+  z-index: 3;
+  cursor: move;
+}
+#viewer.zoomed :is(.artText, .before, .after) {
+  display: none;
+}
+#viewer.zoomed .viewerHead {
+  color: white;
+  text-shadow: 0 1px 4px #271605;
+}
+#viewer.zoomed .viewerFoot button {
+  background: #fff9ed;
+  color: #50311f;
+}
+@media (max-width: 370px) {
+  #viewer .viewerFoot {
+    gap: 4px;
+  }
+  #viewer .viewerFoot button {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #viewer .framed,
+  #viewer .foil {
+    transition: none;
+    animation: none;
+  }
+}
+
+#phone #stickers:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  justify-items: center;
+  overflow-y: auto;
+  max-height: 34dvh;
+  flex-shrink: 0;
+  padding: 12px 12px 0;
+}
+#stickers .bearPack {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-column: 1/-1;
+  justify-items: center;
+  width: 100%;
+  border-bottom: 1px solid #9d5f3022;
+  gap: 8px;
+  padding-bottom: 10px;
+}
+#stickers .bearPack button {
+  width: min(19vw, 74px);
+  height: auto;
+  aspect-ratio: 1;
+  padding: 0;
+}
+.bearSticker {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  background: url(assets/bears.png) 0 0 / 300% 200% no-repeat;
+}
+#thread .bearSticker {
+  width: clamp(94px, 30vw, 128px);
+  margin: 4px 0;
+}
+#thread .mine .bearSticker {
+  margin-left: auto;
+}
+#phone #thread .message:has(.bearSticker) .bubble {
+  margin-top: 6px;
+}
+#phone #tools button {
+  white-space: nowrap;
+}
+@media (max-height: 490px) {
+  #phone #stickers:not([hidden]) {
+    max-height: 27dvh;
+  }
+  #phone #tools button {
+    min-height: 30px;
+  }
+  #phone #tools,
+  #phone #phoneChat {
+    padding: 3px 8px;
+  }
+  #phone #thread {
+    padding: 8px;
+  }
+}
