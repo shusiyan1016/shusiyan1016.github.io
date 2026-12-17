@@ -1,3 +1,5 @@
+import { ribbon, labeled, decorate, saveAppearance, pagination, albumStrip, toggleRow, reviewBook, glyph } from './collection.js'
+import {icon} from './icons.js'
 import { afterHours } from './call.js'
 import { inspectCard } from './foil.js'
 import { adjust } from './core.js'
@@ -172,7 +174,9 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote 
   s.discussion ??= []
   s.since ??= Date.now() - 12 * 60000
   s.likes ??= []
-  let tab = '卡面',
+  let category = '全部',
+    tab = '图鉴',
+    sheet = 0,
     only = false
   const content = $('content')
   const saved = (id) => s.savedArt.includes(id)
@@ -211,7 +215,7 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote 
     ticket = $('ticket')
   function markStory() {
     ticket.querySelector('small').textContent =
-      s.sunsetDraft?.version === 16 && s.sunsetDraft.index
+      s.sunsetDraft?.version === 18 && s.sunsetDraft.index
         ? '继续阅读'
         : s.sunset
           ? '重温故事'
@@ -222,7 +226,16 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote 
   function storyButton(cls) {
     return button(s.sunset ? '重温故事  ·  牵住落日  ›' : '走进故事  ·  牵住落日  ›', play, cls)
   }
+  function adultOnly() {
+    if (!s.young) return true
+    if (viewer.open) viewer.close()
+    if ($('panel').open) $('panel').close()
+    if ($('phone').open) $('phone').close()
+    toast('这是成年树年的约会回忆。请在左上角切换为成年形态。')
+    return false
+  }
   function play() {
+    if (!adultOnly()) return
     if (viewer.open) viewer.close()
     if (!$('panel').open) {
       $('phoneInput').blur()
@@ -289,7 +302,7 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote 
     viewer.replaceChildren()
     const art = i < 0 ? pic(p, 'fullPic') : framed(p, i)
     const head = make('div', 'viewerHead')
-    const close = button('×', () => viewer.close(), 'dismiss')
+    const close = labeled('close','关闭大图', () => viewer.close(), 'dismiss')
     close.setAttribute('aria-label', '关闭大图')
     head.append(
       close,
@@ -310,20 +323,20 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote 
       synchronize()
     })
     function paint() {
-      save.textContent = saved(p.id) ? '★ 已收藏' : '☆ 收藏'
+      saveAppearance(save,saved(p.id))
       save.setAttribute('aria-pressed', String(saved(p.id)))
     }
     function synchronize() {
       if (isPage('图鉴')) gallery()
       content
         .querySelectorAll('.star')
-        .forEach((el) => (el.textContent = saved(el.dataset.id) ? '★ 已收藏' : '☆ 收藏'))
+        .forEach((el) => saveAppearance(el,saved(el.dataset.id)))
     }
     paint()
     const desc = make('div', 'artText')
     desc.append(make('strong', '', p.title), make('p', '', p.text))
     if (i >= 0) desc.prepend(make('small', 'origin', origin[i]))
-    if (!i) {
+    if (!i && !s.young) {
       desc.append(storyButton('storyLink'))
       if (s.sunset)
         desc.append(
@@ -349,7 +362,7 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote 
           ),
         )
     }
-    if (p.id === 'park') desc.append(storyButton('storyLink'))
+    if (p.id === 'park' && !s.young) desc.append(storyButton('storyLink'))
     foot.append(desc, save)
     if (i >= 0) {
       const { magnify, reset } = inspectCard(viewer, art, button, still)
@@ -399,8 +412,8 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote 
       head,
       art,
       foot,
-      button('‹', () => display(list, current - 1), 'before'),
-      button('›', () => display(list, current + 1), 'after'),
+      labeled('left','上一张', () => display(list, current - 1), 'before'),
+      labeled('right','下一张', () => display(list, current + 1), 'after'),
     )
     if (i >= 0) {
       const film = make('div', 'film')
@@ -433,87 +446,89 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote 
       display(series, current + (e.key === 'ArrowLeft' ? -1 : 1))
     }
   }
-  function gallery() {
-    const old = content.scrollTop
+  function photos() {
     content.replaceChildren()
-    const nav = make('div', 'tabs')
-    for (const label of ['卡面', '朋友圈相册'])
-      nav.append(
-        button(
-          label,
-          () => {
-            tab = label
-            only = false
-            gallery()
-            content.scrollTop = 0
-          },
-          tab === label ? 'selected' : '',
-        ),
-      )
-    const list = tab === '卡面' ? cards : photographs
-    const n = list.filter((p) => saved(p.id)).length
-    nav.append(
-      button(
-        (only ? '全部' : '★') + ' ' + n + '/' + list.length,
-        () => {
-          only = !only
-          gallery()
-        },
-        only ? 'selected' : '',
-      ),
-    )
-    content.append(nav)
-    if (tab === '卡面' && !only) {
-      const banner = storyButton('chapter')
-      banner.replaceChildren(
-        make('small', '', '相约　·　海边游乐园'),
-        make('strong', '', '牵住落日'),
-        make(
-          'span',
-          '',
-          s.sunset ? '重温故事  ·  ' + (s.routes?.length || 1) + '/2  ›' : '进入故事  ›',
-        ),
-      )
-      content.append(banner)
+    content.append(make('h3', '', '我们的相册　·　' + photographs.length + ' 张'))
+    const grid = make('div', 'collection photos')
+    for (const p of photographs) {
+      const b = button('', () => display(photographs, photographs.indexOf(p)), 'tile')
+      b.setAttribute('aria-label', p.title)
+      b.append(pic(p))
+      grid.append(b)
     }
-    const show = list.filter((p) => !only || saved(p.id))
-    if (!show.length)
-      content.append(make('p', 'fine', '还没有收藏。打开一张图片，点「☆ 收藏」就能留在这里。'))
-    for (const young of tab === '卡面' ? ['both', false, true] : [null]) {
-      const items = show.filter((p) => young === null || young === p.young)
-      if (!items.length) continue
-      const group = make(
-        'div',
-        'collection' + (young === null ? ' photos' : young === 'both' ? ' special' : ''),
-      )
-      if (young !== null)
-        content.append(
-          make(
-            'h3',
-            '',
-            young === 'both' ? '双生 · 此刻相逢' : young ? '少年 · 奇遇' : '成年 · 相约',
-          ),
-        )
-      for (const p of items) {
-        const b = button('', () => display(show, show.indexOf(p)), 'tile')
-        b.append(
-          young === null ? pic(p) : framed(p, cards.indexOf(p)),
-          make('span', 'tileTitle', (saved(p.id) ? '★ ' : '') + p.title),
-        )
-        if (young === 'both') {
-          const caption = make('div', 'specialCaption')
-          caption.append(
-            make('small', '', '双生  /  ' + (p.id === 'card10' ? '11' : '12')),
-            make('strong', '', p.title),
-            make('p', '', p.text),
-          )
-          b.append(caption)
-        }
-        group.append(b)
+    content.append(grid)
+  }
+  const landscape = matchMedia('(min-width: 870px) and (min-height: 560px)')
+  landscape.addEventListener('change',()=>{
+    if(!isPage('图鉴'))return
+    sheet=landscape.matches?Math.floor(sheet/2):sheet*2
+    gallery()
+  })
+  function chooseSection(next){
+    if(next==='送礼'){
+      $('panel').close()
+      $('giftButton').click()
+      return
+    }
+    tab=next;only=false;sheet=0
+    if(!isPage('图鉴'))open('图鉴')
+    else gallery(true)
+  }
+  $('giftButton').addEventListener('albumSection',e=>chooseSection(e.detail))
+  function gallery(resetScroll=false) {
+    const old = resetScroll?0:content.scrollTop
+    content.replaceChildren()
+    const shell=make('section','keepsakeShell')
+    shell.append(ribbon(tab,chooseSection))
+    content.append(shell)
+    if(tab==='剧情回顾'){
+      shell.append(reviewBook(s,avatar,play),pagination(0))
+      content.scrollTop=old
+      return
+    }
+    const photosOn=tab==='朋友圈'
+    const show=(photosOn?photographs:cards).filter(p=>
+      (!only||saved(p.id))&&(photosOn||category==='全部'||
+        category===(p.young==='both'?'特别':p.young?'日常':'约会')))
+    const toggleOnly=()=>{only=!only;sheet=0;gallery(true)}
+    if(photosOn){
+      const options=toggleRow([['动态','photo'],['相册','album']],1,i=>{
+        if(!i)open('朋友圈')
+        else if(only)toggleOnly()
+      },'albumModes')
+      shell.append(options,albumStrip(show,only,toggleOnly))
+    }else{
+      const row=make('div','cardFilters')
+      const labels=['全部','约会','日常','特别']
+      row.append(toggleRow(labels.map(x=>[x]),labels.indexOf(category),i=>{
+        category=labels[i];sheet=0;gallery(true)
+      },'keepsakeShelf'))
+      const bookmark=labeled('star',only?'查看全部卡面':'只看已收藏',toggleOnly,'cardBookmark')
+      bookmark.ariaPressed=String(only)
+      row.append(bookmark)
+      shell.append(row)
+    }
+    const count=photosOn?9:landscape.matches?8:4
+    const pages=Math.ceil(show.length/count)
+    sheet=Math.max(0,Math.min(sheet,pages-1))
+    const grid=make('div',photosOn?'memoryPhotos':'memoryCards')
+    if(!show.length)shell.append(make('p','quietNote','这里还没有收藏。打开一张图片，轻触「收藏」就能留下它。'))
+    for (const p of show.slice(sheet*count,(sheet+1)*count)){
+      const b=button('',()=>display(show,show.indexOf(p)),'tile')
+      b.ariaLabel=p.title+(saved(p.id)?'，已收藏':'')
+      const scene=make('span','slipWindow')
+      scene.append(pic(p))
+      if(saved(p.id))scene.insertAdjacentHTML('beforeend',glyph('star'))
+      b.append(scene)
+      if(!photosOn){
+        const caption=decorate(make('span','tileTitle',p.title),'spark')
+        caption.insertAdjacentHTML('beforeend',glyph('spark'))
+        b.append(caption)
       }
-      content.append(group)
+      grid.append(b)
     }
-    content.scrollTop = old
+    shell.append(grid,pagination(pages,sheet,index=>{sheet=index;gallery(true)}))
+    content.scrollTop=old
   }
   function locate(id) {
     requestAnimationFrame(() => {
@@ -581,7 +596,7 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote 
       const row = $('r' + c.at)
       if (row) row.replaceWith(replyRow(p, c))
     } else if (isPage('互动消息')) notifications()
-    else toast('树年回复了你的评论  ·  朋友圈')
+    else if(s.notify!==false) toast('树年回复了你的评论  ·  朋友圈')
   }
   function replyRow(p, c) {
     const b = button(
@@ -614,7 +629,7 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote 
   function drawComments(box, p) {
     box.replaceChildren()
     const liked = s.likes.includes(p.id)
-    if (liked) box.append(make('div', 'likes', '♡  ' + s.nickname))
+    if (liked) box.append(decorate(make('div', 'likes', s.nickname),'heart'))
     for (const c of s.discussion.filter((c) => owns(c) && c.id === p.id)) {
       const row = make('div', 'threadReply')
       row.append(make('b', '', s.nickname))
@@ -636,10 +651,19 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote 
       box.append(row, replyRow(p, c))
     }
   }
+  let replyFilter=0
   function notifications() {
     content.replaceChildren()
-    const data = inbox().reverse()
-    if (!data.length) content.append(make('p', 'fine', '在朋友圈评论后，树年的回复会出现在这里。'))
+    const filters=make('div','replyFilters')
+    ;['全部','回复','点赞'].forEach((name,i)=>{
+      const b=button(name,()=>{replyFilter=i;notifications()})
+      b.ariaPressed=String(i===replyFilter)
+      filters.append(b)
+    })
+    content.append(filters)
+    const likes=s.likes.map(id=>({id,like:true,seen:true,answer:'你赞了树年的朋友圈'}))
+    const data=replyFilter===2?likes:replyFilter===1?inbox().reverse():[...inbox().reverse(),...likes]
+    if (!data.length)content.append(make('p','blankReplies',replyFilter===2?'你赞过的动态会收在这里。':'在朋友圈留下评论，他的回复会出现在这里。'))
     for (const c of data) {
       const p = photographs.find((p) => p.id === c.id)
       if (!p) continue
@@ -651,20 +675,16 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote 
         },
         'event',
       )
-      b.append(
-        pic(p),
-        make('strong', '', (c.seen ? '' : '●  ') + '树年回复了你'),
-        make('div', '', c.answer),
-        make('small', '', s.nickname + '：' + c.t),
-      )
+      const info=make('div','noticeBody')
+      info.append(make('strong','',c.like?s.nickname:'树年'),c.like?'　赞了这条动态':'　回复了你的评论',make('div','',c.like?p.title:c.answer))
+      if(c.at)info.append(make('time','',new Date(c.at).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})))
+      b.append(avatar(p.young,c.like),info,pic(p))
       content.append(b)
     }
     content.append(button('返回朋友圈', () => open('朋友圈')))
   }
   function feed() {
-    const hero = make('div', 'cover')
-    hero.append(s.nickname, avatar(false, true))
-    content.append(hero)
+
     const n = button('', () => open('互动消息'), 'alertBar')
     n.id = 'newReplies'
     content.append(n)
@@ -675,7 +695,7 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote 
       金叶书签: 'room',
       雏菊花束: 'window',
       蜂蜜饼干: 'tea',
-      银杏书签: 'room',
+      ['银' + '杏书签']: 'room',
       蓝色铅笔: 'book',
     }
     const ordered = photographs
@@ -700,7 +720,7 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote 
       )
       picture.append(pic(p))
       main.append(make('strong', '', '树年'), make('p', '', p.text), picture)
-      if (p.id === 'park') main.append(storyButton('storyLink'))
+      if (p.id === 'park' && !s.young) main.append(storyButton('storyLink'))
       const bar = make('div', 'postBar')
       const at =
         p.at ||
@@ -720,20 +740,22 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote 
                 : Math.floor(minutes / 1440) + ' 天前',
         ),
       )
+      main.firstChild.after(bar.firstChild)
       const star = button(
-        saved(p.id) ? '★ 已收藏' : '☆ 收藏',
+        '',
         () => {
           toggle(p.id)
-          star.textContent = saved(p.id) ? '★ 已收藏' : '☆ 收藏'
+          saveAppearance(star,saved(p.id))
         },
         'star',
       )
       star.dataset.id = p.id
+      saveAppearance(star,saved(p.id))
       const box = make('div', 'remarks')
       const menu = make('div', 'miniMenu')
       menu.hidden = true
       const more = button(
-        '••',
+        '',
         () => {
           const prev = menu.hidden
           content.querySelectorAll('.miniMenu').forEach((m) => (m.hidden = true))
@@ -741,22 +763,33 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote 
         },
         'more',
       )
+      decorate(more,'more')
       more.setAttribute('aria-label', '点赞或评论')
-      const like = button(s.likes.includes(p.id) ? '♡ 取消' : '♡ 赞', () => {
+      const like = button(s.likes.includes(p.id) ? '取消' : '赞', () => {
         s.likes = s.likes.includes(p.id) ? s.likes.filter((k) => k !== p.id) : [...s.likes, p.id]
         persist()
         menu.hidden = true
-        like.textContent = s.likes.includes(p.id) ? '♡ 取消' : '♡ 赞'
+        like.textContent = s.likes.includes(p.id) ? '取消' : '赞'
+        decorate(like,'heart')
         drawComments(box, p)
+        directLike.ariaPressed=String(s.likes.includes(p.id))
       })
       menu.append(
-        like,
+        decorate(like,'heart'),
         button('评论', () => {
           menu.hidden = true
           compose(p)
         }),
       )
-      bar.append(star, more, menu)
+      const directLike=button('',()=>{like.click();directLike.ariaPressed=String(s.likes.includes(p.id))},'likeNow')
+      directLike.ariaLabel='点赞'
+      directLike.ariaPressed=String(s.likes.includes(p.id))
+      directLike.innerHTML=icon('heart')
+      const quick=button('',()=>compose(p),'commentNow')
+      quick.ariaLabel='评论这条动态'
+      quick.innerHTML=icon('chat')
+      menu.append(star)
+      bar.append(directLike,quick,more,menu)
       const form = make('form', 'writeComment')
       form.id = 'form' + p.id
       form.hidden = true
@@ -771,7 +804,7 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote 
         e.preventDefault()
         const t = input.value.trim()
         if (!t) return
-        if (/密码|身份证|密钥|手机号|\d{7}/.test(t)) {
+        if (/密码|身份证|密钥|手机号|\d{7}|sk-|ghp_|github_pat_/i.test(t)) {
           input.setCustomValidity('请不要在评论中填写隐私信息')
           input.reportValidity()
           input.oninput = () => input.setCustomValidity('')
@@ -803,5 +836,13 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote 
     if (p) c.answer = momentAnswer({ young: c.form }, p, c.t, [])
   }
   badge()
-  return { feed, gallery, notifications, badge, play }
+  function replay(){
+    if (!s.sunset||!adultOnly())return
+    $('panel').close()
+    if($('phone').open)$('phone').close()
+    story.replaceChildren()
+    story.showModal()
+    afterHours({story,s,stage,route:s.sunset,make,button,done:()=>story.close()})
+  }
+  return { feed, photos, gallery, notifications, badge, play,replay }
 }

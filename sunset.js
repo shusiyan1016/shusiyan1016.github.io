@@ -1,9 +1,15 @@
 import { links, readLine } from './links.js'
+import { icon } from './icons.js'
 import { sceneActor } from './performance.js'
 import { sunsetStory } from './story.js'
 export { sunsetStory }
 export function startSunset({ story, s, persist, finish, markStory, make, button, pic }) {
-  if (s.sunsetDraft?.version !== 16) delete s.sunsetDraft
+  if (s.sunsetDraft && s.sunsetDraft.version !== 18) {
+    s.previousSunsetDraft = s.sunsetDraft
+    delete s.sunsetDraft
+    persist()
+    window.alert('《牵住落日》已修订，这次从开头读起。旧阅读位置已备份，收藏和已读结局都还在。')
+  }
   let state = { ...s.sunsetDraft },
     index = state.index || 0,
     place,
@@ -21,6 +27,8 @@ export function startSunset({ story, s, persist, finish, markStory, make, button
   const root = make('div', 'novel'),
     top = make('div', 'storyTop'),
     scene = make('div', 'scenery')
+  const cg=make('div','confessionArt')
+  scene.append(cg)
   let actor
   links.stop()
   try {
@@ -32,7 +40,8 @@ export function startSunset({ story, s, persist, finish, markStory, make, button
     if (e.pointerType === 'mouse') actor?.aim((e.clientX / innerWidth - 0.5) * 2)
   }
   root.onpointerleave = () => actor?.aim(0)
-  const close = button('×', () => story.close(), 'exitStory')
+  const close = button('', () => story.close(), 'exitStory')
+  close.innerHTML = icon('cross')
   close.setAttribute('aria-label', '退出剧情并保留进度')
   const title = make('strong', '', '牵住落日'),
     where = make('span', 'storyTime')
@@ -95,7 +104,9 @@ export function startSunset({ story, s, persist, finish, markStory, make, button
     thread = make('div', 'storyThread'),
     response = make('footer', 'responses')
   const heading = make('strong', '', '树年')
-  const leave = button('‹', () => story.close(), 'exitPhone')
+  const leave = button('', () => story.close(), 'exitPhone')
+  leave.innerHTML = icon('return')
+  heading.insertAdjacentHTML('beforeend','<span class="wheelBadge">'+icon('wheel')+'</span>')
   leave.setAttribute('aria-label', '退出剧情并保留进度')
   heading.prepend(leave)
   mobile.append(heading, thread, response)
@@ -126,7 +137,7 @@ export function startSunset({ story, s, persist, finish, markStory, make, button
     else
       response.append(
         button(
-          pages[index + 1]?.phone ? '继续聊天　›' : '收起手机，去见树年　›',
+          pages[index + 1]?.phone ? '继续聊天' : '收起手机，去见树年',
           () => step(true),
           'chatNext',
         ),
@@ -238,8 +249,12 @@ export function startSunset({ story, s, persist, finish, markStory, make, button
     where.textContent =
       { office: '街角', park: '海边游乐园', wheel: '摩天轮', pier: '栈桥' }[bg] + '　' + time
     links.stop()
-    swap(bg, pose)
-    actor?.show(person, entry, state)
+    cg.dataset.angle=entry.shot||''
+    cg.classList.toggle('revealed',!!entry.shot)
+    cg.classList.toggle('still',reduced())
+    if(entry.shot || (state.route===1 && index>92))cg.classList.add('loaded')
+    swap(bg,entry.shot?'':pose)
+    actor?.show(entry.shot?null:person,entry,state)
     if (links.output && !s.young && who === '树年') {
       readLine(text, (msg) => {
         if (entry.line === text) where.textContent = msg
@@ -283,10 +298,10 @@ export function startSunset({ story, s, persist, finish, markStory, make, button
         printed++
         line.textContent = full.slice(0, printed)
         if (printed >= full.length) complete()
-      }, 35)
+      }, [62,35,15][s.readSpeed??1])
     }
     state.index = index
-    s.sunsetDraft = { ...state, version: 16 }
+    s.sunsetDraft = { ...state, version: 18 }
     persist()
     markStory()
     if (index === pages.length - 1) auto = false
@@ -306,6 +321,7 @@ export function startSunset({ story, s, persist, finish, markStory, make, button
       links.stop()
       actor?.close()
       actor = null
+      s.lastReading={reply:state.reply,route:state.route,answer:state.answer}
       delete s.sunsetDraft
       finish(state.route)
       return

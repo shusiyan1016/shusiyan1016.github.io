@@ -9,10 +9,14 @@
     <meta name="theme-color" content="#fcf7ec" />
     <link rel="icon" type="image/png" href="./assets/icon.png" />
     <link rel="apple-touch-icon" href="./assets/icon.png" />
-    <title>今天也很黏人 · 1.7</title>
+    <title>今天也很黏人 · 1.8</title>
     <link rel="stylesheet" href="./style.css" />
     <link rel="stylesheet" href="./light.css" />
-    <link rel="stylesheet" href="./sunset.css" />
+    <link rel="stylesheet" href="./sunset.css" /><link rel="stylesheet" href="./letter.css" />
+    <link rel="stylesheet" href="./dusk.css" />
+    <link rel="stylesheet" href="./paper.css" />
+    <link rel="stylesheet" href="./social.css" />
+    <link rel="stylesheet" href="./collection.css" />
     <script defer src="./live/purismcore.js"></script>
     <script type="module" src="./app.js"></script>
   </head>
@@ -56,7 +60,7 @@
       </div>
       <section id="stats" role="button" tabindex="0" aria-label="查看心情和陪伴记录"></section>
       <button id="ticket" aria-label="进入剧情 牵住落日">
-        <span class="stub">✧</span><span><small>卡面故事</small><b>牵住落日</b></span></button
+        <span class="stub" data-icon="wheel"></span><span><small>卡面故事</small><b>牵住落日</b></span></button
       ><button id="due" hidden></button>
       <button id="speech">
         <span id="caption"><b>树年</b>・<span id="mood"></span><span id="activity"></span></span
@@ -71,7 +75,7 @@
             aria-haspopup="dialog"
             aria-controls="phone"
           >
-            <span data-icon="mobile"></span>
+            <span data-icon="mobile"></span>手机
           </button>
 
           <button id="giftButton" aria-expanded="false" aria-controls="giftTray">
@@ -87,18 +91,30 @@
       <span id="accept" hidden>松手给我吧</span>
     </main>
     <dialog id="intro" aria-label="初见树年">
-      <button type="button" id="music"></button>
+      <div id="firstLight" aria-hidden="true"></div>
+      <div class="sunDust" aria-hidden="true"></div>
+      <div id="entryTools">
+<button type="button" id="music" aria-label="背景音乐"></button>
+<button type="button" id="entryBook" aria-label="人物档案" data-icon="book"></button>
+<button type="button" id="entryGear" aria-label="个人设置" data-icon="gear"></button></div>
       <form id="meet">
         <section>
-          <small>来 自 海 边 的 邀 请</small>
           <h1 aria-label="今天也很黏人 · A Little Closer"></h1>
-          <p>“我叫树年。窗边给你留了个位子，想聊聊今天的事吗？”</p>
-
-          <label for="nickname">希望树年怎么称呼你？</label>
-          <input id="nickname" maxlength="12" placeholder="user" autocomplete="off" />
+          <div class="welcomeLine">
+            <b>树年</b>
+            <p>你好……我好像有点心动了。</p>
+            <label for="nickname">我该怎么称呼你？</label>
+          </div>
+          <div class="nameField"><input
+            id="nickname"
+            maxlength="12"
+            placeholder="请输入你的称呼"
+            autocomplete="off"
+          /><label for="nickname" aria-label="输入称呼" data-icon="pen"></label></div>
           <button id="enter" value="enter">进入游戏</button>
           <small
-            >称呼可修改。私聊与留言会在服务开启时发送给 DeepSeek，听写与朗读由硅基流动处理。</small
+            >启用服务后，对话可发送给 DeepSeek。语音按启动设置使用硅基流动或本机
+            VoiceStudio。</small
           >
         </section>
       </form>
@@ -115,7 +131,7 @@
       <div class="chatTop">
         <button id="back" aria-label="收起聊天">‹</button>
         <div id="chatFace" aria-hidden="true"></div>
-        <strong>树年</strong><button id="modeLabel" data-page="手机设置" title="手机设置"></button
+        <strong>树年</strong><button id="callList" aria-label="通话记录" data-icon="call"></button><button id="modeLabel" data-page="手机设置" title="手机设置"></button
         ><button data-page="手机设置" aria-label="手机设置" id="config">•••</button>
       </div>
       <div id="thread" role="log" aria-live="polite"></div>
@@ -128,7 +144,10 @@
       <div id="tools">
         <button data-page="朋友圈" id="feed">
           <span data-icon="moments"></span>朋友圈<em id="badge" hidden></em></button
-        ><button id="pat">拍一拍</button><button id="emoji">☺　表情</button>
+        ><button id="pat"><span data-icon="hand"></span>拍一拍</button
+        ><button id="emoji"><span data-icon="smile"></span>表情</button>
+        <button data-page="相册"><span data-icon="memory"></span>相册</button>
+        <button data-page="手机设置"><span data-icon="gear"></span>我</button>
       </div>
       <form id="phoneChat">
         <button type="button" id="mic" aria-label="录制语音" title="语音输入">
@@ -140,16 +159,16 @@
           autocomplete="off"
           aria-label="聊天消息"
           required
-        /><button id="phoneSend" aria-label="发送" data-icon="send"></button>
+        /><button type="button" aria-label="表情贴纸" id="smiley" data-icon="smile"></button><button type="button" id="expandTools" aria-label="更多功能">＋</button><button id="phoneSend" aria-label="发送" data-icon="send"></button>
       </form>
     </dialog>
     <dialog id="panel">
       <div class="bar">
-        <button id="close" aria-label="关闭">‹</button>
+        <button id="close" aria-label="关闭" data-icon="return"></button>
         <h2 id="title"></h2>
-        <button id="inbox" aria-label="互动消息" data-icon="bell"></button>
+        <button id="returnHome" data-icon="house" aria-label="返回首页"></button><button id="inbox" aria-label="互动消息" data-icon="bell"></button>
       </div>
-      <section id="content"></section>
+      <section id="content"></section><div id="socialNav" hidden></div>
     </dialog>
     <div id="toast" role="status"></div>
   </body>

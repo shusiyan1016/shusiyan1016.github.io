@@ -1,4 +1,5 @@
 import { links, readLine } from './links.js'
+import { icon } from './icons.js'
 
 // Epilogue. The caller borrows the room rig without requesting a camera or microphone.
 export function afterHours({ story, stage, s, route, make, button, done }) {
@@ -17,6 +18,7 @@ export function afterHours({ story, stage, s, route, make, button, done }) {
   const actions = make('div', 'callActions')
   const notice = make('small', 'callNotice', '到家以后　·　剧情彩蛋')
   const hang = button('挂断', () => end(), 'hang')
+  hang.insertAdjacentHTML('afterbegin',icon('call'))
   const speaker = button(
     '朗读',
     () => {
@@ -42,40 +44,30 @@ export function afterHours({ story, stage, s, route, make, button, done }) {
         '外套都脱了还这么烫。你别笑，刚才在车站，我更红。',
       ],
     },
+    [ride ? '刚才掏口袋，才发现票根都湿了。' : '到家路上我就在想，星星到底叠得好不好。', 1],
     [
       ride
-        ? '我把票根夹进书里了。你猜，翻开那页，掉出来什么？'
-        : '到家路上我就在想，星星到底叠得好不好。',
-      1,
-    ],
-    [
-      ride
-        ? '去年捡的银杏叶。我说像把扇子，你偏说像条小裙子。'
+        ? '没淋雨。上去之前紧张，一直攥着它，手心出了好多汗。'
         : '你把它放进衣袋的时候，我忘了告诉你，里面写了字。',
       0,
     ],
     [
       ride
-        ? '今天看着倒像那件熊外套的耳朵。……好了，我承认，我在找话说。'
+        ? '后来你来牵我，我其实想把手抽走，擦干净再给你。'
         : '别拆，折痕散了就叠不回去了。我念给你听。',
       2,
     ],
+    [ride ? '可你握得那么紧。我就……没舍得。' : '“要是你也喜欢我，今晚能不能别只说晚安？”', 0],
     [
       ride
-        ? '在摩天轮上我闭了好久的眼睛。到家才觉得亏了。'
-        : '“要是你也喜欢我，今晚能不能别只说晚安？”',
-      0,
-    ],
-    [
-      ride
-        ? '明明你就坐在我面前。我本来可以多看你好久。'
+        ? '到家才觉得亏。你就坐在我面前，我怎么舍得闭那么久的眼睛。'
         : '写的时候没敢想，我真能在桥上把话说出来。',
       2,
     ],
     {
       options: ['那就再看一会儿。', '树年，我也想你了。'],
       answers: [
-        '好。你去忙你的。我就待在这儿，听你拆快递也行。',
+        '好。你去忙你的。我就待在这儿，听着你的声音就好。',
         '嗯。我想你了。现在说这句，好像顺口多了。',
       ],
     },
@@ -131,7 +123,7 @@ export function afterHours({ story, stage, s, route, make, button, done }) {
       say()
       actions.append(
         button(
-          index === list.length - 1 ? '收下纪念卡' : '继续  ›',
+          index === list.length - 1 ? '收下纪念卡' : '继续',
           () => {
             index++
             show()
@@ -169,7 +161,9 @@ export function afterHours({ story, stage, s, route, make, button, done }) {
   info.append(caller, time)
   subtitle.append(notice, text, actions)
   const pick = button('接听', accept, 'pick')
-  actions.append(button('稍后再看', end, 'decline'), pick)
+  const decline = button('稍后再看', end, 'decline')
+  for (const control of [decline, pick]) control.insertAdjacentHTML('afterbegin',icon('call'))
+  actions.append(decline, pick)
   screen.append(info, subtitle)
   root.append(screen)
   story.replaceChildren(root)

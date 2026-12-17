@@ -1,3 +1,4 @@
+import { captionMouth, followVoice } from './diction.js'
 import { links } from './links.js'
 import { makeRig } from './rig.js'
 // All character joints use the same 1254-unit square as the supplied pose sprites.
@@ -66,7 +67,8 @@ export function createStage(scene, onPose) {
   let requested = -1,
     releaseAt = Infinity,
     speechAt = -Infinity,
-    length = 0
+    mouthCue = () => 0,
+    opening = 0
   function mood(i, repeat = false) {
     if (requested === i && !repeat) return
     requested = i
@@ -82,7 +84,7 @@ export function createStage(scene, onPose) {
       else if (/没关系|陪着你|愿意听|我在听/.test(text)) react('listen')
     }
     speechAt = performance.now()
-    length = Math.min(4800, Math.max(900, text.length * 126))
+    mouthCue = captionMouth(text)
     if (requested > 0 && !emotion) mood(requested, true)
   }
   function face(i) {
@@ -97,6 +99,8 @@ export function createStage(scene, onPose) {
       react(['idle', 'smile', 'cheek', 'sad', 'sad', 'shrug', 'surprise', 'sleep', 'proud'][i])
   }
   function setPose(next, automatic = false) {
+    // The old hand plate has no shoulder or elbow anchor.
+    if (next === 'wave') next = 'lean'
     if (next !== pose) {
       switched = performance.now()
       pose = next
@@ -157,9 +161,10 @@ export function createStage(scene, onPose) {
     }
     init = true
   }
-  scene.parentElement.addEventListener('pointermove', (e) => {
+  document.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return
-    const rect = scene.getBoundingClientRect()
+    const rect = cast.parentElement.getBoundingClientRect()
+    if (!rect.width) return
     aim = Math.max(-1, Math.min(1, ((e.clientX - rect.left - rect.width / 2) * 3) / rect.width))
     focus = performance.now() + 1800
   })
@@ -172,7 +177,7 @@ export function createStage(scene, onPose) {
     requestAnimationFrame(paint)
     if (!init || document.hidden || now - last < 15) return
     if (
-      !scene.closest('.nightCall') &&
+      cast.parentNode === scene && !scene.closest('.nightCall') &&
       document.querySelector('dialog[open]') &&
       cast.classList.contains('rigged')
     )
@@ -218,6 +223,7 @@ export function createStage(scene, onPose) {
       }[action] || 0
     const dip =
       {
+        greet: 1.8,
         confide: 2.1,
         listen: 1.45,
         head: 2.55,
@@ -312,12 +318,8 @@ export function createStage(scene, onPose) {
       y = (nod * 0.55 - breathe * 0.42 + tLook * 1.6) * 0.01
     lag = damp(lag, still ? 0 : Math.max(-0.008, Math.min(0.008, (lastTurn - rot) * 1.25)), 6, step)
     lastTurn = rot
-    const syllable = (now - speechAt) / 1000
-    const speech =
-      still || now - speechAt >= length || tLook > 0.5
-        ? 0
-        : Math.min(1, syllable * 8, (length - now + speechAt) / 250) *
-          (0.48 + 0.31 * Math.sin(syllable * 22) + 0.21 * Math.sin(syllable * 13.7))
+    const target = links.level() ?? (links.output && !small ? 0 : mouthCue(now - speechAt))
+    opening = still || tLook > 0.5 ? 0 : followVoice(opening, target, dt)
     rig?.draw(
       t,
       rot,
@@ -330,7 +332,7 @@ export function createStage(scene, onPose) {
       emotion,
       +lids.style.opacity,
       tLook,
-      still ? 0 : (links.level() ?? (links.output && !small ? 0 : speech)),
+      opening,
     )
     const size = small ? 0.53 : 0.6,
       k = 0.88 - recline * 0.022 + tLean * 0.075 + tRead * 0.027 + breathe * 0.004

@@ -1,3 +1,4 @@
+import { paperSettings,profilePage,paperNotes,callLog } from './letter.js'
 import { soundtrack } from './music.js'
 import { answerBear } from './bears.js'
 import { links, readLine } from './links.js'
@@ -19,12 +20,24 @@ const stats = [
   ['精力', 'bolt', '#82a58e'],
 ]
 
+let noteFilter = 0
 let parcel, daily, album, voice, chat, stage
 function remote() {
   return links.active && !s.young
 }
 function updateChat() {
-  chat?.paint(logs, busy, source, s.young ? '日常陪伴' : remote() ? 'DeepSeek' : '本地回应')
+  chat?.paint(
+    logs,
+    busy,
+    source,
+    s.young
+      ? '日常陪伴'
+      : remote()
+        ? source === 'DeepSeek'
+          ? 'DeepSeek'
+          : 'AI 已配置'
+        : '本地回应',
+  )
 }
 let s = fresh(),
   logs = [],
@@ -177,6 +190,8 @@ $('phoneChat').onsubmit = (e) => {
   }
 }
 async function send(t, blob, pat = false, bear) {
+  if (/\b(?:sk-|ghp_|github_pat_)[\w-]{10,}/i.test(t))
+    return chat.hint('请勿把密钥发进聊天。请用本机启动器配置。')
   if (busy || voice.active) return chat.hint('请先等当前消息完成')
   const recent = logs
     .filter((m) => m.text && !m.pat && !m.hidden)
@@ -205,7 +220,13 @@ async function send(t, blob, pat = false, bear) {
     const space = plan.tone === 'space',
       warm = plan.tone === 'warm' || t === '❤️',
       sad = /讨厌你|不要你|不爱你|分手/.test(t)
-    const gain = now - (s.chatReward || 0) >= 30000
+    const gain =
+      !space &&
+      !sad &&
+      bear === undefined &&
+      !pat &&
+      !reactions[t] &&
+      now - (s.chatReward || 0) >= 30000
     if (gain) s.chatReward = now
     adjust(
       s,
@@ -219,19 +240,31 @@ async function send(t, blob, pat = false, bear) {
   }
   busy = true
   links.stop()
-  logs.push({ id: ++serial, mine: true, text: t, bear, blob, pat, hidden: !!plan.blocked })
+  logs.push({
+    id: ++serial,
+    at: Date.now(),
+    mine: true,
+    text: t,
+    bear,
+    blob,
+    pat,
+    hidden: !!plan.blocked,
+  })
   render()
   updateChat()
   const local = plan.fixed || plan.fallback || '我没太听懂，你愿意换个说法吗？'
   let reply = { text: local, source: plan.fixed ? '情境回应' : '本地回应' }
   if (
     remote() &&
+    !plan.canon &&
     !plan.blocked &&
     bear === undefined &&
     !pat &&
     !reactions[t] &&
     (!plan.priority ||
-      t.length > 17 ||
+      (t.length > 17 &&
+        !['warm', 'space'].includes(plan.tone) &&
+        !/爱我|喜欢我|爱你|喜欢你/.test(t)) ||
       (!['warm', 'space', 'care'].includes(plan.tone) &&
         !/(爱我|喜欢我|爱你|喜欢你|我是谁|你是谁|上回|礼物|约会|摩天轮)/.test(t))) &&
     !/我叫(什么|啥)|我是谁|记得|刚才我说/.test(t)
@@ -263,6 +296,7 @@ async function send(t, blob, pat = false, bear) {
   source = reply.source
   logs.push({
     id: ++serial,
+    at: Date.now(),
     text: reply.text,
     bear: plan.bear,
     source: source.includes('不可用') ? '已转本地' : source,
@@ -341,16 +375,32 @@ const date = (at) =>
     hour: '2-digit',
     minute: '2-digit',
   })
+// Keep one live rig throughout. Return it before replacing any panel DOM.
+const portrait = $('cast')
+function seatPortrait() {
+  const photo = document.querySelector('#panel[open] .bioPhoto')
+  if (photo) {
+    const crop = document.createElement('div')
+    crop.className = 'movingPortrait'
+    photo.append(crop)
+    crop.append(portrait)
+  } else if ($('intro').open) $('firstLight').append(portrait)
+  else $('scene').prepend(portrait)
+}
 function open(name) {
   parcel?.close()
   if (name === '朋友圈') $('feed').classList.remove('fresh')
   voice?.cancel()
   if ($('panel').open && $('panel').dataset.view === '手机设置') links.stop()
   $('panel').dataset.view = name
-  $('title').textContent = name === '今日状态' ? '相处手记' : name
+  $('title').textContent = ({今日状态:'相处手记',设置:'个人设置',互动消息:'朋友圈回复',树年的档案:'人物档案',手机设置:'我',图鉴:'今天也很黏人♡'})[name]||name
+  $('returnHome').hidden=name==='朋友圈'
+  $('socialNav').hidden=!$('phone').open || !['朋友圈','互动消息','手机设置','相册','通话'].includes(name)
+  for(const b of $('socialNav').children)b.ariaPressed=String(b.dataset.target===(name==='互动消息'?'朋友圈':name))
   $('inbox').hidden = name !== '朋友圈'
   $('content').replaceChildren()
-  if (name === '图鉴') album.gallery()
+  if (name === '相册') album.photos()
+  else if (name === '图鉴') album.gallery()
   else if (name === '朋友圈') album.feed()
   else if (name === '互动消息') album.notifications()
   else if (name === '手机设置')
@@ -366,43 +416,22 @@ function open(name) {
   else if (daily.pages.includes(name)) {
     daily.show(name)
   } else if (name === '树年的档案') {
-    const profile = document.createElement('img')
-    profile.className = 'portraitSheet'
-    profile.src = window.artURL?.profile || 'assets/profile.png'
-    profile.alt = '姓名 树年，年龄 24 岁，身高 186 cm，MBTI INFP，身份 海边旧书店店员'
-    $('content').append(profile)
-    item(
-      '总爱把树叶压进读过的书，过很久再翻到，就知道当时是怎样的天气。他偏爱带点苦味的茉莉茶，饼干会把脆的那半留给你。',
-    )
-    item(
-      '小时候等人，常听到一句“快了”。所以他约你时会发位置，不催你出门。越是在意越爱开玩笑，真被问到心意，他会认真说出来。',
-    )
-    item(
-      '他怕高，也不喜欢被催。想一个人待会儿的时候，直接告诉他就好。少年形态保留对书和花的好奇，只做日常朋友。',
-    )
-    item('查看相处记录', () => open('今日状态'))
+    profilePage(s,open)
+  } else if(name==='通话'){
+    callLog(s,open,album)
+  } else if(name==='声音与显示'){
+    music.settings(item,()=>open(name))
+    item('减少动态效果 · '+(s.still?'开':'关'),()=>{s.still=!s.still; stage.reduce(s.still);persist();open(name)})
+    item('头像、拍一拍与语音',()=>open('手机设置'))
+    item('返回个人设置',()=>open('设置'))
+  } else if(name==='关于游戏'){
+    item('今天也很黏人　·　A Little Closer')
+    item('在窗边与树年相遇。初见以后，试试桌上的信笺，或赴一场落日之约。')
+    item(storageOK?'本机加密存档。私聊只在这次打开期间保留，评论会存到本机。':'本次使用临时存档。')
+    item('清除本机存档',async()=>{if(confirm('清除状态、日记、记忆、收藏及评论？此操作无法撤销。')){await clear();location.reload()}})
+    item('返回个人设置',()=>open('设置'))
   } else if (name === '今日状态') {
-    const [bond, mood, energy] = s.values
-    const recent = s.diary.filter((d) => !!d.young === !!s.young).slice(0, 4)
-    const heading = item(
-      energy < 18
-        ? '靠着窗，眼皮开始打架了。'
-        : mood < 40
-          ? '今天，想在你身边安静一会儿。'
-          : mood >= 80
-            ? '刚才的好心情，还没散呢。'
-            : bond >= 25
-              ? '听到你的脚步，我就知道是你。'
-              : '窗边的位置，给你留着。',
-    )
-    heading.className = 'paperNote'
-    item('树年正在' + activity() + '　·　' + emotions[s.emotion]).className = 'fine'
-    item('留在这页的小事').className = 'subheading'
-    if (!recent.length) item('纸页还空着。要不要一起喝杯茶？')
-    for (const d of recent) item(date(d.at) + '\n' + d.text).className = 'entry'
-    item('树年的档案', () => open('树年的档案'))
-    item('看看树年的表情', () => open('表情册'))
-    item('查看数值与相处规则  ›', () => open('相处规则'))
+    paperNotes(s,open,noteFilter,i=>{noteFilter=i;open(name)})
   } else if (name === '相处规则') {
     const summary = document.createElement('section')
     summary.className = 'summary'
@@ -423,7 +452,7 @@ function open(name) {
       '摸头　好感 +2，心情 +4\n喝茶　好感 +1，心情 +3，精力 +6\n轻触其他部位　心情 +1。现场互动间隔 3 秒。',
     )
     item(
-      '聊天每 30 秒可增加 1 好感和 1 心情，表达喜欢时心情增至 +3。拒绝不加好感，明确伤害会减 6 心情。每条有效文字或语音消耗 1 精力，表情和拍一拍不消耗。',
+      '聊天每 30 秒可增加 1 好感和 1 心情，表达喜欢时心情增至 +3。拒绝不加好感，明确伤害会减 6 心情。每条有效文字或语音消耗 1 精力，贴纸、表情和拍一拍不计分，也不占用聊天间隔。',
     )
     item(
       '每种礼物按形态每日首次计分。书签增加 2 好感、3 心情，雏菊增加 2 好感、4 心情，饼干增加 1 好感、3 心情和 5 精力。每条约会路线首次完成时好感 +4、心情 +6、精力 −3。重温不重复计分。',
@@ -485,37 +514,14 @@ function open(name) {
         open(name)
       })
   } else if (name === '设置') {
-    music.settings(item, () => open(name))
-    item('我的称呼 · ' + s.nickname + '  ›', () => {
+    paperSettings({s,music,open,stage,persist,item,avatar:daily.avatar,rename:()=>{
       $('panel').close()
+      if($('intro').open){$('nickname').focus();return}
       introduction(true)
-    })
-    item('头像、拍一拍与语音  ›', () => open('手机设置'))
-    item('树年的档案  ›', () => open('树年的档案'))
-    item('查看记忆  ›', () => open('记忆'))
-    item('减少动态效果 · ' + (s.still ? '开' : '关'), () => {
-      s.still = !s.still
-      stage.reduce(s.still)
-      persist()
-      open(name)
-    })
-    item('玩法提示', () => open('玩法提示'))
-    item(
-      '最近回应　·　' +
-        source +
-        '\n' +
-        (storageOK ? '本机加密存档' : '临时会话') +
-        '。聊天原文不保存，朋友圈评论会在本机保存，可逐条删除。',
-    )
-    item('查看九种表情　·　' + (s.young ? '少年' : '成年'), () => open('表情册'))
-    item('清除本机存档', async () => {
-      if (confirm('确认清除状态、日记、记忆、收藏及评论？此操作不可撤销。')) {
-        await clear()
-        location.reload()
-      }
-    })
+    }})
   } else item('还没有记录。')
   if (!$('panel').open) $('panel').showModal()
+  if (name === '树年的档案' || !portrait.isConnected) seatPortrait()
   $('content').scrollTop = 0
 }
 $('stats').onclick = () => open('今日状态')
@@ -535,11 +541,27 @@ $('speech').onclick = () => {
 }
 $('back').onclick = () => chat.show(false)
 $('phone').onclose = () => voice.cancel()
-$('close').onclick = () => $('panel').close()
+$('close').onclick = () => $('panel').dataset.view==='互动消息'?open('朋友圈'):$('panel').close()
+$('returnHome').onclick=()=>{$('panel').close();if($('phone').open)chat.show(false)}
+$('entryGear').onclick=()=>open('设置')
+$('entryBook').onclick=()=>open('树年的档案')
+$('music').innerHTML=icon('headset')
+$('callList').onclick=()=>open('通话')
+$('smiley').onclick=()=> $('emoji').click()
+$('expandTools').onclick=()=>{$('tools').hidden=!$('tools').hidden;$('stickers').hidden=true}
+for(const [target,label,art] of [['消息','消息','chat'],['通话','通话','call'],['朋友圈','朋友圈','moments'],['相册','相册','image'],['手机设置','我','user']]){
+ const b=document.createElement('button')
+ b.dataset.target=target;b.innerHTML=icon(art);b.append(label)
+ b.onclick=()=>target==='消息'?$('panel').close():open(target)
+ $('socialNav').append(b)
+}
 $('panel').onclose = () => {
   if ($('panel').dataset.view === '手机设置') links.stop()
   document.body.append($('toast'))
-  if (!$('panel').open) $('content').replaceChildren()
+  if (!$('panel').open) {
+    $('content').replaceChildren()
+    if (!portrait.isConnected) seatPortrait()
+  }
 }
 $('panel').onclick = (e) => {
   const r = $('panel').getBoundingClientRect()
@@ -557,12 +579,13 @@ try {
 }
 s.useRemote = false
 s.nickname ||= 'user'
+links.volume = (s.voiceVolume ?? 85) / 100
 s.ai = true
 const music = soundtrack(s, persist, toast)
 if (location.hostname === 'shusiyan1016.github.io') {
   const info = document.querySelector('#meet small:last-child')
   info.textContent =
-    '称呼可修改。手机顶部会显示当前回应方式。启用在线服务时，私聊与留言可发送给 DeepSeek，听写与朗读由硅基流动处理。'
+      '称呼可修改。当前使用本地回应，录音仅在本机回放。'
 }
 links.probe().then(updateChat)
 tick(s)
@@ -605,18 +628,29 @@ say(greeting(s, welcome(s)))
 document.querySelectorAll('[data-page]').forEach((b) => (b.onclick = () => open(b.dataset.page)))
 
 function introduction(rename = false) {
-  $('enter').textContent = rename ? '保存称呼' : s.introduced ? '继续游戏' : '进入游戏'
+  $('enter').textContent = rename ? '保存称呼' : s.introduced ? '继续游戏' : '确定称呼'
   $('intro').classList.toggle('rename', rename)
   $('intro').oncancel = (e) => {
     if (!rename) e.preventDefault()
   }
   $('nickname').value = s.nickname === 'user' ? '' : s.nickname
   $('intro').showModal()
-  $('enter').focus({ preventScroll: true })
+  document.querySelector('.welcomeLine p').textContent = rename ? '嗯，你说。这次我会好好记住。'
+    : s.introduced ? (s.young ? '你来啦！我给你留了靠窗的位置。' : '你来啦。茶刚泡好，还热着。')
+    : s.young ? '你来啦！我给你留了靠窗的位置。' : '你好……我好像有点心动了。'
+  document.querySelector('.welcomeLine label').textContent = s.introduced && !rename ? '今天也这样叫你，好吗？' : '我该怎么称呼你？'
+  seatPortrait()
+  $('intro').focus({preventScroll:true})
 }
+$('intro').addEventListener('close', seatPortrait)
 $('meet').onsubmit = async (e) => {
   e.preventDefault()
 
+  if (/^\s*(sk-|bearer\s)/i.test($('nickname').value)) {
+    $('nickname').value = ''
+    $('nickname').placeholder = '这里只填称呼，请勿粘贴密钥'
+    return
+  }
   s.nickname =
     $('nickname')
       .value.replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g, '')
@@ -649,6 +683,7 @@ $('meet').onsubmit = async (e) => {
   }
   s.introduced = true
   $('intro').close()
+  seatPortrait()
   source = '初见'
   say(s.nickname + '，坐这儿吧。茶刚泡好，你来得正好。')
   stage.react('greet')

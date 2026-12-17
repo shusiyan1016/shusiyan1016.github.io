@@ -1,0 +1,288 @@
+/* The inner page follows the width of its own dialog on desktop and on a phone. */
+#panel[open]:is([data-view=设置],[data-view=今日状态],[data-view=树年的档案]){
+  --ink:#4b2819;
+  --ui:var(--title);
+  --sepia:#995415;
+  --goldLine:#cd905341;
+  background:
+    radial-gradient(ellipse at 55% 25%,#fffaf4a8,transparent 89%),
+    linear-gradient(128deg,#fffbf57d 5%,#fff5ee81 73%,#fcebd4a8),
+    url(assets/paper.png) center 44% / 143% 152% #fff1e3;
+}
+#panel[open]:is([data-view=设置],[data-view=今日状态],[data-view=树年的档案]) .bar{
+  padding:3cqw 3cqw 0;
+  align-items:center;
+}
+#panel[open]:is([data-view=设置],[data-view=今日状态],[data-view=树年的档案]) .bar:after{
+  height:1px;
+  background:linear-gradient(90deg,transparent,#cd946949 20%,#bf732e70,#cd946949 80%,transparent);
+  box-shadow:0 1px #fffcf4a6;
+}
+#panel[open]:is([data-view=设置],[data-view=今日状态],[data-view=树年的档案]) .bar h2{
+  font:600 5.36cqw/1.1 var(--title);
+  display:flex;
+  gap:3.5cqw;
+  justify-content:center;
+  align-items:center;
+  text-shadow:0 1px white;
+}
+#panel[open]:is([data-view=设置],[data-view=今日状态],[data-view=树年的档案]) .bar h2:before,
+#panel[open]:is([data-view=设置],[data-view=今日状态],[data-view=树年的档案]) .bar h2:after{
+  content:'';
+  width:9cqw;
+  height:5.1cqw;
+  background:linear-gradient(90deg,#d78027,#ecb569);
+  clip-path:polygon(0 48%,39% 46%,65% 44%,72% 32%,75% 0,80% 32%,85% 45%,100% 50%,85% 55%,80% 68%,75% 100%,72% 68%,65% 56%,39% 54%,0 52%);
+}
+#panel[open]:is([data-view=设置],[data-view=今日状态],[data-view=树年的档案]) .bar h2:after{transform:scaleX(-1)}
+#panel :is(.preferences,.looseleaf,.bioPaper){
+  overflow:hidden;
+  min-height:100%;
+  position:relative;
+  color:var(--ink);
+  text-shadow:0 .12cqw #fff;
+}
+.paperArt{pointer-events:none;display:block;color:#d49347;overflow:visible;flex:none;height:auto}
+.paperArt.paperDefs{position:absolute;width:0;height:0;overflow:hidden}
+.paperArt.letterLift,.paperArt .letterLift,.paperArt.pinPortrait,.paperArt.sprigNote,.paperArt.petalLeft,.paperArt.petalRight{
+  filter:drop-shadow(.18cqw .48cqw .36cqw #80381240);
+}
+.preferences .personal{grid-template-columns:41% 59%;height:48.1cqw;isolation:isolate}
+.personal .personalArt{position:absolute;width:100%;z-index:-1;top:0;left:0;color:#c78944}
+.personal .passport{
+  box-shadow:0 .5cqw 2.2cqw #7b420d2e,0 0 0 .34cqw #d1985945;
+  margin-top:3.2cqw;
+  margin-left:7.8cqw;
+}
+.personal .passport .avatar{
+  box-shadow:inset 0 0 2cqw #8d5d3750;
+  border:.8cqw solid #fff8eb;
+}
+.personal .passport .sigil{box-shadow:0 .3cqw 1.1cqw #85471938;border-color:#c08a49}
+.personal>div{background:none;padding:0;margin:1cqw 8cqw 0 1cqw;font-size:3.95cqw;letter-spacing:.05em}
+.personal .renameLine{
+  font:4.3cqw var(--title);
+  box-shadow:inset 0 .35cqw 1.2cqw #ad5e1b0d,0 .25cqw .25cqw #fff9f0;
+  background:linear-gradient(110deg,#fff9f255,#fffcf150);
+  margin-top:1.1cqw;
+}
+.personal .renameLine>span:first-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:78%}
+.preferences .lined{
+  margin:0 .5cqw 3.7cqw;
+  background:linear-gradient(119deg,#fffaf19c,#fff6ed54);
+  border:1px solid #dbad797f;
+  box-shadow:inset 0 1px #ffffffab,0 1px #fffdfa94;
+}
+.preferences .lined+.lined{margin-bottom:0}
+.preferences .lined .settingLine{height:12.27cqw;gap:2.3cqw;font-size:4cqw;letter-spacing:.04em;padding:0 1cqw}
+.preferences .lined+.lined .settingLine{height:10.92cqw;gap:3.7cqw}
+.preferences .settingLine+.settingLine{box-shadow:inset 0 .22cqw #fffcf899}
+.preferences .sigil{color:#9d530d}
+.preferences .settingLine .sigil svg{width:5.2cqw;height:5.2cqw;stroke-width:1.45}
+.preferences .lined+.lined .sigil:last-child svg{width:4.2cqw;height:4.2cqw;color:#73360e}
+.preferences .settingName{font-weight:400}
+.preferences .slideToggle,.preferences .pace{
+  box-shadow:0 0 0 .32cqw #fffaf4,0 .35cqw 1cqw #85512425,inset 0 .3cqw .7cqw #592e1417;
+}
+.preferences .slideToggle{transition:background-color .2s}
+.preferences .slideToggle:after{transition:transform .18s ease;margin-left:0}
+.preferences [aria-pressed=true] .slideToggle:after{transform:translateX(6cqw)}
+.preferences [aria-pressed=true] .slideToggle,.preferences .pace [aria-pressed=true]{
+  background:linear-gradient(140deg,#dfa356,#ac6e2f 36%,#e4ac63 83%,#efc88a);
+}
+.preferences .pace{background:#fff6ef7a}
+.preferences .pace button{height:6.4cqw}
+.preferences .pace [aria-pressed=true]{text-shadow:0 1px 3px #613a17}
+.preferences .settingLine :is(.quiet,.loud) .sigil svg{width:4.65cqw;color:#6b350d}
+.preferences .settingLine :is(.quiet,.loud){min-height:8cqw}
+#panel #content .preferences .lined input[type=range]{
+  height:8cqw;
+  margin:0;
+  padding:0;
+  background:transparent;
+  border-radius:0;
+  box-shadow:none;
+  touch-action:pan-y;
+}
+.preferences input::-webkit-slider-runnable-track{
+  height:1.1cqw;
+  background:linear-gradient(90deg,#bb7733,#d7a053 var(--volume),#e1cab5 var(--volume));
+  border-radius:9cqw;
+  box-shadow:0 .22cqw #fff;
+}
+.preferences input::-moz-range-track{
+  height:1.1cqw;
+  background:linear-gradient(90deg,#bb7733,#d7a053 var(--volume),#e1cab5 var(--volume));
+  border-radius:9cqw;
+}
+.preferences .lined input::-webkit-slider-thumb{margin-top:-1.45cqw;background:#fffaf2;border-color:#c58837;box-shadow:0 .3cqw .8cqw #88410c49}
+.preferences .lined input::-moz-range-thumb{width:3.5cqw;height:3.5cqw;background:#fffaf2;border:1.5px solid #c58837;border-radius:50%}
+.preferences .postEnvelope{margin:-.7cqw -4.9cqw 0;width:calc(100% + 9.8cqw)}
+
+/* Model mounted into a small deckled print. */
+.bioPaper{padding:0 6.7cqw 6cqw}
+.bioPaper .bioTop{gap:4.2cqw;height:67cqw}
+.bioFrame{
+  position:relative;
+  flex:none;
+  width:41.5cqw;
+  margin:3cqw 0 0 -1.9cqw;
+  transform:rotate(-4.4deg);
+  padding:1.85cqw;
+  filter:drop-shadow(-.3cqw .73cqw .78cqw #61310b52);
+}
+.bioFrame:before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(ellipse at 48% 48%,#fffaf1 65%,transparent 69%) 0 0/1.84cqw 1.84cqw,
+    linear-gradient(#fffcf4,#fff8ee) center/97% 98% no-repeat;
+}
+.bioFrame .bioPhoto,.bioFrame .bioPhoto.childPhoto{
+  background:#ac7c40 url(assets/room.webp) center / cover;
+  position:relative;
+  overflow:hidden;
+  width:100%;
+  height:53cqw;
+  transform:none;
+  margin:0;
+  border:0;
+  mask-image:none;
+  box-shadow:0 0 0 .19cqw #b2733640;
+}
+.pinPortrait{position:absolute;left:5.1cqw;top:-5cqw;width:11cqw}
+.bioPaper .vitals{font-size:3.78cqw;line-height:1.5;padding-top:3cqw}
+.bioPaper .vitals strong{display:flex;gap:1cqw;align-items:center;margin-bottom:1cqw}
+.bioPaper .vitals .byName{width:7cqw}
+.bioPaper .vitals div{padding:1cqw 0;white-space:nowrap}
+.wheelStamp{position:absolute;width:17.8cqw;top:1.8cqw;right:-2.2cqw;transform:rotate(-8deg);opacity:.86}
+#panel #content .bioPaper h3{font-size:4.42cqw;letter-spacing:.06em;font-weight:600;margin:2.2cqw 0 2.25cqw;gap:1.8cqw;color:#512710}
+#panel #content .bioPaper h3:after{display:none}
+.bioPaper .quillLine{flex:1;min-width:0;height:4.2cqw}
+.bioPaper .sigil svg{width:5.25cqw;height:5.25cqw;stroke-width:1.32}
+#panel #content .bioPaper p{font-size:3.84cqw;line-height:1.64;margin:0 1cqw 4cqw 6.8cqw;letter-spacing:.03em}
+.bioPaper .traits{margin:1.5cqw 1cqw 4cqw 3cqw;gap:2.45cqw 2cqw}
+.bioPaper .traits span{padding:.72cqw 4.35cqw;font:3.78cqw/1.6 var(--title);background:linear-gradient(#fff2e4,#f6e4d0);box-shadow:0 .55cqw .8cqw #a4661c17,inset 0 .25cqw .35cqw #fffcf466;border-color:#c98f4940}
+.bioPaper blockquote{
+  position:relative;
+  isolation:isolate;
+  margin:3cqw .7cqw 14cqw 6cqw;
+  padding:4.4cqw 3.5cqw 5cqw 5cqw;
+  box-shadow:none;
+  border:0;
+  transform:rotate(-5deg);
+  background:none;
+  line-height:1.81;
+  font-size:4.12cqw;
+  filter:drop-shadow(.3cqw .58cqw .45cqw #91613c26);
+}
+.bioPaper blockquote:before,.bioPaper blockquote:after{
+  content:'';
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  border:1px solid #deb78b8c;
+  box-shadow:inset 0 0 0 .35cqw #fff8e9;
+  background:linear-gradient(125deg,#fcebd9,#fff8ef 50%,#fcedda);
+}
+.bioPaper blockquote:before{transform:rotate(6deg) translate(-2%,8%)}
+.bioPaper blockquote:after{transform:none;opacity:1;clip-path:polygon(0 0,100% 0,100% 97%,91% 98%,88% 94%,74% 94%,70% 96%,63% 95%,46% 97%,40% 94%,30% 98%,19% 96%,14% 100%,0 98%)}
+.cancelStamp{position:absolute;width:18cqw;right:1.7cqw;top:-3.9cqw;opacity:.82}
+.sprigNote{position:absolute;width:19cqw;left:-11cqw;bottom:-5.8cqw}
+.bioPaper .doubleSheet{cursor:pointer;display:block}
+.bioPaper .portraitSheet{width:100%;height:auto}
+.bioPaper .pressing{position:absolute;right:-2.8cqw;bottom:-15cqw;width:18cqw;opacity:.95}
+.bioPaper .lastFold{position:relative;width:calc(100% + 13.4cqw);margin:-11cqw -6.7cqw 0}
+
+/* The binding follows the actual number and height of the scrapbook entries. */
+.looseleaf .noteNav{padding:5.1cqw 4.5cqw 4.3cqw;gap:2.1cqw}
+.looseleaf .noteNav button{
+  position:relative;
+  height:10cqw;
+  background:linear-gradient(118deg,#fff8ef,#fffaf3);
+  border:1px solid #c38a4d47;
+  box-shadow:0 .4cqw .9cqw #8b471824;
+  letter-spacing:.05em;
+  font-size:3.9cqw;
+  font-weight:500;
+  border-radius:.85cqw;
+}
+.looseleaf .noteNav [aria-pressed=true]{color:white;background:linear-gradient(148deg,#dfa657,#a26524 44%,#c78339 63%,#f1bf76);outline:.23cqw solid #ffe8ae;outline-offset:-.79cqw;text-shadow:0 .25cqw .45cqw #6833097a}
+.looseleaf .noteNav button:before,.looseleaf .noteNav button:after{
+  content:'';
+  position:absolute;
+  top:.58cqw;
+  bottom:.58cqw;
+  width:.96cqw;
+  left:.6cqw;
+  background:radial-gradient(circle closest-side,#c68931 53%,transparent) center top/100% .95cqw no-repeat,radial-gradient(circle closest-side,#c68931 53%,transparent) center bottom/100% .95cqw no-repeat;
+}
+.looseleaf .noteNav [aria-pressed=true]:before,.looseleaf .noteNav [aria-pressed=true]:after{filter:brightness(2.8)}
+.looseleaf .noteNav button:after{left:auto;right:.6cqw}
+.paperPad{
+  position:relative;
+  margin:0 3.3cqw 0 3.1cqw;
+  background:linear-gradient(95deg,#debb9166,#fff7eb90 9%,#fce8d6a6);
+  padding:1.2cqw 1.65cqw 1.65cqw 5.65cqw;
+  border-radius:1.25cqw 3.5cqw 1.65cqw .55cqw;
+  border:1px solid #c89b6a5e;
+  box-shadow:.4cqw .4cqw #f9ead5,.68cqw .78cqw #b98e5c5c,0 0 1.6cqw #98532033,inset .65cqw .8cqw 1.1cqw #fff9ef;
+}
+.paperPad:before,.paperPad:after{
+  content:'';
+  pointer-events:none;
+  position:absolute;
+  z-index:2;
+  top:3.5cqw;
+  bottom:1.5cqw;
+  left:-2.1cqw;
+  width:6.6cqw;
+  background:radial-gradient(circle at 73% 50%,#744222 .75cqw,#d7af7f .84cqw,#eac89c 1.1cqw,#8e542a 1.22cqw,transparent 1.35cqw) left top/100% 8.84cqw repeat-y;
+}
+.paperPad:after{
+  width:5.23cqw;
+  background:linear-gradient(transparent 41%,#91683c 43%,#f8e4bc 47%,#fff7e5 49%,#d7ac86 52%,#8e5c3c 56%,transparent 59%) left top/100% 8.84cqw repeat-y;
+  filter:drop-shadow(0 .48cqw .37cqw #814d247a);
+}
+.looseleaf .paperPad .scrap{
+  margin:0;
+  padding:3.1cqw 2.55cqw;
+  grid-template-columns:30cqw 1fr;
+  gap:3cqw;
+  min-height:42cqw;
+  background:linear-gradient(120deg,#fffef987,#fff9f0a1);
+  border:1px solid #c6883e36;
+  box-shadow:0 .32cqw .65cqw #8843170f,inset 0 0 2.5cqw #fff8f4;
+  border-radius:.55cqw 3cqw 3cqw .55cqw;
+}
+.looseleaf .paperPad .scrap+.scrap{margin-top:2.8cqw}
+.paperPad .scrap:before,.paperPad .scrap:after,.scrapCopy time:after{display:none}
+.looseleaf .taped{
+  width:29.6cqw;
+  height:33.7cqw;
+  border:1.32cqw solid #fff9ec;
+  border-bottom-width:2.1cqw;
+  transform:rotate(-6deg);
+  box-shadow:0 .65cqw 1.5cqw #6e340a3d,.2cqw .2cqw #c6946338;
+}
+.looseleaf .taped img{object-fit:cover;border-radius:.32cqw}
+.looseleaf .taped:after{
+  background:repeating-linear-gradient(90deg,#efbe7b50 0 .3cqw,#e7b77950 .4cqw .8cqw),#efc99280;
+  top:-3.1cqw;
+  left:45%;
+  transform:rotate(8deg);
+  width:6.5cqw;
+  height:3.6cqw;
+}
+.petalLeft,.petalRight{position:absolute;left:-6cqw;bottom:-5cqw;width:12cqw}
+.petalRight{left:auto;right:-6cqw;bottom:-8.3cqw}
+.stampCorner{position:absolute;width:16cqw;right:1.2cqw;bottom:-1.4cqw;opacity:.48}
+.scrapCopy time{display:flex;gap:2cqw;align-items:center;width:fit-content;color:#50280b;font-size:3.87cqw;font-weight:400}
+.dayMark{width:6.4cqw;color:#c87317}
+.looseleaf .scrapCopy p{font-size:3.8cqw;line-height:1.59;margin:1.65cqw 0 2cqw;letter-spacing:.012em}
+.travelMark{position:relative;width:100%;margin-top:-1.65cqw}
+#panel #content .looseleaf .emptyLeaf{padding:10cqw 6cqw 48cqw;min-height:114cqw;background:repeating-linear-gradient(transparent 0 9.8cqw,#a66a2824 9.8cqw 10cqw);margin:0 6cqw;line-height:10cqw;text-align:center;text-wrap:balance}
+#panel #content :is(.bioPaper,.looseleaf) .moreNote{display:flex;align-items:center;justify-content:space-between;color:#522c13}
+.looseleaf .moreNote{padding:3.5cqw 8cqw}
+@media(prefers-reduced-motion:reduce){.preferences .slideToggle:after{transition:none}}

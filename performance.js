@@ -1,3 +1,4 @@
+import { captionMouth, followVoice } from './diction.js'
 import { liveSkin } from './skin.js'
 import { portraitMesh } from './rig.js'
 import { links } from './links.js'
@@ -50,9 +51,9 @@ void main(){
  lip.y+=lip.x*mouth.z;
  float seal=exp(-pow(abs(lip.x)*25.,2.)-pow(abs(lip.y)*89.,2.));
  float corners=exp(-pow(abs(abs(lip.x)-.036)*65.,2.)-pow(abs(lip.y)*83.,2.));
- p.y+=seal*.002*face.x-corners*.004*face.y;
+ p.y-=corners*.004*face.y;
  float chin=exp(-pow(abs(lip.x)*14.,2.)-pow(abs(lip.y-.022)*43.,2.));
- p.y+=chin*.004*face.x;
+
  gl_Position=vec4(p.x*2.-1.,1.-p.y*2.,0.,1.);
 }`
 const sceneFragment = `
@@ -137,6 +138,8 @@ export function sceneActor(reduced) {
     prev = 0,
     rot = 0,
     nod = 0,
+    mouthCue = () => 0,
+    opening = 0,
     arm = 0,
     blush = 0,
     lag = 0,
@@ -184,17 +187,15 @@ export function sceneActor(reduced) {
             : 0.62 + 0.38 * pulse),
       wave ? 16 : 6,
     )
+    // The meeting texture includes the hood in the old wrist mask.
+    if (line.pose === 'meeting') arm = 0
     if (now > nextBlink + 195) nextBlink = now + 2200 + Math.random() * 2600
     const blink = clip((now - nextBlink) / 65) * clip((nextBlink + 195 - now) / 112)
-    const voice = links.level()
-    const talking =
-      line.who === '树年'
-        ? (voice ??
-          (links.output
-            ? 0
-            : clip((line.line.length * 0.135 - age) * 5) *
-              (0.53 + 0.27 * Math.sin(age * 22) + 0.2 * Math.cos(age * 13))))
+    const targetMouth =
+      line.who === '树年' && line.pose === 'tickets'
+        ? (links.level() ?? (links.output ? 0 : mouthCue(age * 1000)))
         : 0
+    const talking = (opening = followVoice(opening, targetMouth, dt))
     skin.pose([
       rot * 6,
       rot * 8,
@@ -202,7 +203,7 @@ export function sceneActor(reduced) {
       nod / 0.022,
       breath,
       lag / 0.006 + 0.35 * Math.sin(2.7 * t),
-      talking,
+      0,
       look,
       line.pose === 'date' ? 0 : blink,
       arm,
@@ -225,6 +226,8 @@ export function sceneActor(reduced) {
     async show(node, p, state) {
       score = direction(p, state)
       line = p
+      opening = 0
+      mouthCue = captionMouth(p.line)
       started = performance.now()
       target = 0
       if (node) node.dataset.expression = score[0]

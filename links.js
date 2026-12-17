@@ -28,7 +28,9 @@ export const links = {
           signal: AbortSignal.timeout(hosted ? 60000 : 4500),
         })
       ).json()
+      links.waiting = !!d.waiting
       links.active = !!d.chat
+      links.localVoice = !!d.localVoice
       links.input = links.audio = !!d.audio
     } catch {}
   },
@@ -56,13 +58,12 @@ export const links = {
 }
 async function requestAPI(type, secret, body, signal) {
   const multi = body instanceof FormData
+  const deadline = AbortSignal.timeout(links.localVoice && type !== 'chat' ? 125000 : 26000)
   const res = await fetch(endpoint + '/api/' + type, {
     method: 'POST',
     headers: { 'X-Shunian': 'portfolio', ...(multi ? {} : { 'Content-Type': 'application/json' }) },
     body: multi ? body : JSON.stringify(body),
-    signal: signal
-      ? AbortSignal.any([signal, AbortSignal.timeout(26000)])
-      : AbortSignal.timeout(26000),
+    signal: signal ? AbortSignal.any([signal, deadline]) : deadline,
   })
   if (!res.ok)
     throw Error(
@@ -154,11 +155,14 @@ export async function readLine(line, notify, secret = links.audio) {
     meter = audioContext.createAnalyser()
     meter.fftSize = 512
     waveData = new Uint8Array(meter.fftSize)
-    player.connect(meter).connect(audioContext.destination)
+    const vol = audioContext.createGain()
+    vol.gain.value = links.volume ?? 0.85
+    player.connect(meter).connect(vol).connect(audioContext.destination)
     player.onended = () => {
       if (id === sequence) links.stop()
     }
     player.start()
+    return buf
   } catch (e) {
     if (id === sequence) {
       links.stop()

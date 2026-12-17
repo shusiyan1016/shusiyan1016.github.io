@@ -1062,3 +1062,292 @@ body.booting {
     animation: none;
   }
 }
+
+/* Stationery, keepsakes and the mobile welcome portrait */
+#intro .welcomeLine b {
+  display: none;
+}
+#intro .welcomeLine label {
+  display: block;
+}
+#panel .shelf {
+  display: flex;
+  gap: 4px;
+  background: #fff8eea8;
+  border: var(--rule);
+  padding: 4px;
+  border-radius: 24px;
+  margin: 10px 0 16px;
+}
+#panel .shelf button {
+  flex: 1;
+  white-space: nowrap;
+  font: 600 clamp(12px, 3.4vw, 15px) var(--title);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  padding: 8px 1px;
+  min-height: 36px;
+}
+#panel .shelf [aria-pressed='true'],
+#panel .tabs .selected {
+  border-radius: 26px;
+  color: #fffdf5;
+  background: linear-gradient(110deg, #a9662d, #c18a41 60%, #a56935);
+  box-shadow:
+    inset 0 1px 4px #fff1c3aa,
+    0 2px 5px #94541825;
+}
+#panel #content .snapshot {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  border: var(--rule);
+  border-radius: 6px 14px 7px 12px;
+  padding: 16px;
+  background: #fffcf4aa;
+  font: 16px/1.75 var(--title);
+}
+#panel .snapshot time {
+  display: block;
+  color: #905527;
+  font-size: 13px;
+  border-bottom: var(--rule);
+  padding-bottom: 3px;
+  margin-bottom: 5px;
+}
+#panel .snapshot img {
+  width: 29%;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+  transform: rotate(-5deg);
+  border: 5px solid #fffdf7;
+  box-shadow: 0 4px 10px #5e281d24;
+}
+#panel .snapshot:nth-of-type(even) img {
+  transform: rotate(3deg);
+}
+#panel[data-view='设置'] #content > .nameTag:first-child {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  min-height: 100px;
+  border: var(--rule);
+  background: #fff9eead;
+  border-radius: 16px;
+  margin-bottom: 14px;
+  font: 600 17px var(--title);
+}
+#panel .nameTag .avatar {
+  width: 68px;
+  height: 68px;
+  flex: none;
+  border: 3px solid ivory;
+  box-shadow: 0 2px 8px #411c1630;
+}
+#panel #content p:has(.trackPicker) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#panel #content .trackPicker {
+  font: 16px var(--title);
+  width: auto;
+  max-width: 65%;
+  border-radius: 22px;
+  padding: 9px 12px;
+}
+#phone #thread,
+#story .storyThread {
+  background:
+    linear-gradient(#ffede2d6, #fffbf6ef 30%, #fff5eff5),
+    url(assets/window.webp) center/cover;
+}
+#phone #thread .bubble {
+  background: #fffdf9dc;
+  border: 1px solid #dc997841;
+  border-radius: 20px;
+  color: #563325;
+}
+#phone #thread .mine .bubble {
+  background: #ffe2d8d6;
+  border-color: transparent;
+}
+#phone #thread .bubble:has(.bearSticker) {
+  background: none;
+  border: none;
+}
+#phone #tools {
+  border-top: var(--rule);
+  padding: 4px 4px 2px;
+}
+#phone #tools button {
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 4px;
+  min-width: 0;
+  flex: 1;
+  font: 13px/1.35 var(--title);
+  border: none;
+}
+#phone #tools span,
+#phone #tools svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+#panel[data-view='相册'] .collection {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+#panel[data-view='相册'] .tile img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+#panel[data-view='朋友圈'] #content {
+  background: linear-gradient(#fff9f280, #fff1e59c), var(--page);
+}
+@media (max-aspect-ratio: 1/1) {
+  #intro[open] {
+    background:
+      linear-gradient(#44271963, transparent 18%, transparent 46%, #37170778 72%, #674122be),
+      url(assets/adultbody.webp) center 5dvh / auto 108dvh no-repeat,
+      url(assets/room.webp) center/cover #e2bb89;
+  }
+  #intro #meet section {
+    padding: 36dvh 20px max(3dvh, env(safe-area-inset-bottom));
+    color: #fff9ee;
+  }
+  #intro #meet h1 {
+    position: absolute;
+    top: max(16px, env(safe-area-inset-top));
+    left: 18px;
+    width: min(46vw, 210px);
+    filter: brightness(0) invert(1) drop-shadow(0 2px 6px #41180066);
+  }
+  #intro #meet .welcomeLine {
+    position: relative;
+    padding: 18px 20px 15px;
+    margin: 0 auto 3.5dvh;
+    text-align: left;
+    border: 1px solid #ffe0a491;
+    border-radius: 18px;
+    box-shadow: 0 4px 30px #623a1f38;
+    background: linear-gradient(110deg, #5026109c, #3e1e125c);
+    backdrop-filter: blur(7px);
+    font: 16px/1.65 var(--title);
+    text-shadow: 0 1px 2px #361505;
+  }
+  #intro .welcomeLine b {
+    display: block;
+    position: absolute;
+    top: -0.9em;
+    left: 20px;
+    font-size: 19px;
+  }
+  #intro .welcomeLine b:after {
+    content: '　✦';
+    font-size: 12px;
+    color: #ffdb96;
+  }
+  #intro #meet .welcomeLine :is(p, label) {
+    font: inherit;
+    display: block;
+    margin: 0;
+    color: inherit;
+    max-width: 100%;
+    text-wrap: pretty;
+  }
+  #intro #meet #nickname {
+    background: #fffaf2f5;
+    outline: 1px solid #fff2d9;
+    border: 1px solid #ca8e48;
+  }
+  #intro #meet #enter {
+    display: block;
+    width: 68%;
+    height: 48px;
+    margin: 3dvh auto 2dvh;
+    background: linear-gradient(#d79c4f, #9d5b25 54%, #c08641);
+    box-shadow:
+      0 0 24px #ffc477aa,
+      inset 0 0 0 2px #ffedc7;
+    border: 1px solid #e9b47a;
+    font: 600 18px var(--title);
+  }
+  #intro #meet small:last-child {
+    color: #fff7ec;
+    font-size: 12px;
+    line-height: 1.55;
+    text-shadow: 0 1px 3px #301300;
+  }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  #intro[open] #meet {
+    align-items: flex-end;
+    min-height: 100dvh;
+  }
+  #intro #meet section {
+    padding-top: 45dvh;
+    padding-bottom: max(3.5dvh, env(safe-area-inset-bottom));
+  }
+  #intro #meet .welcomeLine {
+    margin-bottom: 2.6dvh;
+  }
+  #intro #meet .welcomeLine label {
+    font: inherit;
+  }
+  #intro #meet #enter {
+    margin: 2dvh auto;
+  }
+}
+@media (max-height: 710px) and (orientation: portrait) {
+  #intro #meet section {
+    padding: 41dvh 14px 10px;
+  }
+  #intro #meet .welcomeLine {
+    font-size: 14px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+  }
+  #intro #meet #enter {
+    height: 43px;
+    margin: 12px auto;
+  }
+}
+#thread time {
+  display: block;
+  margin: 4px 3px 0;
+  font: 11px/1.4 var(--ui);
+  color: #956447;
+}
+#thread .mine time {
+  text-align: right;
+}
+#thread .bubble button.voiceClip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: none;
+  padding: 2px;
+  color: #894f28;
+  min-width: 132px;
+}
+#thread .voiceClip span {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 24px;
+}
+#thread .voiceClip i {
+  width: 2px;
+  border-radius: 4px;
+  background: currentColor;
+  min-height: 2px;
+}

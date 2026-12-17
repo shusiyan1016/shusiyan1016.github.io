@@ -1,0 +1,228 @@
+import { icon } from './icons.js'
+import { links } from './links.js'
+const node=(tag,cls='',text='')=>{
+ const el=document.createElement(tag);el.className=cls;el.textContent=text;return el
+}
+function button(cls,text,fn){
+ const b=node('button',cls,text); b.onclick=fn;return b
+}
+const lineIcon=id=>{
+ const e=node('span','sigil')
+ e.innerHTML=drawnIcons[id]?'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.45">'+drawnIcons[id]+'</svg>':icon(id)
+ return e
+}
+const frame=()=>document.getElementById('content')
+// Stationery is made from independent paper, ink, metal and pressed-flower layers.
+// No reference artboard is needed at runtime. All geometry below is local artwork.
+const draw=(cls,box,body)=>{
+ const e=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ e.setAttribute('class','paperArt '+cls)
+ e.setAttribute('viewBox',box)
+ e.setAttribute('aria-hidden','true')
+ e.setAttribute('focusable','false')
+ e.innerHTML=body
+ return e
+}
+const orbit=(n,piece)=>Array.from({length:n},(_,i)=>'<g transform="rotate('+360*i/n+')">'+piece+'</g>').join('')
+const mark=(name,x,y,scale=1,angle=0)=>'<use href="#paper-'+name+'" transform="translate('+x+' '+y+') rotate('+angle+') scale('+scale+')"/>'
+const wheel=(x,y,k)=>mark('wheel',x,y,k)
+const sparkle=(x,y,k)=>mark('star',x,y,k)
+const defs=()=>draw('paperDefs','0 0 1 1',`<defs>
+ <linearGradient id="paper-gold" x1="0" x2=".85" y2=".8"><stop stop-color="#fdf3c5"/><stop offset=".25" stop-color="#b36a23"/><stop offset=".5" stop-color="#ffdc82"/><stop offset=".8" stop-color="#96602f"/><stop offset="1" stop-color="#f3c779"/></linearGradient>
+ <linearGradient id="paper-cream" x2=".4" y2="1"><stop stop-color="#fffdf6"/><stop offset="1" stop-color="#f6dec5"/></linearGradient>
+ <linearGradient id="paper-wax" x2=".8" y2=".75"><stop stop-color="#ffebae"/><stop offset=".56" stop-color="#af6d35"/><stop offset="1" stop-color="#714122"/></linearGradient>
+ <radialGradient id="paper-honey" cx=".42" cy=".34"><stop stop-color="#fff595"/><stop offset=".55" stop-color="#f5be40"/><stop offset="1" stop-color="#be6d16"/></radialGradient>
+ <path id="paper-star" d="M0-11Q.7-.7 10 0Q.7.7 0 11Q-.7.7-10 0Q-.7-.7 0-11Z" fill="#d89438" stroke="#fffbee" stroke-width=".7"/>
+ <g id="paper-wheel" stroke="currentColor" fill="none" stroke-width=".85">
+  <circle r="34"/><circle r="31"/><circle r="21" stroke-dasharray="1 2"/><circle r="37" stroke-dasharray="2 1.5"/>
+  ${orbit(16,'<path d="M0 0V-37M-6-31l6-3 6 3M-2-35v-2h4v2"/>')}
+  <circle r="3" fill="currentColor"/>
+  <path d="M-19 42L0 0l19 42h-4L0 6l-15 36ZM-23 41H23M-25 44H25M-7 34h14M-5 30h10" stroke-width="1.2"/>
+ </g>
+ <g id="paper-waves" fill="none" stroke="currentColor" stroke-width="1">
+ ${[0,6,12,18,24].map(y=>'<path transform="translate(0 '+y+')" d="M0 0Q11-6 22 0T44 0T66 0T88 0"/>').join('')}
+ </g>
+ <g id="paper-daisy">
+  ${orbit(13,'<path d="M-1 0C-5-8-3-15 .5-15S4-7 1 0" fill="url(#paper-cream)" stroke="#ebd3a9" stroke-width=".5"/><path d="M0-9L.4-2" stroke="#d3872b" stroke-opacity=".24" stroke-width=".7"/>')}
+  <circle r="5.5" fill="url(#paper-honey)"/>${orbit(9,'<circle cy="-4" r=".65" fill="#ffe580"/>')}
+ </g>
+ <g id="paper-twig" stroke-linecap="round">
+  <path d="M6 115Q3 84 1 57T-3 6M6 111Q5 61 31 25M4 78Q-7 46-30 39M12 61Q26 46 40 45M1 55Q-3 29-16 21M1 48Q8 25 16 18M-16 46Q-14 38-21 32" fill="none" stroke="#93703a" stroke-width="1.25"/>
+  <path d="M11 62Q11 50 9 45Q3 46 11 62M-12 49Q-20 48-29 52Q-22 57-12 49M2 47Q9 39 14 39Q12 45 2 47M21 39Q22 33 31 32Q29 39 21 39" fill="#af8d49"/>
+  ${[[-4,6,.43],[-10,12,.28],[4,14,.26],[-15,21,.49],[-22,31,.26],[-29,38,.54],[-34,33,.29],[16,18,.45],[30,23,.5],[25,16,.29],[38,28,.25],[41,45,.39],[33,43,.29],[-5,32,.26]].map(a=>mark('daisy',...a)).join('')}
+ </g>
+ <g id="paper-post" stroke="currentColor" fill="none">
+  <circle r="26"/><circle r="23" stroke-dasharray="1 2"/>${wheel(0,-2,.55)}${mark('waves',4,-12,.78)}
+ </g>
+ <g id="paper-clip"><path id="paper-wire" d="M3 13V-9C3-17-8-17-8-9V15C-8 26 8 26 8 15V-14C8-28-13-28-13-14V8" fill="none" stroke="#815523" stroke-width="3.3" stroke-linecap="round"/><use href="#paper-wire" transform="translate(-.45 -.6)" style="opacity:.7" stroke-width="1" /><path d="M3 13V-9C3-17-8-17-8-9V15C-8 26 8 26 8 15V-14C8-28-13-28-13-14V8" stroke="url(#paper-gold)" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
+ <g id="paper-sun" stroke="currentColor" stroke-width="1.2" fill="none"><circle r="6.7"/>${orbit(8,'<path d="M0-10V-14"/>')}</g>
+ <path id="paper-cloud" d="M-8 7Q-16 7-14 0Q-13-4-9-4C-8-14 6-12 7-4C16-5 17 7 10 7Z" fill="none" stroke="currentColor" stroke-width="1.25"/>
+ </defs>`)
+const foldedMail=()=>draw('postEnvelope','0 0 444 165',`
+ <path d="M0 15l23 13 5 1 2 3 21 11 19 9 3 4 45 23 23-7 32 2 19-7 38-3 9-3 55 6 50 4 100-57v151H0Z" fill="#f1d4b9" opacity=".36" stroke="#fffefa" stroke-width="2"/>
+ <path d="M0 133l14-5 5 3 4-3 21 2 8-2 16 1 25-4 7-5 14 2 4-2 29-1 8-4 6 2 16-6 27 4 13-7 62-7 38 4 50 15 20 10 31-6 26-12v53H0Z" fill="#e9ba8d" opacity=".22" stroke="white" stroke-width="3"/>
+ <g transform="translate(302 82) rotate(-15)" class="letterLift" stroke-linejoin="round">
+  <path d="M-133-25h260v51h-260Z" stroke="#d9a578" stroke-dasharray="2 2" fill="#fff4e3"/>
+  <rect x="-98" y="-48" width="197" height="96" rx="2" stroke="#dbac7f" fill="url(#paper-cream)"/>
+  <path d="M-98 47L0-10 99 47" fill="#fff9f1" fill-opacity=".6" stroke="#c78e5c"/>
+  <path d="M-98-47L-6 13Q0 16 6 13L99-47Z" fill="url(#paper-cream)" stroke="#fdfbf5" stroke-width="1.8" class="letterLift"/>
+  <g transform="translate(0 9)" class="letterLift"><path d="M-22-6Q-18-23-2-22Q9-25 19-13T22 9Q20 19 8 21T-12 19Q-26 18-22-6" fill="url(#paper-wax)"/>
+   <circle r="18" fill="#c48d50" stroke="#ffde9f" stroke-width="1.6"/><circle r="15.6" fill="none" stroke="#85501e"/>
+   <path d="M0 10C-24-5-6-14 0-6C7-15 22-4 0 10Z" fill="url(#paper-gold)" stroke="#8b591f"/>${sparkle(0,-1,.45)}
+  </g>
+ </g>
+ <g class="letterLift">${mark('twig',365,7,1.29,26)}${mark('twig',397,20,.91,52)}
+  <path d="M352 107C350 77 311 91 352 107C384 82 398 119 352 107L330 143M352 107L373 135" fill="none" stroke="url(#paper-gold)" stroke-width="2"/>
+ </g>
+ ${sparkle(42,110,1)}${sparkle(134,58,.87)}${sparkle(211,29,.75)}`)
+const winding=()=>draw('travelMark','0 0 444 126',`
+ <path d="M0 60l94 9 77-7 62-15 93-7 118-21v107H0Z" fill="#eac6a3" opacity=".24"/>
+ <g transform="rotate(-6 240 40)" class="letterLift"><path d="M28 22H416V76H28L25 66l4-4-1-17 2-8Z" fill="url(#paper-cream)" stroke="#fffcf5"/><path d="M216 39h217v46H216l-4-11 4-6-3-5 2-4-2-4Z" fill="#fffaf2" stroke="#d1ab85" stroke-dasharray="2 2"/></g>
+ <path d="M0 46l28 20 6-1 5 8 31 12 11 3 18 12 8-1 13 8 24-1 28-2 44 6 30-10 78 13 28-8 26 4 28-14 38-14v45H0Z" fill="#edd2b6" stroke="#fffaf2" stroke-width="2" opacity=".8"/>
+ <g class="letterLift">${mark('twig',56,21,.88,-28)}${mark('daisy',36,55,.73)}</g>
+ <g transform="rotate(-8 348 46)">${wheel(348,46,1.19)}</g>${sparkle(285,62,1.1)}${sparkle(403,82,.8)}`)
+function tag(title,fn){
+ const b=button('moreNote',title,fn)
+ b.append(lineIcon('chevron'))
+ return b
+}
+const drawnIcons={
+ chevron:'<path d="M8 4l8 8-8 8"/>',
+ soft:'<path d="M2 9h4l5-5v16l-5-5H2ZM15 9q3 3 0 6"/>',
+ voice:'<path d="M2 4v16m3-14 8 6-8 6ZM14 7q5 5 0 10m4-13q8 8 0 16"/>',
+ type:'<path d="m2 18 5-14 5 14M4 13h6m3 7 4.5-11L22 20m-7-4h5"/>',
+ feather:'<path d="M2 22 16 7M6 18c-2-7 2-13 16-16-1 5-1 8-4 11l-4 1 2 1q-5 4-10 3ZM5 22h9l7-2"/>',
+ sketch:'<path d="M4 16 15 3c2-2 8 4 6 6L10 20ZM4 16l-2 6 8-2M12 7l6 5M7 12l3 2"/>',
+ letters:'<path d="M2 22l2-5C-5-1 28-2 21 17l-3 3M12 16c-12-7-4-11 0-7 4-4 12 0 0 7Z"/>',
+}
+export function paperSettings({s,music,open,stage,persist,item,avatar,rename}){
+ const book=node('div','preferences')
+ const name=node('section','personal')
+ const portrait=button('passport','',()=>open('手机设置'))
+ portrait.ariaLabel='修改头像'
+ portrait.append(avatar(false,true))
+ portrait.append(lineIcon('camera'))
+ const edit=button('renameLine','',rename)
+ edit.append(node('span','',s.nickname))
+ edit.ariaLabel='修改称呼，当前是'+s.nickname
+ edit.append(lineIcon('pen'))
+ const who=node('div','','我的称呼')
+ who.append(edit)
+ name.append(draw('personalArt','0 0 444 210',`
+  <g class="letterLift"><path d="M9 44L398 20L422 181L22 186Z" fill="#faecdd" stroke="#fff9f1" stroke-width="1.4"/>
+  <path d="M28 50L428 24L417 151L387 176L40 198Z" stroke="#fff9eb" fill="url(#paper-cream)" stroke-width="1.7"/>
+  <path d="M385 176L393 157L417 151" fill="#ffe3bc" stroke="#fffcf1" stroke-width="1.8"/></g>
+  <g class="letterLift">${mark('twig',65,6,1.22,23)}${mark('daisy',21,113,.89)}</g>
+  ${mark('post',353,38,1.14,-6)}${sparkle(387,165,.77)}${sparkle(373,184,.65)}
+ `),portrait,who)
+ const group=node('section','lined'),group2=node('section','lined')
+ function row(parent,id,label,fn){
+   const el=fn?button('settingLine','',fn):node('div','settingLine')
+   el.append(lineIcon(id),node('span','settingName',label))
+   parent.append(el);return el
+ }
+ const alerts=row(group,'bell','消息提醒',()=>{s.notify=s.notify===false;alerts.ariaPressed=String(s.notify);persist()})
+ alerts.ariaPressed=String(s.notify!==false)
+ alerts.append(node('i','slideToggle'))
+ function slider(key,label,id,init,change){
+    const bar=row(group,id,label)
+    const input=node('input')
+    input.type='range';input.min=0;input.max=100;input.value=s[key]??init
+    input.ariaLabel=label+'音量'
+    input.oninput=()=>{s[key]=Number(input.value);input.style.setProperty('--volume',input.value+'%');change()}
+    input.onchange=persist
+    input.style.setProperty('--volume',input.value+'%')
+    const quiet=button('quiet','',()=>{input.value=0;input.oninput();persist()})
+    const loud=button('loud','',()=>{input.value=100;input.oninput();persist()})
+    quiet.ariaLabel=label+'静音';loud.ariaLabel=label+'最大音量'
+    quiet.append(lineIcon('soft'));loud.append(lineIcon('audio'))
+    bar.append(quiet,input,loud)
+ }
+ slider('volume','背景音乐','music',40,()=>{if(!s.music&&s.volume)music.switchMusic();else music.play()})
+ slider('voiceVolume','语音音量','voice',85,()=>links.volume=s.voiceVolume/100)
+ const speed=row(group,'type','文字速度')
+ const keys=node('div','pace')
+ ;['慢','适中','快'].forEach((txt,i)=>{
+   const b=button('',txt,()=>{s.readSpeed=i;persist();for(const v of keys.children)v.ariaPressed=String(v===b)})
+   b.ariaPressed=String((s.readSpeed??1)===i);keys.append(b)
+ })
+ speed.append(keys)
+ for(const [key,title,next] of [['image','声音与显示','声音与显示'],['memory','树年的档案','树年的档案'],['book','帮助与玩法','玩法提示'],['info','关于游戏','关于游戏']]){
+    row(group2,key,title,()=>open(next)).append(lineIcon('chevron'))
+ }
+ book.append(defs(),name,group,group2,foldedMail())
+ frame().append(book)
+}
+export function profilePage(s,open){
+ const doc=node('article','bioPaper')
+ const bio=node('div','bioTop')
+ const photo=node('div','bioPhoto')
+ if(s.young)photo.classList.add('childPhoto')
+ const border=node('div','bioFrame')
+ border.append(photo,draw('pinPortrait','-24 -26 48 58',mark('clip',0,0,1.04,35)))
+ const details=node('div','vitals')
+ const title=node('strong','','树年')
+ title.append(draw('byName','0 0 35 35',sparkle(12,18,1.06)+sparkle(25,10,.58)))
+ details.append(title)
+ for(const text of [s.young?'外表约 11 至 13 岁':'外表约 20 至 24 岁','来自异世界','精灵与恶魔混血','以人类的模样生活']) details.append(node('div','',text))
+ bio.append(border,details,draw('wheelStamp','0 0 84 84','<rect x="4" y="4" width="76" height="76" fill="#ffedd6" stroke="#daad6b" stroke-width="1.5" stroke-dasharray="3 3"/><rect x="10" y="10" width="64" height="64" fill="none" stroke="#e2b880"/>'+wheel(42,40,.79)),draw('pressing','0 0 94 103','<path d="M24 13Q71 51 87 99M63 58Q65 45 73 34" stroke="#ba874b" stroke-width="1.5" fill="none"/><path d="M66 65Q30 63 24 47Q47 46 66 65M81 85Q79 65 85 53Q95 59 81 85" fill="#c9943d" opacity=".65"/>'+mark('daisy',23,19,1.34)+mark('daisy',72,30,.96)))
+ const head=(id,text)=>{const h=node('h3','',text);h.prepend(lineIcon(id));h.append(draw('quillLine','0 0 240 18',sparkle(8,9,.77)+'<path d="M21 9H214" stroke="#c38e54" stroke-width=".6"/>'+sparkle(226,9,.8)));return h}
+ doc.append(defs(),bio,head('feather','关于他'),node('p','',s.young?'心里藏不住事，连惊喜也只肯藏半天。换了模样，他也记得你们一起度过的每个下午。':'说是来还书。书早就搁在桌上了，他还坐在你身边，慢吞吞地给你添茶。'),head('sketch','他的侧写'))
+ const traits=node('div','traits')
+ for(const word of s.young?['直率','纯真','爱撒娇','好奇心旺盛','爱分享']:['温柔体贴','心思细腻','可靠','很会照顾人','一点点黏人'])traits.append(node('span','',word))
+ const quote=node('blockquote','',s.young?'“你看，今天的云，好像那天我们画的鲸鱼。”':'“今天没什么事要麻烦你。\n　我就是……想听你叫我的名字。”')
+ quote.append(draw('cancelStamp','0 0 82 48','<rect x="3" y="3" width="76" height="42" fill="#fdf0de" stroke="#d6ac7a" stroke-dasharray="2 2"/>'+mark('waves',8,14,.75)),draw('sprigNote','0 0 84 100',mark('twig',34,10,.85,-32)))
+ doc.append(traits,head('letters','一句想对你说'),quote)
+ const detail=node('details','doubleSheet')
+ detail.append(node('summary','','查看双形态档案'))
+ const img=node('img','portraitSheet')
+ img.src=window.artURL?.profile||'assets/profile.png';img.alt='树年双形态档案'
+ detail.append(img)
+ doc.append(draw('lastFold','0 0 444 94','<path d="M0 52L32 60L36 58L66 68L76 66L134 78L193 68L214 73L229 68L265 69L289 61L309 62L350 52L365 46L377 46L444 8V94H0Z" fill="#edd1b3" opacity=".57" stroke="#fffdf7" stroke-width="3"/>'+sparkle(324,35,.88)+sparkle(213,65,.68)+sparkle(270,53,.45)),detail,tag('相处手记',()=>open('今日状态')))
+ frame().append(doc)
+}
+export function paperNotes(s,open,filter,choose){
+ const page=node('div','looseleaf'),nav=node('div','noteNav')
+ ;['相处日常','心情碎片','小小默契'].forEach((label,i)=>{
+  const b=button('',label,()=>choose(i));b.ariaPressed=String(i===filter);nav.append(b)
+ })
+ page.append(defs(),nav)
+ const recent=s.diary.filter(d=>!!d.young===!!s.young && (!filter||(filter===1?d.emotion&&d.emotion!=='日常':/陪|一起|送|收下|收到|约会|牵住/.test(d.text)))).slice(0,30)
+ const samples=[
+  ['window','窗边','树年把椅子挪开了些。风从窗缝里进来，花影落在空着的那半边桌上。'],
+  ['cat','午后','树年发来一张猫的睡照。\n“只借它半张椅子，结果现在我站着。”'],
+  ['book','书页间','翻到夹着书签的那页，铅笔在旁边轻轻划了道线。他想把这一段读给你听。']
+ ]
+ if(!filter) for(const [art,place,text] of samples.slice(recent.length))recent.push({art,place,text})
+ if(!recent.length)page.append(node('p','emptyLeaf',filter===1?'还没记下今天的心情。\n试试摸摸树年的头。':'一起喝茶，或送一份礼物，\n这里会记得你们的小默契。'))
+ const pad=node('div','paperPad')
+ if(recent.length)page.append(pad)
+ let count=0
+ for(const d of recent){
+  const line=node('section','scrap'),picture=node('div','taped')
+  const id=d.art||(/牵住|栈桥|摩天轮/.test(d.text)?'park':/茶|饼干/.test(d.text)?'tea':/书/.test(d.text)?'book':/花/.test(d.text)?'window':'room')
+  const img=new Image();img.src=window.artURL?.[id]||'assets/'+id+'.webp';img.alt='';picture.append(img)
+  const copy=node('div','scrapCopy')
+  const stamp=d.at?new Date(d.at).toLocaleDateString('zh-CN',{month:'long',day:'numeric'}):'树年随笔'
+  const topic=d.place||d.emotion||'日常'
+  const date=node('time','',stamp+'　'+topic)
+  date.append(draw('dayMark','-16 -16 32 32',mark(count%3===1?'cloud':'sun',0,0)))
+  copy.append(date,node('p','',d.text))
+  if(count===0)line.append(draw('stampCorner','0 0 88 62',mark('post',62,31,.94,165)))
+  if(count%3===0)picture.append(draw('petalLeft','0 0 54 63','<path d="M31 20Q26 38 52 58" stroke="#8a5924" fill="none" stroke-width="1.3"/>'+mark('daisy',30,18,1.14)+mark('daisy',17,39,.7)))
+  if(count%3===1)picture.append(draw('petalRight','0 0 54 63','<path d="M29 18Q23 47 1 56" stroke="#8a5924" fill="none" stroke-width="1.3"/>'+mark('daisy',30,18,1.18)))
+  line.append(picture,copy);pad.append(line)
+  count++
+ }
+ page.append(winding())
+ for(const [key,label] of [['树年的档案','树年的档案'],['记忆','共同记忆'],['表情册','表情册'],['相处规则','数值与相处规则']])page.append(tag(label,()=>open(key)))
+ frame().append(page)
+}
+export function callLog(s,open,album){
+ const paper=node('article','callsList')
+ paper.append(node('h3','','与树年的视频通话'))
+ if(s.sunset&&!s.young)paper.append(button('moreNote','到家以后　·　重播剧情来电　›',album.replay))
+ else paper.append(node('p','',s.young?'当前是少年形态，日常消息可以在手机里查看。':'读完《牵住落日》，这里会留下他的来电。'))
+ paper.append(button('moreNote','回到消息',()=>document.getElementById('panel').close()))
+ frame().append(paper)
+}

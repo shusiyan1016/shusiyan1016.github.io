@@ -1,4 +1,20 @@
-const paths = {
+const paths={
+return:'<path d="M21.5 12H2.8m9-9-9 9 9 9"/>',
+cross:'<path d="M5 5 19 19M19 5 5 19"/>',
+wheel:'<circle cx="12" cy="10" r="8.1"/><circle cx="12" cy="10" r="1.35"/><path d="M12 2v6.5M4 10h6.5m3 0H20m-14 12 6-11 6 11M4 22h16M6.4 4.4 11 9m2 0 4.6-4.6M6 16l5-5m2 0 5 5"/><g stroke-width="1"><circle cx="12" cy="3.2" r="1"/><circle cx="5.3" cy="10.6" r="1"/><circle cx="18.7" cy="10.6" r="1"/></g>',
+quill:'<path d="M2 22 16 8M5 19C5 12 8 5 21 2l-1 7-4 1 3 .7c-3 5-9 6-14 8Z"/>',
+house:'<path d="M2 11 12 2l10 9M4 10v11h6v-7h4v7h6V10"/>',
+headset:'<path d="M3 14v-4a9 9 0 0118 0v4M3 13h3v7H3q-2 0-2-2v-3q0-2 2-2ZM21 13h-3v7h3q2 0 2-2v-3q0-2-2-2Z"/>',
+call:'<path d="M8 8q1-1-3-6C0 2 1 10 8 16s14 8 14 2l-5-4-3 2Q9 14 7 9Z"/>',
+chat:'<path d="M5 3H19Q22 3 22 6V15Q22 18 19 18H11L6 22V18H5Q2 18 2 15V6Q2 3 5 3Z"/><path d="M7 10h.1M12 10h.1M17 10h.1"/>',
+image:'<rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8" cy="9" r="1.6"/><path d="m2 18 6-5 3 3 6-6 5 6"/>',
+music:'<path d="M8 18V5l12-3v14M8 9l12-3"/><ellipse cx="5" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/>',
+audio:'<path d="m2 9 4 0 5-5v16l-5-5H2ZM15 8q4 4 0 8M18 5q7 7 0 14"/>',
+user:'<circle cx="12" cy="7" r="5"/><path d="M3 22q0-8 9-8t9 8Z"/>',
+info:'<circle cx="12" cy="12" r="10"/><path d="M12 7v.2M12 11v6"/>',
+pen:'<path d="M3 21l1-5L17 3q2-2 4 2L8 20ZM15 5l4 4M3 21h18"/>',
+camera:'<path d="M3 7h4l2-3h6l2 3h4q1 0 1 1v11H2V8q0-1 1-1Z"/><circle cx="12" cy="13" r="4"/>',
+
   cards:
     '<path d="M6 6 3 7l3 15 4-.9"/><rect x="8" y="2" width="13" height="18" rx="2" fill="#f9e6c4"/><path d="M14.5 6q1 4 4 5-3 1-4 5-1-4-4-5 3-1 4-5" fill="#aaa46e"/>',
   mic: '<rect x="8" y="2" width="8" height="13" rx="4"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M9 22h6"/>',

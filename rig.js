@@ -47,9 +47,9 @@ export function makeRig(cast) {
   p.y+=focus*face.w*.004;
   float lip=mix(.314,.36,young);
   vec2 mouth=vec2((x-.007)*21.,(y-lip)*51.);
-  p.y+=exp(-dot(mouth,mouth))*(.001*air.x+speech*.004);
+  p.y+=exp(-dot(mouth,mouth))*(.001*air.x);
   float jaw=exp(-(y-lip-.023)*(y-lip-.023)*900.-x*x*200.);
-  p.y+=jaw*.0025*speech;
+
   gl_Position=vec4(2.*p.x-1.,1.-2.*p.y,0.,1.);
  }`
   const fragment = `
@@ -87,8 +87,8 @@ export function makeRig(cast) {
     // Move the lip corners less than the jaw. Keep the original teeth and lip line.
     vec2 lip=v-vec2(.507,mix(.314,.36,young));
     lip.y+=.06*lip.x;
-    float speaking=(1.-smoothstep(.002,.031,abs(lip.x)))*speech*(1.-min(1.,face.y));
-    float opening=(1.-smoothstep(.0005,.0028,abs(lip.y)))*speaking;
+    float speaking=(1.-smoothstep(.002,.031,abs(lip.x)))*speech*(1.-mix(min(1.,face.x),min(1.,face.y),change));
+    float opening=(1.-smoothstep(.0004,.0015+.0018*speaking,abs(lip.y-.001*speaking)))*speaking;
     rgb=mix(rgb,vec3(.32,.107,.088),opening*.5);
     vec2 eye=v-pivot;
     eye.y+=eye.x*.067;
@@ -184,7 +184,7 @@ export function makeRig(cast) {
         y / 0.022,
         breath,
         hair / 0.006 + 0.15 * Math.sin(t * 2) * !still,
-        speech,
+        0,
         aim,
         blink,
         0,
