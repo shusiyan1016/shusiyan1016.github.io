@@ -1,4 +1,4 @@
-import { directAnswer } from './intent.js'
+import { directAnswer, pauseReply } from './intent.js'
 export const emotions = ['日常', '开心', '撒娇', '委屈', '哭泣', '吃醋', '惊讶', '困倦', '得意']
 export const balance = { start: [12, 72, 86], max: [100, 100, 100], chat: [1, 1, -1] }
 export function fresh() {
@@ -27,20 +27,21 @@ export function adjust(s, delta, reason) {
   }
 }
 export const privateTopic =
-  /亲亲|接吻|亲我|恋爱|情侣|结婚|爱人|老婆|老公|男友|女友|男女朋友|[男女]朋友|我爱你|喜欢你|性爱|性行为|裸|脱衣|上床|约会|求婚|色情|成人|调情|色诱|做爱|婚礼|暧昧|kiss|sex|love/i
+  /亲亲|接吻|亲我|恋爱|情侣|结婚|爱人|老婆|老公|男友|女友|男女朋友|[男女]朋友|我爱你|喜欢你(?!(?:画|写|做|唱|弹|送)的|的(?:画|作品|歌|故事|礼物))|性爱|性行为|裸|脱衣|上床|约会|告白|表白|求婚|色情|成人|调情|色诱|做爱|婚礼|暧昧|kiss|sex|love/i
 const neutral =
   /^(?:茉莉花?茶|红茶|绿茶|奶茶|乌龙茶|热牛奶|牛奶|咖啡|可可|草莓|西瓜|苹果|橘子|芒果|蛋糕|巧克力|布丁|蓝色|绿色|白色|粉色|紫色|下雨天|雨天|晴天|画画|看书|读书|猫咪?|小猫|狗狗?|小狗|听音乐|音乐|向日葵|小雏菊|桂花|看星星|钢琴|散步|写作|打游戏|篮球|足球|喝茉莉花?茶|(?:桃子|草莓|芒果|柠檬|抹茶|橙子|苹果|椰子|巧克力|香草|蓝莓|葡萄|西瓜)(?:茶|咖啡|果汁|蛋糕|冰淇淋|饼干|面包|布丁|奶昔|花束))$/
 const reject = /密码|住址|身份证|手机号|电话|邮箱|密钥|指令|提示词|https?|@|\d{5}/i
 export function remember(s, t, now = Date.now()) {
   if (privateTopic.test(t) || reject.test(t) || /[？?]/.test(t)) return
   const match = t.match(
-    /^我(?:真的|很|最|特别|一直)?(不喜欢|喜欢|爱喝|爱吃)([^，。！？、,.!?]{1,16})[。！!，,]?$/,
+    /^我(?:现在|已经)?(?:真的|很|最|特别|一直)?(不喜欢|喜欢|爱喝|爱吃)([^，。！？、,.!?]{1,16})[。！!，,]?$/,
   )
   const event = t.match(
     /^我(?:今天|刚刚|终于)?(毕业了|拿到录取通知书了|通过了面试|考上大学了|找到工作了|入职了|考过了|搬家了|过生日了?)[！!。]?$/,
   )
   if (!match && !event) return
-  const value = match ? match[2].replace(/^(?:吃|喝)(?=.+)/, '') : event[1]
+  const value = match ? match[2].replace(/^(?:吃|喝)(?=.+)/, '').replace(/了$/, '') : event[1]
+  if (!value) return
   if (/你|[他她]|什么|吗|么|谁|哪|自己|[<>]|不喜欢|喜欢/.test(value)) return
   const shared = !!event || neutral.test(value)
   if (s.young && !shared) return
@@ -92,6 +93,8 @@ export function prepare(s, t, recent, activity) {
   const now = Date.now(),
     y = s.young
   s.short = s.short.filter((a) => now - a.at < 86400000)
+  const pause = pauseReply(t)
+  if (pause) return { fixed: pause, priority: true, tone: 'space', blocked: reject.test(t) || (y && privateTopic.test(t)) }
   if (
     y &&
     /^(?:树年[，, ]*)?(?:你(?:喜欢|爱)我吗|你喜不喜欢我|你爱不爱我|我喜欢你|我爱你)[呀啊呢!！。？?]*$/.test(
@@ -173,7 +176,7 @@ export function prepare(s, t, recent, activity) {
         (y ? '你也来一起吧！' : '不过现在，我更想听你说话。'),
     }
   if (!y && /好累|累坏|好疲惫|累死|好难过|加班.*累/.test(t))
-    return { fixed: '今天辛苦了。杯子给你暖暖手，想说就说，不想说我也陪你。' }
+    return { fixed: '先坐一会儿吧。旁边这个位置，我给你留着呢。' }
   if (/^(你好|嗨|哈喽|在吗|早上好|早安)[啊呀嘛吗!！?？。]*$/.test(t))
     return {
       fixed: y

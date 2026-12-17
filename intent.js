@@ -1,3 +1,33 @@
+// 先收住动作或话题。被引述的台词不代表玩家此刻的请求。
+export function pauseReply(raw) {
+  const t = raw.replace(/[“「『"]([^”」』"]*)[”」』"]/g, '').replace(/\s/g, '')
+    .replace(/(?:不想|不要|别让)(?:让)?你松开/g, '')
+  if (/(?:别|不要)(?:再)?(?:碰|抱(?!怨)|亲|靠过来|靠近)|不想被(?:抱|亲|碰)|不想(?:再)?抱(?!怨)|别这样|(?:先|请|你|快|给我|^|[，。！,])松开(?:手|我|吧|一下|[！。，!,.]|$)|先停一下/.test(t))
+    return '好，我停下来。'
+  if (/(?:^|[^不])想(?:自己|一个人|独自)(?:待|呆|静|坐)|我不想(?:说|聊)|别再问|(?:^|[^不])想(?:安静|静静|独处)|让我静一静|不要打扰|别烦我|离我远|别说了|别再说了/.test(t))
+    return '好，我先不打扰你了。'
+}
+
+// 只使用本次阅读的确切选项。没有通话记录的老存档不能推断接听。
+function dateMemory(s, t) {
+  const last = s.sunset && s.lastReading?.route === s.sunset ? s.lastReading : null
+  if (/谁先(?:告白|表白|说.*喜欢)|(?:先告白|先表白)的是谁/.test(t)) {
+    if (last?.answer === 1) return '你问我喜不喜欢你。我先说的。你叫了我的名字，才说你也喜欢我。'
+    if (last?.answer === 2) return '是你先说的。你说「现在，换你说了」，我还让你等了我一下。'
+    return '谁先开口的，我有点记不准了。'
+  }
+  if (/(?:接|挂|拒绝).{0,7}视频|视频.{0,8}(?:接|挂|拒绝)/.test(t)) {
+    if (last?.call === 'accepted') return '接了。那时候我刚把手机扶稳，第一句就问你看不看得见我。'
+    if (last?.call === 'skipped') return '那次没接通。没关系，你方便的时候再说。'
+    return '那通视频有没有接通，我记不清了。'
+  }
+  if (/那天.{0,6}(?:回了什么|回的什么|怎么回你|开场选了什么)/.test(t)) {
+    if (last?.reply === 1) return '你说有空，还叮嘱我别拿海风当晚饭。'
+    if (last?.reply === 2) return '你说有点累，想找个地方坐坐。我就去试了试木马旁边的长椅。'
+    return '我记不准你当时回的哪一句了。'
+  }
+}
+
 // 对明确关系提问先回答。只看当前形态的近期对话，不写入长期记忆。
 export function directAnswer(s, raw, recent) {
   const t = raw.normalize('NFKC').replace(/[\s，。！？、,.!?~～…“”「」]/g, '')
@@ -11,6 +41,27 @@ export function directAnswer(s, raw, recent) {
       ?.slice(3) || ''
   const pick = (a, b) => (last === a ? b : a)
   const hit = (fixed, tone = 'neutral') => ({ fixed, tone, priority: true })
+  const pause = pauseReply(raw)
+  if (pause) return hit(pause, 'space')
+  if (/我改主意了|我反悔了|还是算了/.test(t) && /抱|碰|亲|牵|靠近/.test(last))
+    return hit('嗯，停下了。', 'space')
+  if (/不想(?:自己|一个人|独自)(?:待|呆|坐)/.test(t))
+    return hit('那我陪你坐一会儿。', 'care')
+  if (/先听我说|别给.*建议|别想办法|不想听.{0,5}建议|只想让你听|听我说完/.test(t))
+    return hit('嗯，我听着。你慢慢说。', 'space')
+  if (/真(?:是|会|够).{0,3}(?:安慰人|贴心|体贴)/.test(t) && /不想听|别给|别再|不要建议/.test(prev) && /应该|试试|先按|你得|建议/.test(last))
+    return hit('你已经说了不想听建议，我还在讲。对不起，我先听。', 'space')
+  if (/台词|故事里|剧本里|小说里|这句|那句/.test(t) && /直白|措辞|改写|怎么写|合适吗|太直接/.test(t))
+    return hit(/我喜欢你|我爱你/.test(t)
+      ? '是挺直白的。我想留着，前面要是绕了好久，这一句就让人听清吧。'
+      : '读给我听听前后两句？我想知道，说到这里的人在犹豫什么。')
+  if (/(?:画|照片|作品).{0,8}(?:起|取|想|拟|叫).{0,5}(?:名|标题)|(?:起|取).{0,4}(?:名|标题).{0,6}画/.test(t)) {
+    if (/雨后|雨停|雨过/.test(t)) return hit('叫《雨先走了》怎么样？' + (/小路|街道|街巷/.test(t) ? '那条路还在等人呢。' : ''))
+    if (/晚霞|落日|日落/.test(t)) return hit('我想到一个，叫《天还舍不得黑》。')
+    return hit('我想先看看画里最显眼的地方。你画了什么？')
+  }
+  if (/^(?:窗边的|外面的|窗外的|外面|窗外)?雨(?:小了|停了|快停了)[呀啊呢]?$/.test(t))
+    return hit(y ? '那我去看看叶子上还有没有水珠！' : '嗯。刚才还听不清你说话，这会儿连翻书的声音都听得见了。')
   if (
     /^(?:你)?(?:刚才|刚刚|上次).*(?:我说|我讲)|我(?:刚才|刚刚|上句|上一句|上次)说(?:了|的)?(?:是)?什么|记得我上次说/.test(
       t,
@@ -20,6 +71,10 @@ export function directAnswer(s, raw, recent) {
       prev ? '你刚才说的是「' + prev.slice(0, 65) + '」。' : '这次见面，你还没跟我说起上回的事。',
     )
   const canon = (text) => ({ ...hit(text), canon: true })
+  if (!y) {
+    const remembered = dateMemory(s, t)
+    if (remembered) return canon(remembered)
+  }
   if (
     /你.{0,6}(?:什么人|是谁|什么种族|什么身份|哪儿来|哪里来|来自哪|家乡)|异世界|精灵|恶魔|混血|你的?身份|你的?故乡/.test(
       t,
@@ -35,12 +90,19 @@ export function directAnswer(s, raw, recent) {
     return canon(
       y
         ? '当然是我。你说过的事，我也记得呀。'
-        : '无论是哪种模样，都是我。你在桌子对面说过的话，不会因为我换了模样就消失。',
+        : '都是我。换了模样，你在桌子对面告诉我的那些小习惯，我还记得。',
     )
   if (/书店店员|你(?:是做什么|做什么工作|在哪.*上班|的职业|的工作)/.test(t))
     return canon('你是问我的工作？我没在书店上班。来这里以后，我还在慢慢熟悉这个世界。')
   if (/你(?:今年)?(?:多大|几岁)|你的?年龄/.test(t))
     return canon(y ? '看起来大概十一到十三岁吧。' : '只看外表的话，大概二十出头。')
+  if (/你/.test(t) && (t.match(/身高|生日|mbti|人格类型/gi) || []).length > 1) {
+    const facts = []
+    if (t.includes('生日')) facts.push('生日还不知道该怎么换算')
+    if (t.includes('身高')) facts.push('身高没量过')
+    if (/mbti|人格类型/i.test(t)) facts.push('性格测试也没做过')
+    return canon(facts.join('，') + '。')
+  }
   if (/你的?身高|你(?:有)?多高|你.{0,4}mbti|你是什么人格|你的?生日/i.test(t))
     return canon(
       /mbti|人格/i.test(t)
@@ -55,10 +117,12 @@ export function directAnswer(s, raw, recent) {
     return hit('你是 ' + (s.nickname || 'user') + ' 呀，我记得。')
   if (
     !y &&
-    /摩天轮|游乐园|那次约会|牵住落日|那两张票|桥上的灯/.test(t) &&
+    /摩天轮|游乐园|栈桥|那次约会|牵住落日|那两张票|桥上的灯|那天.*纸星星/.test(t) &&
     !/爱我|喜欢我|爱你|喜欢你/.test(t)
   ) {
-    if (!s.sunset) return hit('想一起去吗？票就夹在书桌右上角。你下班了，我们就出发。')
+    if (!s.sunset) return canon(/上次|那次|坐过|记得|那天/.test(t)
+      ? '你说的是哪一次？我有点对不上，不敢乱说。'
+      : '想一起去吗？你有空的时候，我想和你去海边走走。')
     if (/为什么.*熊|穿.*熊/.test(t))
       return hit('那天我想逗你笑。我想，要是你下班看见我戴着两只熊耳朵，大概会忍不住笑吧。')
     return hit(
@@ -81,8 +145,10 @@ export function directAnswer(s, raw, recent) {
               : '我很喜欢，谢谢你。'),
       )
   }
-  if (/我(?:很)?喜欢你(?:的|画|写|做|送|唱|弹)/.test(t))
+  if (/我(?:很|特别|真的|好)?喜欢你(?:的|画|写|做|送|唱|弹)/.test(t)) {
+    if (/你画的|你的画/.test(t)) return hit(y ? '真的呀？那我把这幅画放在最前面！' : '那我就把这幅画留在桌上。刚才还犹豫要不要收起来。')
     return hit('你喜欢就好。我还有点好奇，你最喜欢哪一点？')
+  }
   if (/^(?:树年)?你(?:最|比较|平时|更)?喜欢(?:什么|哪种|哪一种|哪个|哪些)颜色/.test(t))
     return hit('今天的话，想选窗外那一小片蓝。')
   if (
@@ -94,13 +160,6 @@ export function directAnswer(s, raw, recent) {
     t.length < 16
   )
     return hit(/花/.test(t) ? '今天想在窗台放一束白色的小花。' : '现在想喝杯热茶。你那杯想喝什么？')
-  if (
-    /我不想(?:说|聊)|别再问|想静静|让我静一静|不要打扰|别烦我|离我远|不要(?:碰|抱|亲)我|别(?:碰|抱|亲)我|不想被抱|别这样/.test(
-      t,
-    )
-  )
-    return hit('好，我停下来。你不用解释，我会给你空间。', 'space')
-  if (/不想听.{0,5}建议|只想让你听|听我说完/.test(t)) return hit('好，我先听你说完，不急着给建议。')
   if (
     /我(?:已经|真的|好像)?不(?:再)?(?:爱|喜欢|想见)你|我讨厌你|想和你分手|我们分手/.test(t) &&
     !/(是不是|要是|如果|为什么|你觉得)/.test(t)
@@ -179,6 +238,8 @@ export function directAnswer(s, raw, recent) {
       const opening = love ? '我爱你。' : '我喜欢你。'
       if (/什么关系|我算|我是你/.test(t))
         return hit('你是我喜欢的人。至于我们怎么称呼彼此，我想和你一起决定。', 'warm')
+      if (/为什么|什么地方|喜欢我什么|哪一点|有多|怎么证明/.test(t) && /记下|记得|记住/.test(prev))
+        return hit(opening + '连我随口说的小事，你都记在心上。我就忍不住想，明天也来跟你讲。', 'warm')
       if (/为什么|什么地方|喜欢我什么|哪一点|有多|怎么证明/.test(t))
         return hit(
           opening + '我喜欢你愿意把心里话告诉我的样子。我也想把自己的心事讲给你听。',

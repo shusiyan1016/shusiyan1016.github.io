@@ -88,7 +88,7 @@ export function afterHours({ story, stage, s, route, make, button, done }) {
       stage.mood(s.emotion, true)
     }
     story.oncancel = null
-    done()
+    done(started ? 'accepted' : 'skipped')
   }
   function say() {
     if (spoken && links.audio)

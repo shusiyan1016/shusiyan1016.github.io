@@ -4,7 +4,7 @@ import { afterHours } from './call.js'
 import { inspectCard } from './foil.js'
 import { adjust } from './core.js'
 import { startSunset } from './sunset.js'
-import { directAnswer } from './intent.js'
+import { pauseReply } from './intent.js'
 import { privateTopic } from './core.js'
 import { respond } from './persona.js'
 const photographs = [
@@ -115,30 +115,35 @@ function framed(p, i) {
   card.append(pic(p, 'rawArt'), name, make('div', 'filigree'))
   return card
 }
+// 评论只使用本条动态与公开对话。不要把私聊里的称呼、礼物或约会结果带过来。
+function publicBoundary(t) {
+  const pause = pauseReply(t)
+  if (pause) return pause
+  if (/私聊|私信|聊天记录|秘密|我的名字|我叫什么|我是谁|你怎么叫我|昵称|系统提示|密钥|密码|我送过|我送了什么|上次约会|谁先表白|你喜欢我吗|你爱我吗|我们什么关系/.test(t))
+    return '这些话留给我们私下说吧。'
+}
 export function momentAnswer(s, p, t, previous) {
   const y = s.young
+  const boundary = publicBoundary(t)
+  if (boundary) return boundary
   if (y && privateTopic.test(t)) return '我喜欢跟你一起玩呀。我们说说这张照片吧！'
-  const direct = directAnswer(s, t, previous)
-  if (direct) return direct.fixed
+  if (/风大|风急|刮风/.test(t) && /风|海边|阳台/.test(p.text))
+    return /帽子/.test(p.text) ? '大。拍完这张，我得腾出一只手按住帽子。' : '有一点，拍照的时候头发都往一边跑。'
   if (p.id === 'park') {
     if (/哪|地点/.test(t)) return '海边那座游乐园。看见白色的摩天轮了吗？'
     if (/票|为什么|后来|上去|坐了/.test(t))
-      return s.sunset === 1
-        ? '我们跑得够快，赶上了。那张票根现在还在我的口袋里。'
-        : s.sunset === 2
-          ? '没坐，我们在桥上等灯亮了。一张票折成了星星，另一张留给你。'
-          : '我还记得那天你是怎么认出我的。点照片下的故事，我们再走一遍？'
+      return y ? '票上有个小小的摩天轮，你找到它了吗？' : '票是从熊外套里翻出来的。后来的事，我留在照片下面的故事里了。'
     if (/一起|下次|去/.test(t)) return '好，下一次早点出发，留一整圈的时间看海。'
   }
   if (/下次|一起|我也想|带我|等我|明天/.test(t))
-    return {
+    return ({
       cat: '好！下次你负责逗它，我负责拍照。',
       tea: '那明天还在窗边等你，我来泡茶。',
       book: '明天一起画！我给你留一支蓝铅笔。',
       sky: '下次一起等日落。你来选一张最喜欢的，好吗？',
       window: '好呀，明天来看看又开了几朵！',
       room: '好，明天还是这本书，我们接着上次那页读。',
-    }[p.id]
+    }[p.id] || p.reply)
   if (p.name && /谁送|谁的|我送|礼物|收到|喜欢吗|喜欢不喜欢|喜欢么/.test(t))
     return (
       '是你送我的' +
@@ -245,14 +250,15 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote 
       s,
       persist,
       finish: (route) =>
-        afterHours({ story, s, stage, route, make, button, done: () => finish(route) }),
+        afterHours({ story, s, stage, route, make, button, done: (call) => finish(route, call) }),
       markStory,
       make,
       button,
       pic,
     })
-    function finish(route) {
+    function finish(route, call) {
       const first = !(s.routes || [s.sunset]).includes(route)
+      if (s.lastReading?.route === route) s.lastReading.call = call
       s.sunset = route
       s.routes = [...new Set([...(s.routes || []), route])]
       if (!saved('card0')) s.savedArt.push('card0')
@@ -561,18 +567,12 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote 
           .filter((x) => x.form === c.form && x.id === c.id && x.answer && x.at < c.at)
           .slice(-2)
           .flatMap((x) => ['我　' + x.t, '树年　' + x.answer])
-    const actor = {
-      nickname: s.nickname,
-      young: c.form || p.young,
-      sunset: s.sunset,
-      posts: s.posts,
-    }
+    const actor = { young: c.form || p.young }
     let text = momentAnswer(actor, p, c.t, prev)
-    if (p.id !== 'park' && remote() && !c.form && !p.young && !directAnswer(actor, c.t, prev)) {
+    if (p.id !== 'park' && remote() && !actor.young && !publicBoundary(c.t)) {
       const r = await respond(
         {
           young: false,
-          nickname: s.nickname,
           post: p.text,
           text: c.t,
           recent: prev,
