@@ -1,6 +1,6 @@
-import { icon } from './icons.js?v=20261219b'
-import { effects } from './sound.js?v=20261219b'
-import { treeName } from './contact.js?v=20261219b'
+import { icon } from './icons.js?v=20261219c'
+import { effects } from './sound.js?v=20261219c'
+import { treeName } from './contact.js?v=20261219c'
 const node=(tag,cls='',text='')=>{
  const el=document.createElement(tag);el.className=cls;el.textContent=text;return el
 }
@@ -160,13 +160,13 @@ export function profilePage(s,open){
  const title=node('strong','','树年')
  title.append(draw('byName','0 0 35 35',sparkle(12,18,1.06)+sparkle(25,10,.58)))
  details.append(title)
- for(const text of [s.young?'外表约 11 至 13 岁':'外表约 20 至 24 岁','来自异世界','精灵与恶魔混血','在旧照相馆修相机、整理底片','以人类的模样生活']) details.append(node('div','',text))
+ for(const text of [s.young?'外表约 11 至 13 岁':'外表约 20 至 24 岁','来自异世界','精灵与恶魔混血','以人类的模样生活']) details.append(node('div','',text))
  bio.append(border,details,draw('wheelStamp','0 0 84 84','<rect x="4" y="4" width="76" height="76" fill="#ffedd6" stroke="#daad6b" stroke-width="1.5" stroke-dasharray="3 3"/><rect x="10" y="10" width="64" height="64" fill="none" stroke="#e2b880"/>'+wheel(42,40,.79)),draw('pressing','0 0 94 103','<path d="M24 13Q71 51 87 99M63 58Q65 45 73 34" stroke="#ba874b" stroke-width="1.5" fill="none"/><path d="M66 65Q30 63 24 47Q47 46 66 65M81 85Q79 65 85 53Q95 59 81 85" fill="#c9943d" opacity=".65"/>'+mark('daisy',23,19,1.34)+mark('daisy',72,30,.96)))
  const head=(id,text)=>{const h=node('h3','',text);h.prepend(lineIcon(id));h.append(draw('quillLine','0 0 240 18',sparkle(8,9,.77)+'<path d="M21 9H214" stroke="#c38e54" stroke-width=".6"/>'+sparkle(226,9,.8)));return h}
- doc.append(defs(),bio,head('feather','关于他'),node('p','',s.young?'他跑得快，心思也藏不住。想分享的、想拉你去看的，都明明白白写在脸上。':'他在旧照相馆修相机、冲底片，习惯了等一张照片慢慢显影。对人也一样，认准了不着急，只是每天傍晚都想来见你。'),head('sketch','他的侧写'))
+ doc.append(defs(),bio,head('feather','关于他'),node('p','',s.young?'心里藏不住事，连惊喜也只肯藏半天。换了模样，他也记得你们一起度过的每个下午。':'说是来还书。书早就搁在桌上了，他还坐在你身边，慢吞吞地给你添茶。'),head('sketch','他的侧写'))
  const traits=node('div','traits')
- for(const word of s.young?['好奇','藏不住高兴','爱分享','会照顾自己','很重朋友']:['温柔','年下','黏人','有主意','会讨夸'])traits.append(node('span','',word))
- const quote=node('blockquote','',s.young?'“你刚才看见了吗？那只鸟飞过去的时候，尾巴是分叉的！”':'“我有点想你，\n　来找你说说话。”')
+ for(const word of s.young?['直率','纯真','爱撒娇','好奇心旺盛','爱分享']:['温柔体贴','心思细腻','可靠','很会照顾人','一点点黏人'])traits.append(node('span','',word))
+ const quote=node('blockquote','',s.young?'“你看，今天的云，好像那天我们画的鲸鱼。”':'“今天没什么事要麻烦你。\n　我就是……想听你叫我的名字。”')
  quote.append(draw('cancelStamp','0 0 82 48','<rect x="3" y="3" width="76" height="42" fill="#fdf0de" stroke="#d6ac7a" stroke-dasharray="2 2"/>'+mark('waves',8,14,.75)),draw('sprigNote','0 0 84 100',mark('twig',34,10,.85,-32)))
  doc.append(traits,head('letters','一句想对你说'),quote)
  const detail=node('details','doubleSheet')

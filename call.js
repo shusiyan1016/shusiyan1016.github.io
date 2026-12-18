@@ -1,8 +1,8 @@
-import { icon } from './icons.js?v=20261219b'
-import { effects } from './sound.js?v=20261219b'
-import { links, readLine, deepReply } from './links.js?v=20261219b'
-import { createVoice } from './voice.js?v=20261219b'
-import { treeName } from './contact.js?v=20261219b'
+import { icon } from './icons.js?v=20261219c'
+import { effects } from './sound.js?v=20261219c'
+import { links, readLine, deepReply } from './links.js?v=20261219c'
+import { createVoice } from './voice.js?v=20261219c'
+import { treeName } from './contact.js?v=20261219c'
 
 const background=typeof Image==='undefined'?null:new Image()
 if(background)background.src='assets/solarium.png'
@@ -10,7 +10,7 @@ const prepared=background?background.decode().then(()=>true,()=>false):Promise.r
 const duration=n=>[Math.floor(n/60),n%60].map(i=>String(i).padStart(2,'0')).join(':')
 const hello=[
   '喂？你那边下雨了吗。楼下有人收错了伞，正站在路灯底下找。',
-  '窗户关好了。这回没拿窗扣当借口，就是想听你说两句。',
+  '窗户关好了。就是想听你说两句。',
   '接得这么快。我本来想好第一句了，现在忘了。',
   '楼下有只猫在叫。我刚想学给你听，它跑了。',
   '今天想听你说话。说什么都行，我在。',
@@ -215,7 +215,7 @@ export function afterHours({ story, stage, s, route, make, button, done }) {
         : ['还是有点委屈。眉毛那两笔，画得跟我一模一样。', '那就好。我刚照了镜子，现在笑得确实有点傻。'],
     },
     [ride ? '银夹子我修好了。明天见了面，你帮我别在领口？' : '我洗了三遍手。指头上还有一道蓝印子，怎么搓都不掉。', 1],
-    ['对了，你家附近那家照相馆，明天休息。', 0],
+    ['对了，你家附近那家照相亭，明天休息。', 0],
     ['我打电话问了别家。老板先问拍什么，又问几个人。', 0],
     ['我说两个人。他接着问，什么关系。', 2],
     {

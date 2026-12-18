@@ -1,7 +1,5 @@
-import { ARCHIVE_A } from './archive-data-a.js?v=20261219b'
-import { ARCHIVE_B } from './archive-data-b.js?v=20261219b'
-
-const ARCHIVE = [...ARCHIVE_A, ...ARCHIVE_B]
+// 原有档案内容已全部撤下；这里只保留「他的往事」入口，等有真实设定后再写。
+const ARCHIVE = []
 const el = (tag, cls, text = '') => {
   const node = document.createElement(tag)
   if (cls) node.className = cls
@@ -27,7 +25,7 @@ export function createArchive({ s, persist, toast }) {
   const head = el('div', 'archiveHead')
   const titleBox = el('div', 'archiveHeading')
   titleBox.innerHTML =
-    '<span class="archiveKicker">HIS PAST</span><h2>他的往事</h2><p>他来的地方、他在这边的生活，以及与你相遇之后的事。</p>'
+    '<span class="archiveKicker">HIS PAST</span><h2>他的往事</h2><p>这里以后放重新写好的故事。</p>'
   const stats = el('div', 'archiveStats')
   const bond = el('div', 'archiveStat')
   const bondLabel = el('span', 'archiveStatLabel', '好感度')
@@ -141,7 +139,7 @@ export function createArchive({ s, persist, toast }) {
     reader.replaceChildren()
     const entry = ARCHIVE.find((x) => x.id === selectedId)
     if (!entry) {
-      reader.append(el('p', 'archiveEmpty', '这里还没有档案。'))
+      reader.append(el('p', 'archiveEmpty', '内容已撤下，等重新写。'))
       return
     }
     const open = isOpen(entry)
