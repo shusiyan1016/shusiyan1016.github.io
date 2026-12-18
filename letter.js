@@ -160,13 +160,13 @@ export function profilePage(s,open){
  const title=node('strong','','树年')
  title.append(draw('byName','0 0 35 35',sparkle(12,18,1.06)+sparkle(25,10,.58)))
  details.append(title)
- for(const text of [s.young?'外表约 11 至 13 岁':'外表约 20 至 24 岁','来自异世界','精灵与恶魔混血','以人类的模样生活']) details.append(node('div','',text))
+ for(const text of [s.young?'外表约 11 至 13 岁':'外表约 20 至 24 岁','来自异世界','精灵与恶魔混血','在旧照相馆修相机、整理底片','以人类的模样生活']) details.append(node('div','',text))
  bio.append(border,details,draw('wheelStamp','0 0 84 84','<rect x="4" y="4" width="76" height="76" fill="#ffedd6" stroke="#daad6b" stroke-width="1.5" stroke-dasharray="3 3"/><rect x="10" y="10" width="64" height="64" fill="none" stroke="#e2b880"/>'+wheel(42,40,.79)),draw('pressing','0 0 94 103','<path d="M24 13Q71 51 87 99M63 58Q65 45 73 34" stroke="#ba874b" stroke-width="1.5" fill="none"/><path d="M66 65Q30 63 24 47Q47 46 66 65M81 85Q79 65 85 53Q95 59 81 85" fill="#c9943d" opacity=".65"/>'+mark('daisy',23,19,1.34)+mark('daisy',72,30,.96)))
  const head=(id,text)=>{const h=node('h3','',text);h.prepend(lineIcon(id));h.append(draw('quillLine','0 0 240 18',sparkle(8,9,.77)+'<path d="M21 9H214" stroke="#c38e54" stroke-width=".6"/>'+sparkle(226,9,.8)));return h}
- doc.append(defs(),bio,head('feather','关于他'),node('p','',s.young?'他跑得快，心思也藏不住。想分享的、想拉你去看的，都明明白白写在脸上。':'他总比你早到一点，又装作只是顺路。书翻到哪页不一定记得，你说过的话却会记得。'),head('sketch','他的侧写'))
+ doc.append(defs(),bio,head('feather','关于他'),node('p','',s.young?'他跑得快，心思也藏不住。想分享的、想拉你去看的，都明明白白写在脸上。':'他在旧照相馆修相机、冲底片，习惯了等一张照片慢慢显影。对人也一样，认准了不着急，只是每天傍晚都想来见你。'),head('sketch','他的侧写'))
  const traits=node('div','traits')
  for(const word of s.young?['好奇','藏不住高兴','爱分享','会照顾自己','很重朋友']:['温柔','年下','黏人','有主意','会讨夸'])traits.append(node('span','',word))
- const quote=node('blockquote','',s.young?'“你刚才看见了吗？那只鸟飞过去的时候，尾巴是分叉的！”':'“我没想麻烦你。\n　我就是……想听你叫我的名字。”')
+ const quote=node('blockquote','',s.young?'“你刚才看见了吗？那只鸟飞过去的时候，尾巴是分叉的！”':'“我有点想你，\n　来找你说说话。”')
  quote.append(draw('cancelStamp','0 0 82 48','<rect x="3" y="3" width="76" height="42" fill="#fdf0de" stroke="#d6ac7a" stroke-dasharray="2 2"/>'+mark('waves',8,14,.75)),draw('sprigNote','0 0 84 100',mark('twig',34,10,.85,-32)))
  doc.append(traits,head('letters','一句想对你说'),quote)
  const detail=node('details','doubleSheet')
@@ -186,8 +186,8 @@ export function paperNotes(s,open,filter,choose){
  const recent=s.diary.filter(d=>!!d.young===!!s.young && (!filter||(filter===1?d.emotion&&d.emotion!=='日常':/陪|一起|送|收下|收到|约会|牵住/.test(d.text)))).slice(0,30)
  const samples=[
   ['window','窗边','窗边并排摆着两个杯子。你把椅子挪近了一点，风从窗缝里钻进来。'],
-  ['cat','午后','团子把尾巴搭在树年手腕上，睡得连胡子都在抖。'],
-  ['book','书页间','书页停在同一个地方。树年没翻，像在等谁先开口。']
+  ['cat','午后','团子把尾巴搭在树年手腕上，睡得胡子一抖一抖。'],
+  ['book','书页间','书页停在同一个地方。树年没翻，手指压在页角，等你先开口。']
  ]
  if(!filter) for(const [art,place,text] of samples.slice(recent.length))recent.push({art,place,text})
  if(!recent.length)page.append(node('p','emptyLeaf',filter===1?'还没记下今天的心情。\n试试给树年发条消息。':'聊聊天，或送一份礼物，\n这里会记得你们的小默契。'))
