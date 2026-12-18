@@ -10,6 +10,7 @@ import { wrapGifts } from './gifting.js?v=20261218e'
 import { createAlbum } from './album.js?v=20261218e'
 import { createStage } from './stage.js?v=20261218e'
 import { makeChat, profile } from './chat.js?v=20261218e'
+import { createContact } from './contact.js?v=20261218e'
 import { createVoice } from './voice.js?v=20261218e'
 import { activityFor, tick, conversation } from './life.js?v=20261218e'
 import { icon } from './icons.js?v=20261218e'
@@ -748,6 +749,8 @@ parcel = wrapGifts(s, {
   },
 })
 chat = makeChat($, daily.avatar, s, send, toast,retry)
+const contact = createContact({ $, s, persist, refresh: updateChat, toast })
+$('contactOpen').onclick = () => contact.open()
 album = createAlbum(s, { stage, $, open, persist, toast, avatar: daily.avatar, remote, formTo: setForm })
 function invite(){
   if(busy)return toast('请先等树年回完消息')

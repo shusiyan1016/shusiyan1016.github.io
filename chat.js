@@ -1,6 +1,7 @@
 import { bearArt, bearPicker } from './bears.js?v=20261218e'
 import { socialUI, socialIcon } from './social.js?v=20261218e'
 import { links } from './links.js?v=20261218e'
+import { treeName, treeNote, treeAvatarSrc } from './contact.js?v=20261218e'
 export function makeChat($, avatar, s, send, toast, retry) {
   const phone = $('phone'),
     box = $('thread'),
@@ -19,7 +20,7 @@ export function makeChat($, avatar, s, send, toast, retry) {
     $('stickers').hidden = true
   })
   function pat() {
-    send('拍了拍树年' + (s.pat || '的肩膀'), null, true)
+    send('拍了拍' + treeName(s) + (s.pat || '的肩膀'), null, true)
   }
   $('pat').onclick = pat
   $('emoji').onclick = () => {
@@ -38,13 +39,33 @@ export function makeChat($, avatar, s, send, toast, retry) {
   }
   socialUI($)
   function paint(logs, busy, source, mode) {
+    const nm = treeName(s)
     $('modeLabel').textContent = mode
+    $('phone').setAttribute('aria-label', '手机 · ' + nm)
+    $('chatName').textContent = nm
+    $('contactStatus').textContent = busy ? '正在输入…' : treeNote(s) || '在线'
+    const headerFace = $('contactFace')
+    headerFace.style.backgroundImage = 'url("' + treeAvatarSrc(s, s.young) + '")'
+    headerFace.style.backgroundSize = 'cover'
+    headerFace.style.backgroundPosition = 'center'
+    $('phoneInput').placeholder = '和' + (nm.length > 6 ? nm.slice(0, 6) : nm) + '说点什么…'
     box.dataset.source = source
     box.replaceChildren()
     const heading = document.createElement('div')
     heading.className = 'chatDate'
-    heading.textContent = '和树年的对话'
+    heading.textContent = '和' + nm + '的对话'
     box.append(heading)
+    const two = (n) => String(n).padStart(2, '0')
+    const stamp = (at) => {
+      const d = new Date(at)
+      const now = new Date()
+      const startOf = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime()
+      const diff = Math.round((startOf(now) - startOf(d)) / 86400000)
+      const day = diff === 0 ? '今天' : diff === 1 ? '昨天' : d.getMonth() + 1 + '月' + d.getDate() + '日'
+      return day + ' ' + two(d.getHours()) + ':' + two(d.getMinutes())
+    }
+    let lastDay = ''
+    let lastAt = 0
     if(!logs.length){
       const intro=document.createElement('div')
       intro.className='welcomeMessage'
@@ -71,13 +92,24 @@ export function makeChat($, avatar, s, send, toast, retry) {
         body = document.createElement('div'),
         label = document.createElement('small'),
         bubble = document.createElement('div')
+      if (msg.at) {
+        const day = new Date(msg.at).toDateString()
+        if (day !== lastDay || msg.at - lastAt > 8 * 60 * 1000) {
+          const divider = document.createElement('div')
+          divider.className = 'chatTime'
+          divider.textContent = stamp(msg.at)
+          box.append(divider)
+          lastDay = day
+          lastAt = msg.at
+        }
+      }
       row.className = 'message' + (mine ? ' mine' : '')
       const pic = avatar(s.young, mine)
       if (!mine) {
         pic.ondblclick = pat
         pic.title = '双击拍一拍'
       }
-      label.textContent = mine ? (s.nickname === 'user' ? '我' : s.nickname) : '树年'
+      label.textContent = mine ? (s.nickname === 'user' ? '我' : s.nickname) : treeName(s)
       bubble.className = 'bubble'
       bubble.textContent = text
       if(msg.wait)bubble.classList.add('liveChat')
@@ -141,14 +173,6 @@ export function makeChat($, avatar, s, send, toast, retry) {
         failed.onclick=()=>retry(msg)
         failed.disabled=busy
         body.append(failed)
-      }else if (msg.at) {
-        const time = document.createElement('time')
-        time.textContent = new Date(msg.at).toLocaleTimeString('zh-CN', {
-          hour: '2-digit',
-          minute: '2-digit',
-        })
-        if (mine) time.insertAdjacentHTML('afterbegin',socialIcon('check'))
-        body.append(time)
       }
       row.append(pic, body)
       box.append(row)
@@ -173,6 +197,7 @@ export function makeChat($, avatar, s, send, toast, retry) {
   return {show,paint,hint,stream}
 }
 export function profile({ s, item, persist, refresh }) {
+  item('树年的头像与备注', () => document.getElementById('contactOpen')?.click())
   item('我的头像')
   const row = document.createElement('div')
   row.className = 'avatars'

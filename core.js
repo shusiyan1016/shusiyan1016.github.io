@@ -4,6 +4,10 @@ export const balance = { start: [12, 72, 86], max: [100, 100, 100], chat: [1, 1,
 export function fresh() {
   return {
     young: false,
+    treeName: '',
+    treeNote: '',
+    treeAvatar: 'auto',
+    treeAvatarData: '',
     values: [...balance.start],
     emotion: 0,
     mem: [],

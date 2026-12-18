@@ -26,6 +26,7 @@
     <link rel="stylesheet" href="./connect.css?v=20261218e" />
     <link rel="stylesheet" href="./call.css?v=20261218e" />
     <link rel="stylesheet" href="./glass.css?v=20261218e" />
+    <link rel="stylesheet" href="./contact.css?v=20261218e" />
     <link rel="stylesheet" href="./exhibit.css?v=20261218e" />
     <script src="./relay-config.js?v=20261218e"></script>
     <script type="module" src="./app.js?v=20261218e"></script>
@@ -122,9 +123,14 @@
     <dialog id="phone" aria-label="手机 · 树年">
       <div class="chatTop">
         <button id="back" aria-label="收起聊天">‹</button>
-        <div id="chatFace" aria-hidden="true"></div>
-        <strong>树年</strong><button id="callList" aria-label="通话记录" data-icon="call"></button><button id="modeLabel" title="AI 与语音"></button
-        ><button data-page="手机设置" aria-label="手机设置" id="config">•••</button>
+        <button id="contactOpen" class="contactOpen" title="联系人资料" aria-label="编辑树年的头像和备注">
+          <span id="contactFace" class="contactFace" aria-hidden="true"></span>
+          <span class="contactMeta"><strong id="chatName">树年</strong><small id="contactStatus">在线</small></span>
+        </button>
+        <div id="chatFace" hidden aria-hidden="true"></div>
+        <button id="callList" aria-label="通话记录" data-icon="call"></button>
+        <button id="modeLabel" title="AI 与语音" hidden></button>
+        <button data-page="手机设置" aria-label="手机设置" id="config">•••</button>
       </div>
       <div id="thread" role="log" aria-live="polite"></div>
       <div id="voiceNote" hidden role="status"></div>

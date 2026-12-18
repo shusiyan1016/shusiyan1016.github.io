@@ -2,35 +2,36 @@ import { icon } from './icons.js?v=20261218e'
 import { effects } from './sound.js?v=20261218e'
 import { links, readLine, deepReply } from './links.js?v=20261218e'
 import { createVoice } from './voice.js?v=20261218e'
+import { treeName } from './contact.js?v=20261218e'
 
 const background=typeof Image==='undefined'?null:new Image()
 if(background)background.src='assets/solarium.png'
 const prepared=background?background.decode().then(()=>true,()=>false):Promise.resolve(false)
 const duration=n=>[Math.floor(n/60),n%60].map(i=>String(i).padStart(2,'0')).join(':')
 const hello=[
-  '喂？你那边是不是也在下雨。楼下有人把伞收错了，正站在路灯底下找。',
-  '我把窗户关好了。这回不是拿窗扣当借口，就是想听听你。',
-  '你接得这么快，我第一句反而忘了。',
+  '喂？你那边下雨了吗。楼下有人收错了伞，正站在路灯底下找。',
+  '窗户关好了。这回没拿窗扣当借口，就是想听你说两句。',
+  '接得这么快。我本来想好第一句了，现在忘了。',
   '楼下有只猫在叫。我刚想学给你听，它跑了。',
   '今天想听你说话。说什么都行，我在。',
-  '喂，晚饭吃了吗？别又拿一杯茶糊弄过去。',
-  '我有点想你，所以就打来了。先别笑。',
-  '刚才看见一段话，说听见喜欢的人的声音会慢半拍。你刚才是不是也慢了？',
+  '晚饭吃了吗？别又拿一杯茶糊弄过去。',
+  '我有点想你。所以就打来了。',
+  '刚看到一句话，说听见喜欢的人的声音会慢半拍。你刚才是不是也慢了？',
 ]
 const helloYoung=[
-  '喂喂，姐姐！你那边有没有风？我窗户没关严，纸都被吹跑了。',
-  '姐姐，我刚发现一只很胖的猫，就在楼下。你站着别动，我把它指给你看。',
+  '喂喂，姐姐！你那边有风吗？我窗户没关严，纸都被吹跑了。',
+  '姐姐，楼下有只很胖的猫。你站着别动，我指给你看。',
   '姐姐，今天的暗号是银杏叶。你先说，说对了才准挂。',
   '我这边天刚黑。姐姐那里呢？',
-  '姐姐，我本来想给你发消息，后来觉得打电话比较快。',
+  '姐姐，我本来想发消息给你的。想了想，还是打电话比较快。',
   '姐姐，你猜我今天找到什么了？先不告诉你。',
-  '别挂，姐姐，我还没想好要讲哪件事！',
-  '姐姐，今天的晚霞是橘红色的，像一块烤过的糖。你看到了吗？',
+  '别挂，姐姐，我还没想好要讲哪件事。',
+  '姐姐，今天的晚霞是橘红色的。楼下整面墙都照亮了。你那边看到了吗？',
 ]
 // No device access on ring or pickup. Only the microphone button may request permission.
 export function incoming({s,dialog,persist,open,done}){
   if(dialog.open)return
-  dialog.setAttribute('aria-label','树年的来电')
+  dialog.setAttribute('aria-label', treeName(s) + '的来电')
   const bag=[]
   let taken=0,timer,task,ended=false,clip
   const root=document.createElement('section')
@@ -64,6 +65,8 @@ export function incoming({s,dialog,persist,open,done}){
       <div class="callNote" role="status" hidden></div>
     </div>`
   const q=sel=>root.querySelector(sel)
+  q('.callIdentity h2').textContent=treeName(s)
+  q('.talkLayer header strong').textContent=treeName(s)
   const keyboard=q('input'),sendButton=q('.sendCall'),mic=q('.voiceCall'),status=q('.callNote')
   const setup=()=>{clip?.cancel();open('AI 与语音')}
   const end=()=>{
@@ -178,13 +181,13 @@ export function afterHours({ story, stage, s, route, make, button, done }) {
   const root = make('section', 'nightCall ringing')
   const screen = make('div', 'callScreen')
   const info = make('header', 'caller')
-  const caller = make('strong', '', '树年')
+  const caller = make('strong', '', treeName(s))
   const time = make('span', '', '邀请你视频通话')
   const subtitle = make('div', 'callCaption')
   const text = make('p')
   text.setAttribute('aria-live', 'polite')
   const actions = make('div', 'callActions')
-  const notice = make('small', 'callNotice', '到家以后　·　剧情彩蛋')
+  const notice = make('small', 'callNotice', treeName(s) + '　·　到家以后')
   const hang = button('挂断', () => end(), 'hang')
   hang.insertAdjacentHTML('afterbegin', icon('call'))
   const speaker = button(
@@ -308,7 +311,7 @@ export function afterHours({ story, stage, s, route, make, button, done }) {
       speaker.setAttribute('aria-pressed', String(spoken))
       info.prepend(speaker)
     }
-    notice.textContent = '树年　·　到家以后'
+    notice.textContent = treeName(s) + '　·　到家以后'
     show()
   }
   info.append(caller, time)

@@ -1,5 +1,6 @@
 import { adjust, emotions } from './core.js?v=20261218e'
 import { tuning } from './life.js?v=20261218e'
+import { treeName, treeAvatarSrc } from './contact.js?v=20261218e'
 
 export const gifts = [
   {
@@ -8,16 +9,16 @@ export const gifts = [
     effect: [2, 3, 0],
     mood: 6,
     lines: [
-      '我先把它夹在读到一半的地方。叶尖朝下，正好指到那一行。',
-      '叶尖像一片小帆！我把它夹在鲸鱼那一页了。',
+      '夹在读到一半的地方了。叶尖朝下，正好压住那一行。',
+      '夹在鲸鱼那一页了。叶尖露在外面，翻页时会先看到它。',
     ],
     posts: [
-      '书页里露出一小截金色。叶尖压在刚读到的那一行上。',
-      '书签夹在鲸鱼那页。叶尖像一片小帆，指着它吐出的云。',
+      '书页里露出一点金色。叶尖压在刚读过的那一行。',
+      '书签夹在鲸鱼那页。翻过去，能看见它吐出的云。',
     ],
     again: [
-      '这本已经夹了一枚。我把新的夹到前一页，翻起来更顺手。',
-      '我又找到一页要夹的！这次夹在扉页，翻开就能看见。',
+      '这本已经有一枚了。新的夹在前一页，找起来方便。',
+      '今天又挑了一页夹进去。这次放在扉页，翻开就能看见。',
     ],
   },
   {
@@ -27,15 +28,15 @@ export const gifts = [
     mood: 1,
     lines: [
       '掰开的时候，最脆的角先掉了。给你。',
-      '这块星星的角最脆！我们一人一半，你挑哪边？',
+      '这块星星的角最脆。我们一人一半，你挑哪边？',
     ],
     posts: [
-      '盘子里少了一个角。桌角还留着最小的一粒碎屑。',
-      '星星饼干少了一个角。我说是月亮先咬的。',
+      '盘子里少了一个角。桌角留着一小粒碎屑。',
+      '星星饼干少了一个角。我没有偷吃，是月亮先咬的。',
     ],
     again: [
-      '饼干先放铁盒里了。明天配早茶，正好。',
-      '这块我先藏到铁盒里。明天还可以听它咔嚓一次。',
+      '剩下半盒放进铁盒了。明天配茶，刚好。',
+      '这块先藏到铁盒里。明天再听它咔嚓一次。',
     ],
   },
   {
@@ -44,16 +45,16 @@ export const gifts = [
     effect: [2, 4, 0],
     mood: 8,
     lines: [
-      '花瓶里的水加到七分满。花梗斜着剪一刀，能多开两天。',
-      '这朵还没开。我把它放在太阳照得到的地方了！',
+      '花瓶里的水加到七分满。花梗斜着剪了一刀，能多开两天。',
+      '这朵还没开。我把它放到有太阳的地方了。',
     ],
     posts: [
-      '窗台多了一束雏菊。风一吹，花瓣就碰玻璃。',
+      '窗台多了一束雏菊。风一吹，花瓣会碰到玻璃。',
       '最小的一朵还没开。我把它转到朝阳的那边了。',
     ],
     again: [
-      '窗台要摆不下了。我挑了几枝插进矮瓶，剩下的夹进书里。',
-      '窗台快放满啦！我把最小的一枝挪到了杯子旁边。',
+      '窗台快摆不下了。挑了几枝插进矮瓶，剩下的夹进书里。',
+      '窗台快放满啦。我把最小的一枝挪到了杯子旁边。',
     ],
   },
 ]
@@ -97,11 +98,22 @@ export function createDaily(s, { $, item, date, open, toast, persist }) {
     el.setAttribute('role', 'img')
     el.setAttribute(
       'aria-label',
-      mine ? s.nickname + ' 头像' : (young ? '少年' : '成年') + '树年头像',
+      mine ? s.nickname + ' 头像' : treeName(s) + ' 头像',
     )
-    if (mine && s.avatar)
-      el.style.backgroundImage =
-        'url(' + (window.artURL?.[s.avatar] || 'assets/' + s.avatar + '.webp') + ')'
+    if (mine) {
+      const src =
+        !s.avatar || s.avatar === 'user'
+          ? 'assets/avatars/user-default.webp'
+          : window.artURL?.[s.avatar] || 'assets/' + s.avatar + '.webp'
+      el.style.backgroundImage = 'url("' + src + '")'
+      el.style.backgroundSize = 'cover'
+      el.style.backgroundPosition = 'center'
+    } else {
+      el.classList.add('treeAvatar')
+      el.style.backgroundImage = 'url("' + treeAvatarSrc(s, young) + '")'
+      el.style.backgroundSize = 'cover'
+      el.style.backgroundPosition = 'center'
+    }
     return el
   }
   const two = (n) => String(n).padStart(2, '0')

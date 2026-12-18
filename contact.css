@@ -1,0 +1,215 @@
+/* 联系人资料、聊天头像黑框与时间轴。 */
+:root{
+  --contact-ink:#3b2a23;
+  --contact-sub:#9a7057;
+  --contact-line:rgba(128,83,56,.16);
+  --contact-frame:#241713;
+  --contact-gold:#d8b184;
+}
+/* 默认头像：改成肖像裁切，修掉空白圆 + 420% 裁切落到空处的问题 */
+.avatar.adult{background-image:url(assets/avatars/tree-adult-1.webp);background-size:cover;background-position:center}
+.avatar.young{background-image:url(assets/avatars/tree-young-1.webp);background-size:cover;background-position:center}
+.avatar.user{background:url(assets/avatars/user-default.webp) center/cover}
+.avatar.treeAvatar,#phone #thread .avatar,#phone #thread .welcomeMessage .avatar{
+  border:2px solid var(--contact-frame);
+  box-shadow:0 0 0 1.5px rgba(216,177,132,.9),0 4px 12px rgba(36,23,19,.22);
+  background-color:var(--contact-frame);
+  background-size:cover;
+  background-position:center;
+}
+
+/* 手机聊天顶栏：真实联系人卡片，不再把“AI 可用”放在下面 */
+#phone[open] .chatTop{
+  display:flex;align-items:center;gap:7px;
+  height:72px;min-height:72px;
+  padding:6px 10px 6px 6px;
+  background:linear-gradient(180deg,rgba(255,250,243,.84),rgba(255,246,235,.62))!important;
+  border-bottom:1px solid var(--contact-line);
+  position:relative;z-index:4;
+}
+#phone[open] .chatTop #back{
+  flex:none;width:36px;height:36px;min-width:36px;padding:0;margin:0;
+  display:grid;place-items:center;
+  font:30px/1 Georgia,serif;color:#5a3a2c;background:none;border:0;
+}
+#phone[open] .chatTop #contactOpen{
+  flex:1 1 auto!important;min-width:0;width:auto!important;height:auto!important;min-height:0!important;
+  display:flex!important;align-items:center;place-items:initial!important;justify-content:flex-start!important;gap:10px;
+  padding:2px 4px!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;color:inherit;
+  text-align:left;cursor:pointer;font-family:var(--title);
+}
+#phone[open] .chatTop #contactOpen:active{background:rgba(141,97,68,.08);border-radius:14px}
+#phone[open] .chatTop #contactOpen:focus-visible{outline:2px solid var(--contact-gold);outline-offset:2px;border-radius:14px}
+#phone[open] #contactFace{
+  flex:none;width:42px;height:42px;border-radius:50%;
+  background-color:var(--contact-frame);
+  border:2px solid var(--contact-frame);
+  box-shadow:0 0 0 1.5px rgba(216,177,132,.95),0 4px 12px rgba(36,23,19,.28);
+  background-size:cover;background-position:center;
+}
+#phone[open] .contactMeta{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;flex:1}
+#phone[open] .contactMeta strong{
+  position:static!important;left:auto!important;top:auto!important;width:auto!important;
+  max-width:100%;text-align:left!important;
+  font:600 18px/1.15 var(--title);letter-spacing:.05em;color:var(--contact-ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#phone[open] .contactMeta small{
+  display:block;max-width:100%;font:10.5px/1.25 system-ui,sans-serif;color:var(--contact-sub);
+  letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#phone[open] .chatTop #callList,#phone[open] .chatTop #config{
+  flex:none;position:static!important;margin:0!important;width:36px!important;height:36px!important;
+  min-width:36px;padding:8px!important;display:grid;place-items:center;
+  color:#6b4937!important;background:none!important;border:0!important;box-shadow:none!important;
+}
+#phone[open] .chatTop #callList{margin-left:auto!important}
+#phone[open] .chatTop #config{font-size:19px;letter-spacing:.08em;line-height:1}
+#phone[open] .chatTop #modeLabel,#phone[open] .chatTop #chatFace{display:none!important}
+
+/* 聊天内容：时间轴 + 气泡 */
+#phone[open] #thread{padding:16px 14px 12px!important;scroll-padding-top:80px}
+#phone[open] #thread .chatDate{
+  display:flex;align-items:center;gap:10px;
+  margin:2px 0 10px;color:#a17c64;font:10px/1.2 var(--title);letter-spacing:.2em;
+  text-align:center;
+}
+#phone[open] #thread .chatDate:before,#phone[open] #thread .chatDate:after{
+  content:'';height:1px;flex:1;background:linear-gradient(90deg,transparent,rgba(145,100,70,.22),transparent);
+}
+#phone[open] #thread .chatTime{
+  text-align:center;margin:15px 0 9px;color:#aa856d;
+  font:10.5px/1.2 system-ui,sans-serif;letter-spacing:.06em;
+}
+#phone[open] #thread .message{gap:10px!important;margin:0 0 13px!important;align-items:flex-end}
+#phone[open] #thread .message .avatar{width:clamp(38px,10.6cqw,44px);height:clamp(38px,10.6cqw,44px);margin-bottom:2px}
+#phone[open] #thread .message>div{max-width:77%}
+#phone[open] #thread .message small{display:none!important}
+#phone[open] #thread .message .bubble{
+  padding:10px 14px!important;
+  border-radius:20px 20px 20px 7px!important;
+  font:15.5px/1.68 var(--title);
+  border:1px solid rgba(158,103,85,.12)!important;
+  box-shadow:0 5px 18px rgba(84,49,34,.07)!important;
+}
+#phone[open] #thread .message.mine .bubble{border-radius:20px 20px 7px 20px!important}
+#phone[open] #thread .message.mine{align-items:flex-end}
+#phone[open] #thread .welcomeMessage{align-items:flex-end;gap:10px;margin:8px 0 14px}
+#phone[open] #thread .welcomeMessage>span:last-child{border-radius:20px 20px 20px 7px!important;padding:10px 14px!important;font:15.5px/1.68 var(--title)}
+#phone[open] #thread .chatDate+.message{margin-top:0}
+#phone[open] #thread .formNote{
+  max-width:88%;margin:10px auto 12px;padding:7px 12px;border-radius:999px;
+  font:11px/1.5 var(--title);color:#8d644b;text-align:center;
+  background:rgba(255,251,244,.55);border:1px solid rgba(160,105,72,.14);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+#phone[open] #voiceNote{
+  margin:0 14px 6px;padding:7px 12px;border-radius:12px;
+  font:11.5px/1.5 system-ui,sans-serif;color:#8a5e45;background:rgba(255,249,239,.78);
+}
+#phone[open] #recordBar{
+  margin:0 10px 6px;padding:6px;gap:6px;border-radius:16px;
+  background:rgba(255,250,242,.86);border:1px solid rgba(160,105,72,.16);
+}
+#phone[open] #recordBar button{min-height:34px;border-radius:12px;color:#6a4633}
+#phone[open] #phoneChat{
+  background:rgba(255,251,245,.86)!important;
+  border-top:1px solid var(--contact-line);
+  padding:9px 11px 8px!important;gap:7px;
+}
+#phone[open] #phoneChat #phoneInput{
+  background:rgba(243,235,224,.82)!important;
+  border:1px solid rgba(151,103,72,.12)!important;
+  border-radius:22px!important;min-height:42px;padding:8px 15px!important;
+  font:15px/1.4 var(--title)!important;color:#4a352c;
+}
+#phone[open] #phoneChat #phoneInput::placeholder{color:#b0927d}
+#phone[open] #phoneChat #mic,#phone[open] #phoneChat #smiley,#phone[open] #phoneChat #expandTools,#phone[open] #phoneChat #phoneSend{
+  width:36px;height:36px;min-width:36px;padding:7px;border-radius:50%;
+  border:1px solid rgba(145,91,57,.26);background:rgba(255,252,246,.65);color:#8e5636;
+}
+#phone[open] #phoneChat #phoneSend{background:linear-gradient(135deg,#b77b4a,#8f5636);color:#fff8ed;border-color:transparent}
+#phone[open] #messageNav{
+  background:rgba(255,251,245,.9)!important;border-top:1px solid var(--contact-line);
+  padding:5px 6px max(6px,env(safe-area-inset-bottom))!important;
+}
+#phone[open] #messageNav button{color:#9a6f56;font:11px/1.2 var(--title)}
+#phone[open] #messageNav button[aria-pressed=true]{color:#683e28}
+#phone[open] #messageNav button[aria-pressed=true]:before{background:#b77b4a}
+
+/* 联系人资料弹窗 */
+dialog.contactCard{
+  width:min(92vw,440px);max-height:88dvh;padding:0;border:1px solid rgba(255,255,255,.72);
+  border-radius:26px;overflow:hidden;
+  background:linear-gradient(135deg,rgba(255,255,255,.3),transparent 38%),linear-gradient(158deg,rgba(255,250,241,.92),rgba(255,241,228,.86));
+  box-shadow:0 28px 90px rgba(38,22,17,.42),inset 0 1px 0 rgba(255,255,255,.85);
+  color:var(--contact-ink);
+}
+dialog.contactCard::backdrop{background:rgba(34,24,21,.32);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.contactForm{display:flex;flex-direction:column;max-height:88dvh;overflow:auto;padding:0 18px 0}
+.contactHead{display:flex;align-items:center;justify-content:space-between;padding:16px 0 8px;position:sticky;top:0;z-index:2;background:linear-gradient(180deg,rgba(255,249,240,.96),rgba(255,249,240,.72) 75%,transparent)}
+.contactKicker{display:block;font:9px/1.2 system-ui,sans-serif;letter-spacing:.24em;color:#a47a5d}
+.contactHead h2{margin:3px 0 0;font:600 23px/1.25 var(--title);letter-spacing:.08em}
+.contactClose{width:34px;height:34px;border-radius:50%;border:1px solid rgba(140,90,58,.2);background:rgba(255,252,246,.6);color:#76513d;font:20px/1 Georgia,serif;cursor:pointer}
+.contactHero{display:flex;align-items:center;gap:14px;padding:8px 2px 14px}
+.contactFace{display:block;background-color:var(--contact-frame);border:2px solid var(--contact-frame);box-shadow:0 0 0 1.5px rgba(216,177,132,.95),0 6px 18px rgba(36,23,19,.24);background-size:cover;background-position:center}
+.contactFaceBig{width:78px;height:78px;border-radius:50%;flex:none}
+.contactHeroText{min-width:0;display:flex;flex-direction:column;gap:4px}
+.contactHeroName{font:600 25px/1.2 var(--title);letter-spacing:.08em;color:#3c2922}
+.contactHeroNote{font:11.5px/1.4 system-ui,sans-serif;color:var(--contact-sub);letter-spacing:.04em}
+.contactFields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:2px 0 14px}
+.contactField{display:flex;flex-direction:column;gap:5px;min-width:0}
+.contactField span{font:10.5px/1.2 system-ui,sans-serif;color:#8f6852;letter-spacing:.08em}
+.contactField input{
+  width:100%;height:40px;border-radius:13px;padding:0 12px;
+  border:1px solid rgba(146,96,66,.2);background:rgba(255,252,247,.68);
+  color:#3f2d25;font:14px/1.3 var(--title);outline:none;
+}
+.contactField input:focus{border-color:rgba(183,123,74,.7);box-shadow:0 0 0 3px rgba(183,123,74,.12)}
+.contactAvatarSection{border-top:1px solid var(--contact-line);padding-top:12px}
+.contactSectionHead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.contactSectionHead h3{margin:0;font:600 14px/1.3 var(--title);letter-spacing:.06em}
+.contactSectionHead span{font:10px/1.3 system-ui,sans-serif;color:#a2846e}
+.contactAvatarMount h4{margin:11px 0 5px;font:10.5px/1.2 system-ui,sans-serif;color:#9b765e;letter-spacing:.12em;font-weight:500}
+.contactAvatarGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px 6px}
+.contactAvatarChoice{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:2px 0;border:0;background:none;color:#7c5a45;cursor:pointer;font:9.5px/1.2 system-ui,sans-serif;
+}
+.contactFaceSmall{width:46px;height:46px;border-radius:50%;border-width:1.5px!important;box-shadow:0 0 0 1px rgba(216,177,132,.75),0 3px 9px rgba(36,23,19,.18)!important;transition:transform .18s,box-shadow .18s}
+.contactAvatarChoice:hover .contactFaceSmall{transform:translateY(-2px)}
+.contactAvatarChoice[aria-pressed=true] .contactFaceSmall{box-shadow:0 0 0 2px #b77b4a,0 0 0 4px rgba(244,223,189,.8),0 4px 12px rgba(36,23,19,.22)!important;transform:translateY(-2px)}
+.contactAvatarChoice[aria-pressed=true]{color:#5e3925;font-weight:600}
+.contactUploadRow{display:flex;gap:8px;margin-top:12px}
+.contactUpload,.contactAuto{
+  height:34px;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;
+  border-radius:999px;border:1px solid rgba(145,91,57,.24);background:rgba(255,252,246,.55);
+  color:#6f4a36;font:11.5px/1 var(--title);letter-spacing:.03em;cursor:pointer;
+}
+.contactUpload:hover,.contactAuto:hover{background:rgba(255,252,246,.9)}
+.contactHint{margin:10px 0 0;font:10.5px/1.6 system-ui,sans-serif;color:#9a7c67}
+.contactActions{display:flex;align-items:center;gap:8px;padding:11px 0 max(10px,env(safe-area-inset-bottom));margin-top:6px;border-top:1px solid var(--contact-line);position:sticky;bottom:0;z-index:3;background:linear-gradient(180deg,rgba(255,249,240,.88),rgba(255,247,236,.98) 45%)}
+.contactActions button{height:38px;border-radius:999px;padding:0 16px;font:12px/1 var(--title);cursor:pointer}
+.contactReset{border:1px solid rgba(145,91,57,.2);background:rgba(255,252,246,.45);color:#86614a}
+.contactCancel{border:1px solid rgba(145,91,57,.2);background:rgba(255,252,246,.45);color:#6b4937}
+.contactSpacer{flex:1}
+.contactSave{border:1px solid rgba(255,238,211,.4);background:linear-gradient(135deg,#b77b4a,#8f5636 58%,#74412b);color:#fff8ed;box-shadow:0 8px 20px rgba(87,47,25,.28);font-weight:600}
+.contactActions button:focus-visible{outline:2px solid var(--contact-gold);outline-offset:2px}
+
+@media(max-width:430px){
+  dialog.contactCard{width:calc(100vw - 20px);border-radius:22px}
+  .contactForm{padding:0 14px 0}
+  .contactFields{grid-template-columns:1fr}
+  .contactAvatarGrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 3px}
+  .contactFaceSmall{width:40px;height:40px}
+  .contactAvatarChoice{font-size:8.5px}
+  .contactFaceBig{width:68px;height:68px}
+  .contactHeroName{font-size:22px}
+  #phone[open] .chatTop{height:66px;min-height:66px;gap:5px}
+  #phone[open] #contactFace{width:38px;height:38px}
+  #phone[open] .contactMeta strong{font-size:17px}
+}
+@media(prefers-reduced-transparency:reduce){
+  dialog.contactCard{background:#fbf3e8}
+  dialog.contactCard::backdrop{backdrop-filter:none;background:rgba(30,20,17,.45)}
+}

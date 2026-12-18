@@ -1,5 +1,6 @@
 import { icon } from './icons.js?v=20261218e'
 import { effects } from './sound.js?v=20261218e'
+import { treeName } from './contact.js?v=20261218e'
 const node=(tag,cls='',text='')=>{
  const el=document.createElement(tag);el.className=cls;el.textContent=text;return el
 }
@@ -216,7 +217,7 @@ export function paperNotes(s,open,filter,choose){
 export function callLog(s,open,call){
  const sheet=node('section','callHistory')
  const head=node('div','contactHero')
- head.append(node('strong','','树年'),node('span','',s.young?'少年 · 朋友':'成年 · 窗边'))
+ head.append(node('strong','',treeName(s)),node('span','',s.young?'少年 · 朋友':'成年 · 窗边'))
  const dial=button('askCall','请他打来',call)
  dial.prepend(lineIcon('call'))
  head.append(dial)
