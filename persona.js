@@ -1,4 +1,4 @@
-import { links, deepReply } from './links.js?v=20261218b'
+import { links, deepReply } from './links.js?v=20261218c'
 export async function respond(context, fallback, useAI, signal, onDelta) {
   if(useAI && context.remote) {
     if(!links.active)return {text:'',source:'AI 不可用 · 请先配置 DeepSeek'}
