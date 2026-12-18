@@ -1,5 +1,5 @@
 // The two forms share the room but keep separate histories.
-import {links,deepReply} from './links.js?v=20261218a'
+import {links,deepReply} from './links.js?v=20261218b'
 const scenes=[
  [
   ['茶刚泡开。你闻，这一泡有桂花的味道。','杯沿烫，我先放一会儿。','读到一半，茶凉了也没舍得合上。','桌上有两只杯子，一只还空着。'],

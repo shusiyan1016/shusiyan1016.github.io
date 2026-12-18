@@ -1,22 +1,22 @@
-import {makeRoom} from './room.js?v=20261218a'
-import { connectPanel } from './connect.js?v=20261218a'
-import { roomSettings,paperSettings,profilePage,paperNotes,callLog } from './letter.js?v=20261218a'
-import { soundtrack } from './music.js?v=20261218a'
-import { answerBear } from './bears.js?v=20261218a'
-import { links, relayHosted } from './links.js?v=20261218a'
-import { effects } from './sound.js?v=20261218a'
-import { incoming } from './call.js?v=20261218a'
-import { wrapGifts } from './gifting.js?v=20261218a'
-import { createAlbum } from './album.js?v=20261218a'
-import { createStage } from './stage.js?v=20261218a'
-import { makeChat, profile } from './chat.js?v=20261218a'
-import { createVoice } from './voice.js?v=20261218a'
-import { activityFor, tick, conversation } from './life.js?v=20261218a'
-import { icon } from './icons.js?v=20261218a'
-import { fresh, adjust, emotions, visible, prepare, recall } from './core.js?v=20261218a'
-import { save, restore, clear } from './storage.js?v=20261218a'
-import { respond } from './persona.js?v=20261218a'
-import { createDaily } from './daily.js?v=20261218a'
+import {makeRoom} from './room.js?v=20261218b'
+import { connectPanel } from './connect.js?v=20261218b'
+import { roomSettings,paperSettings,profilePage,paperNotes,callLog } from './letter.js?v=20261218b'
+import { soundtrack } from './music.js?v=20261218b'
+import { answerBear } from './bears.js?v=20261218b'
+import { links, relayHosted } from './links.js?v=20261218b'
+import { effects } from './sound.js?v=20261218b'
+import { incoming } from './call.js?v=20261218b'
+import { wrapGifts } from './gifting.js?v=20261218b'
+import { createAlbum } from './album.js?v=20261218b'
+import { createStage } from './stage.js?v=20261218b'
+import { makeChat, profile } from './chat.js?v=20261218b'
+import { createVoice } from './voice.js?v=20261218b'
+import { activityFor, tick, conversation } from './life.js?v=20261218b'
+import { icon } from './icons.js?v=20261218b'
+import { fresh, adjust, emotions, visible, prepare, recall } from './core.js?v=20261218b'
+import { save, restore, clear } from './storage.js?v=20261218b'
+import { respond } from './persona.js?v=20261218b'
+import { createDaily } from './daily.js?v=20261218b'
 const $ = (id) => document.getElementById(id)
 const stats = [
   ['好感', 'heart', '#d88487'],
@@ -54,8 +54,9 @@ function toast(message) {
   $('toast').style.opacity = 1
   notice = setTimeout(() => ($('toast').style.opacity = 0), 2300)
 }
+// 两种形态是同一个人：共用同一段聊天、记忆与最近对话。形态只决定当前呈现与表达。
 function threadIndex() {
-  return Number(!!s.young)
+  return 0
 }
 // 聊天里可能有录音 Blob，不能直接 JSON 化。保存时只留下文字与时间；
 // 刷新后语音消息仍以文字显示，录音本身属于本次会话。
@@ -187,28 +188,26 @@ async function roomTalk(idle=false){
   }
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()})
-const drafts=['','']
 let nextPose=Date.now()+17000
-// 形态切换只由玩家或明确的剧情节点触发，不再定时随机改年龄。
-// 两套聊天记录、草稿和形态各自独立，但共用同一份本地存档。
-function setForm(young, { speak = false } = {}) {
+// 两种形态是同一个人。切换时不再清空/切换聊天记录，只改变当前外观、舞台与说话规则。
+// 触发方式：玩家手动、剧情节点、AI 吃醋情绪、以及少年形态下请求恋爱/回忆时自动切回成年。
+function setForm(young, { speak = false, keepMood = false } = {}) {
   young = !!young
   if (busy) return false
   if (young === !!s.young) return true
   silence()
-  syncThread()
   nextPose=Date.now()+18000
   parcel.close()
   voice.cancel()
-  drafts[threadIndex()]=$('phoneInput').value
-  $('phoneInput').value=drafts[Number(young)]
   links.stop()
   s.young = young
   stage.form(s.young, true)
+  effects.play('form')
   album?.badge()
-  s.emotion = 0
-  s.changed = 0
-  loadThread()
+  if (!keepMood) {
+    s.emotion = 0
+    s.changed = 0
+  }
   source = '情境回应'
   s.until = 0
   render()
@@ -218,6 +217,23 @@ function setForm(young, { speak = false } = {}) {
     updateChat()
   }
   persist()
+  return true
+}
+function formNote(text) {
+  logs.push({ id: ++serial, at: Date.now(), system: true, text })
+  logs = logs.slice(-50)
+}
+// 少年形态下，只有明确的恋爱/亲密/旧约会回忆会触发自动切回成年；
+// 普通朋友日常不会触发。这样“同一个人”的连续性不必靠拒绝或装失忆来维持。
+const romanceCue =
+  /喜欢你(?!的|画|写|做|唱|弹|送)|爱你|我想你了|想你了|好想你|想见你|想我(?:吗|么|嘛)|想不想我|想抱|抱抱|抱一下|亲亲|亲一下|亲一口|亲我|接吻|约会|牵手|男朋友|女朋友|男友|女友|谈恋爱|恋爱|情侣|结婚|对象|告白|表白|交往|在一起(?:吧|好吗|好不好|行吗)|我们上次|那天我们|摩天轮|栈桥|纸星|票根/
+// 少年形态的 AI 上下文不要被成年恋爱/吃醋的旧话术带跑；界面里的历史仍然保留。
+const youngContextCue = new RegExp(romanceCue.source + '|吃醋')
+function autoFormForMessage(t) {
+  if (!s.young || busy) return false
+  if (!romanceCue.test(t)) return false
+  if (!setForm(false, { speak: false, keepMood: true })) return false
+  formNote('灯影晃了一下，他的肩线重新长开，回到成年模样。')
   return true
 }
 function switchForm(){setForm(!s.young,{speak:true})}
@@ -248,18 +264,18 @@ const reactions = {
 }
 const youngReactions = {
   __proto__: null,
-  '🥺': '怎么啦？我在。',
-  '🥰': '我也笑了！',
-  '🤭': '你在偷笑什么？',
+  '🥺': '姐姐怎么啦？我在。',
+  '🥰': '姐姐也笑了！',
+  '🤭': '姐姐在偷笑什么？',
   '😴': '晚安，明天见。',
-  '🐻': '耳朵扶正啦，你看看。',
-  '😢': '我在。你可以慢慢讲。',
-  '😡': '谁惹你了？先跟我说。',
-  '🫂': '我在呢。',
-  '🌼': '放窗边，明早就能看见。',
-  '🍪': '给你留了最脆的那块！',
-  '💌': '我拆开看啦！',
-  '❤️': '我收下啦！',
+  '🐻': '耳朵扶正啦，姐姐你看看。',
+  '😢': '我在。姐姐可以慢慢讲。',
+  '😡': '谁惹姐姐了？先跟我说。',
+  '🫂': '我在呢，姐姐。',
+  '🌼': '姐姐，放窗边，明早就能看见。',
+  '🍪': '姐姐，给你留了最脆的那块！',
+  '💌': '姐姐，我拆开看啦！',
+  '❤️': '姐姐，我收下啦！',
 }
 $('phoneChat').onsubmit = (e) => {
   e.preventDefault()
@@ -280,8 +296,10 @@ async function send(t, blob, pat = false, bear, again) {
   if (/\b(?:sk-|ghp_|github_pat_)[\w-]{10,}/i.test(t))
     return chat.hint('请勿把密钥发进聊天。请在「我 → AI 与语音」配置。')
   if (busy || voice.active) return chat.hint(voice.active ? '请先结束录音' : '正在回复，请稍后发送')
+  if (!pat && bear === undefined && !reactions[t] && !again) autoFormForMessage(t)
   const recent = logs
-    .filter((m) => m.text && !m.pat && m.bear === undefined && !m.hidden && !m.withdrawn)
+    .filter((m) => m.text && !m.pat && m.bear === undefined && !m.hidden && !m.withdrawn && !m.system)
+    .filter((m) => !s.young || !youngContextCue.test(m.text))
     .slice(-8)
     .map((m) => (m.mine ? '我　' : '树年　') + m.text)
   const now = Date.now()
@@ -353,7 +371,7 @@ async function send(t, blob, pat = false, bear, again) {
     !/我叫(什么|啥)|我是谁/.test(t)
   ) {
     const memory = recall(s, t)
-      .filter((m) => m.shared && m.kind !== '一起做过')
+      .filter((m) => m.value)
       .slice(0, 1)
       .map((m) => m.kind + m.value)
       .join('，')
@@ -397,6 +415,10 @@ async function send(t, blob, pat = false, bear, again) {
   })
   logs = logs.slice(-50)
   busy = false
+  // 成年形态里“吃醋”触发少年形态：同一个人、同一段对话，只是此刻露出了更小的一号。
+  if (!s.young && reply.emotion === 5 && setForm(true, { speak: false, keepMood: true })) {
+    formNote('他垂下眼，肩膀往回收了一点。再抬头时，整个人小了一号。')
+  }
   render()
   updateChat()
   persist()
@@ -536,7 +558,7 @@ function open(name,returning=false) {
   } else if (name === '玩法提示') {
     item('在书房点「送礼」，点选礼物或拖给树年。每天首次送出同一种礼物，树年会在朋友圈留下记录。')
     item('图鉴和照片上的星星可以收藏或取消收藏。照片和卡面需要分别收藏。右上角的铃铛可以设置提醒。')
-    item('左上角可以切换形态；剧情也会按自己的年龄要求切换。想关掉主动搭话，请打开「个人设置 → 音乐与互动」。')
+    item('左上角可以手动切换形态；剧情、情绪（例如吃醋）和话题也会触发自动切换。两种形态共用同一段聊天与记忆，想关掉主动搭话请打开「个人设置 → 音乐与互动」。')
     item(
       '轻点树年就能看到他现在想说的话。点心形图标查看相处手记，手机里可以看朋友圈。',
     )
@@ -666,6 +688,23 @@ try {
 }
 s.nickname ||= 'user'
 s.threads ??= [[], []]
+// 上一版把 card0 放进了新阅读器的 storyDrafts；现在《牵住落日》回到 1.9 经典阅读器，旧草稿备份后不再占位。
+if (s.storyDrafts?.card0) {
+  s.previousStoryDraft = { ...(s.previousStoryDraft || {}), card0: s.storyDrafts.card0 }
+  delete s.storyDrafts.card0
+}
+// 旧版本把两种形态的聊天分开保存；同一个人现在共用一段对话，首次启动时按时间合并。
+if (!s.threadsMerged) {
+  const merged = [
+    ...(Array.isArray(s.threads[0]) ? s.threads[0] : []),
+    ...(Array.isArray(s.threads[1]) ? s.threads[1] : []),
+  ]
+    .filter((message) => message && typeof message === 'object')
+    .sort((a, b) => (Number(a.at) || 0) - (Number(b.at) || 0))
+  merged.forEach((message, index) => (message.id = index + 1))
+  s.threads = [merged.slice(-50), []]
+  s.threadsMerged = true
+}
 loadThread()
 effects.setVolume((s.fxVolume??55)/100)
 document.addEventListener('click',e=>{
@@ -768,31 +807,14 @@ $('meet').onsubmit = async (e) => {
     $('nickname')
       .value.replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g, '')
       .trim() || 'user'
-  if ($('enter').disabled) return
   if (!$('intro').classList.contains('rename')) {
     music.play()
-    $('enter').disabled = true
-    $('passage').hidden = false
-    const meter = $('passage').querySelector('progress')
-    meter.value = 0
-    const wait = (ms) => new Promise((r) => setTimeout(r, ms))
-
-    const preload = ['adult-daily','adult-sofa','young-daily','young-sofa'].map(async (id) => {
+    // 进入时不再显示加载进度条；关键立绘在后台预载即可。
+    for (const id of ['adult-daily', 'adult-sofa', 'young-daily', 'young-sofa']) {
       const img = new Image()
       img.src = window.artURL?.[id] || 'assets/' + id + '.png'
-      try {
-        await img.decode()
-      } catch {
-      } finally {
-        meter.value++
-      }
-    })
-    await Promise.all([
-      wait(s.still || matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180),
-      Promise.race([Promise.all(preload), wait(5500)]),
-    ])
-    $('passage').hidden = true
-    $('enter').disabled = false
+      img.decode?.().catch(() => {})
+    }
   }
   s.introduced = true
   $('intro').close()

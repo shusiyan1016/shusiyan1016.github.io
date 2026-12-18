@@ -1,6 +1,6 @@
-import { bearArt, bearPicker } from './bears.js?v=20261218a'
-import { socialUI, socialIcon } from './social.js?v=20261218a'
-import { links } from './links.js?v=20261218a'
+import { bearArt, bearPicker } from './bears.js?v=20261218b'
+import { socialUI, socialIcon } from './social.js?v=20261218b'
+import { links } from './links.js?v=20261218b'
 export function makeChat($, avatar, s, send, toast, retry) {
   const phone = $('phone'),
     box = $('thread'),
@@ -43,13 +43,13 @@ export function makeChat($, avatar, s, send, toast, retry) {
     box.replaceChildren()
     const heading = document.createElement('div')
     heading.className = 'chatDate'
-    heading.textContent = s.young ? '少年树年 · 朋友' : '和树年的对话'
+    heading.textContent = '和树年的对话'
     box.append(heading)
     if(!logs.length){
       const intro=document.createElement('div')
       intro.className='welcomeMessage'
       const line=document.createElement('span')
-      line.textContent=s.young?'我在。今天想一起做什么？':'你来啦。窗边刚空出一把椅子。'
+      line.textContent=s.young?'姐姐，我在。今天想一起做什么？':'你来啦。窗边刚空出一把椅子。'
       intro.append(avatar(s.young),line)
       box.append(intro)
     }
@@ -59,6 +59,13 @@ export function makeChat($, avatar, s, send, toast, retry) {
         clips.delete(id)
       }
     for (const msg of busy ? [...logs, { text: '正在输入…', wait: true }] : logs) {
+      if (msg.system) {
+        const note = document.createElement('div')
+        note.className = 'formNote'
+        note.textContent = msg.text
+        box.append(note)
+        continue
+      }
       const { mine, text } = msg,
         row = document.createElement('div'),
         body = document.createElement('div'),

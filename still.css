@@ -64,6 +64,7 @@
 #story .novel .scenery::before{content:'';position:absolute;inset:0;background:var(--story-card) center/cover no-repeat;filter:blur(28px) brightness(.55);transform:scale(1.12);pointer-events:none}
 @media(orientation:landscape){#story .novel .scenery .storyPlace[data-id^="card"]{object-fit:contain;object-position:center}}
 @media(max-width:570px){#viewer[open].cardView:not(.zoomed):has(.storyLink){--bottom:clamp(190px,24dvh,230px)}}
+#phone[open] #thread .formNote{width:fit-content;max-width:88%;margin:14px auto;padding:6px 14px;border:1px solid #fff8;border-radius:999px;background:#fff7e8a8;backdrop-filter:blur(12px) saturate(1.1);color:#7b5b50;font:12px/1.5 var(--title);letter-spacing:.04em;text-align:center}
 @media(max-width:720px){#story .storyText{width:92vw}#story .spoken{max-height:34dvh}}
 #story .nightCall #scene #cast{pointer-events:none}
 #intro #meet small:last-child{color:#fff9ec!important;text-shadow:0 1px 4px #281508,0 0 5px #351609!important}

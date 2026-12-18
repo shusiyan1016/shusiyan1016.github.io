@@ -1,5 +1,5 @@
-import { icon } from './icons.js?v=20261218a'
-import { effects } from './sound.js?v=20261218a'
+import { icon } from './icons.js?v=20261218b'
+import { effects } from './sound.js?v=20261218b'
 const node=(tag,cls='',text='')=>{
  const el=document.createElement(tag);el.className=cls;el.textContent=text;return el
 }
@@ -254,12 +254,12 @@ export function roomSettings(s,open,music,persist){
   music.bindPicker(picker)
   const row=node('div','settingLine')
   row.append(lineIcon('audio'),node('span','settingName','曲目'),picker)
-  track.append(row)
+  track.append(row,node('p','prefHint','“跟随场景”会按成年 / 少年、卡面剧情与来电自动换曲；也可以手动固定一首。'))
   const interaction=section('书房')
   toggle(interaction,'voice','树年主动搭话',()=>!s.quiet,v=>{s.quiet=!v;if(v)s.pauseTalk=false})
   toggle(interaction,'image','定时更换姿势',()=>!s.fixedPose,v=>s.fixedPose=!v)
     toggle(interaction,'book','减少页面动效',()=>!!s.still,v=>{s.still=v;document.body.classList.toggle('reduceUI',v)})
-  page.append(node('p','prefHint','点击树年只显示气泡。姿势会定时切换；形态会随剧情切换，也可以在左上角手动切换。打开手机或接通来电时，书房动作会暂停。'))
+  page.append(node('p','prefHint','点击树年只显示气泡。姿势会定时切换；形态会随剧情、情绪与话题切换，也可以在左上角手动切换。两种形态共用同一段聊天和记忆。打开手机或接通来电时，书房动作会暂停。'))
   const speech=section('对话与声音')
   const api=button('settingLine','',()=>open('AI 与语音'))
   api.append(lineIcon('voice'),node('span','settingName','AI 对话与听写'),lineIcon('chevron'))

@@ -1,4 +1,4 @@
-import { moods } from './writing.js?v=20261218a'
+import { moods } from './writing.js?v=20261218b'
 
 // Only these error codes cross the local proxy. Never forward an upstream error
 // body, a thrown fetch message, a prompt, or a model's reasoning trace.

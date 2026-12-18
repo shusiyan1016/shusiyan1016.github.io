@@ -1,4 +1,4 @@
-import { directAnswer, pauseReply } from './intent.js?v=20261218a'
+import { directAnswer, pauseReply } from './intent.js?v=20261218b'
 export const emotions = ['日常', '开心', '撒娇', '委屈', '哭泣', '吃醋', '惊讶', '困倦', '得意']
 export const balance = { start: [12, 72, 86], max: [100, 100, 100], chat: [1, 1, -1] }
 export function fresh() {
@@ -12,6 +12,7 @@ export function fresh() {
     ai: true,
     changed: 0,
     threads: [[], []],
+threadsMerged: false,
     stories: {},
     storyDrafts: {},
   }

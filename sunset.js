@@ -1,6 +1,6 @@
-import { links } from './links.js?v=20261218a'
-import { icon } from './icons.js?v=20261218a'
-import { storyFor, storyInfo, STORY_VERSION } from './story.js?v=20261218a'
+import { links } from './links.js?v=20261218b'
+import { icon } from './icons.js?v=20261218b'
+import { storyFor, storyInfo, STORY_VERSION } from './story.js?v=20261218b'
 export function startStory({ id, story, s, persist, finish, markStory, make, button, pic }) {
   const meta = storyInfo.find((item) => item.id === id)
   if (!meta) return
@@ -51,8 +51,6 @@ export function startStory({ id, story, s, persist, finish, markStory, make, but
   const history = make('aside', 'recap'),
     bar = make('div', 'recapBar'),
     list = make('div', 'recalled')
-  const meter = make('div', 'readMeter'),
-    fill = make('i')
   const log = button('回顾', () => toggleLog(true), 'openLog')
   const hide = button('纯享', () => veil(true), 'hideUI')
   const play = button(
@@ -95,9 +93,8 @@ export function startStory({ id, story, s, persist, finish, markStory, make, but
   history.append(bar, list, reset)
   history.hidden = true
   unhide.hidden = true
-  meter.append(fill)
   dialog.append(name, line, advance)
-  root.append(scene, top, dialog, choices, meter, history, unhide)
+  root.append(scene, top, dialog, choices, history, unhide)
   const mobile = make('section', 'storyPhone'),
     thread = make('div', 'storyThread'),
     response = make('footer', 'responses')
@@ -251,7 +248,6 @@ export function startStory({ id, story, s, persist, finish, markStory, make, but
     full = text
     printed = 0
     line.textContent = ''
-    fill.style.width = ((index + 1) / pages.length) * 100 + '%'
     choices.replaceChildren()
     choices.hidden = !choice
     root.classList.toggle('choosing', !!choice)

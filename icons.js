@@ -38,6 +38,10 @@ camera:'<path d="M3 7h4l2-3h6l2 3h4q1 0 1 1v11H2V8q0-1 1-1Z"/><circle cx="12" cy
   memory:
     '<g transform="rotate(-10 12 12)"><rect x="4" y="2" width="16" height="20" rx="2" fill="#fff6da"/><rect x="6.5" y="5" width="11" height="11" rx="1" fill="#96a688"/><path d="M12 14Q5 9 10 8L12 9L14 8Q19 9 12 14" stroke="none" fill="white"/></g>',
   gear: '<path fill="#d5cab8" d="m10 2 4 0 .8 2.7 2.1.9 2.6-1.1 2 3.4-2 2.1v4l2 2.1-2 3.4-2.6-1.1-2.1.9L14 22h-4l-.8-2.7-2.1-.9-2.6 1.1-2-3.4 2-2.1v-4l-2-2.1 2-3.4 2.6 1.1 2.1-.9Z"/><circle cx="12" cy="12" r="4" fill="#fff6da"/>',
+  play: '<path d="M8 5v14l11-7Z" fill="currentColor" stroke="none"/>',
+  pause: '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" stroke="none"/>',
+  left: '<path d="m15 4-8 8 8 8"/>',
+  right: '<path d="m9 4 8 8-8 8"/>',
 }
 export function icon(name) {
   return (

@@ -1,4 +1,4 @@
-import { wave, links, transcribePCM } from './links.js?v=20261218a'
+import { wave, links, transcribePCM } from './links.js?v=20261218b'
 export function createVoice($, adult, send) {
   const mic = $('mic'),
     note = $('voiceNote'),

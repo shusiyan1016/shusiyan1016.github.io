@@ -1,12 +1,17 @@
-import { ribbon, labeled, decorate, saveAppearance, pagination, albumStrip, toggleRow, glyph } from './collection.js?v=20261218a'
-import {icon} from './icons.js?v=20261218a'
-import { effects } from './sound.js?v=20261218a'
-import { inspectCard } from './foil.js?v=20261218a'
-import { pauseReply } from './intent.js?v=20261218a'
-import { adjust, privateTopic } from './core.js?v=20261218a'
-import { respond } from './persona.js?v=20261218a'
-import { startStory } from './sunset.js?v=20261218a'
-import { storyInfo, STORY_VERSION } from './story.js?v=20261218a'
+import { ribbon, labeled, decorate, saveAppearance, pagination, albumStrip, toggleRow, glyph } from './collection.js?v=20261218b'
+import {icon} from './icons.js?v=20261218b'
+import { effects } from './sound.js?v=20261218b'
+import { inspectCard } from './foil.js?v=20261218b'
+import { pauseReply } from './intent.js?v=20261218b'
+import { adjust, privateTopic } from './core.js?v=20261218b'
+import { respond } from './persona.js?v=20261218b'
+import { startStory } from './sunset.js?v=20261218b'
+import { startSunset } from './classic-sunset.js?v=20261218b'
+import { afterHours } from './call.js?v=20261218b'
+import { storyInfo, STORY_VERSION } from './story.js?v=20261218b'
+import { createExhibit } from './exhibit.js?v=20261218b'
+
+const CLASSIC_VERSION = 31
 const photographs = [
   [
     'park',
@@ -72,6 +77,28 @@ const cards = storyInfo.map((meta) => ({
   origin: meta.origin,
   form: meta.form,
 }))
+// 故事回响：读完卡面后写进关系记忆与手记，AI 也能在相关话题里想起来。
+const storyEchoes = {
+  card0: ['最后一班摩天轮上，我捧住了他的脸。', '栈桥的灯亮完，一颗票根折成的星星留在了我手里。'],
+  card1: '在水族馆的蓝色隧道里，看一条鳐鱼从头顶游过去。',
+  card2: '在南街的雨里，和他挤在同一把伞下走完一条街。',
+  card3: '在晚点的站台，接过他抱来的一捧向日葵。',
+  card4: '在初雪的琴行，听了一段没有名字的曲子。',
+  card5: '一起拆开了那个装着人的大礼盒。',
+  card6: '在草坡上把那只红鱼风筝放上了天。',
+  card7: '在毯子帐篷里数北斗七星，少的那一颗在我袖子上。',
+  card8: '在初雪里捏了一只耳朵会掉的小雪兔。',
+  card9: '在秋日溪边，看纸船自己漂过了石头。',
+  card10: '在旧屋的星镜前，和我一起拍了张合照。',
+  card11: '在花门下，拍了一张两个人都在的照片。',
+}
+const youngSafeEcho = new Set(['card5', 'card6', 'card7', 'card8', 'card9', 'card10'])
+const youngStory = new Set(['card5', 'card6', 'card7', 'card8', 'card9'])
+function storyEcho(id, route) {
+  const item = storyEchoes[id]
+  if (!item) return ''
+  return Array.isArray(item) ? item[route === 2 ? 1 : 0] : item
+}
 const make = (tag, cls = '', t = '') => {
   const e = document.createElement(tag)
   e.className = cls
@@ -154,16 +181,50 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
   const still = () => s.still || matchMedia('(prefers-reduced-motion: reduce)').matches
   const viewer = $('viewer')
   const story = $('story')
-  let series, current
+  let series, current, exhibitHandle = null
+  $('panel').addEventListener('close', () => {
+    exhibitHandle?.stop()
+    exhibitHandle = null
+  })
+  // 剧情 / 大图关闭后，展廊里的“已读 / 继续故事 / 收藏”状态立刻回写。
+  story.addEventListener('close', () => exhibitHandle?.refresh())
+  viewer.addEventListener('close', () => exhibitHandle?.refresh())
   function storyMeta(id) {
     return storyInfo.find((item) => item.id === id)
   }
   function storyLabel(id) {
     const meta = storyMeta(id)
     if (!meta) return ''
-    const draft = s.storyDrafts?.[id] || (id === 'card0' && s.sunsetDraft?.version === STORY_VERSION ? s.sunsetDraft : null)
+    const draft =
+      id === 'card0'
+        ? [19, CLASSIC_VERSION].includes(s.sunsetDraft?.version)
+          ? s.sunsetDraft
+          : null
+        : s.storyDrafts?.[id]
     const read = s.stories?.[id]?.read || (id === 'card0' && s.sunset)
     return draft ? '继续故事' : read ? '重温故事' : '走进故事'
+  }
+  function recordStoryEcho(id, route = 1) {
+    const echo = storyEcho(id, route)
+    if (!echo) return
+    s.mem ??= []
+    if (!s.mem.some((m) => m.value === echo))
+      s.mem = [
+        { kind: '一起做过', value: echo, shared: youngSafeEcho.has(id), at: Date.now(), card: id },
+        ...s.mem,
+      ].slice(0, 30)
+    if (id === 'card0') return
+    const text = '故事回响 · 《' + (storyMeta(id)?.title || '') + '》' + echo
+    if (!s.diary.some((entry) => entry.text === text))
+      s.diary = [
+        {
+          at: Date.now(),
+          young: youngStory.has(id) ? true : id === 'card10' ? !!s.young : false,
+          emotion: '开心',
+          text,
+        },
+        ...s.diary,
+      ].slice(0, 50)
   }
   function playStory(id, list, index) {
     const meta = storyMeta(id)
@@ -178,12 +239,14 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
         toast('已切换为' + (needYoung ? '少年' : '成年') + '，进入《' + meta.title + '》')
       }
     }
+    if (id === 'card0') return playClassic(list, index)
     startStory({
       id,
       story,
       s,
       persist,
       markStory: () => {
+        effects.play('page')
         const link = viewer.querySelector('.storyLink')
         if (link) link.textContent = storyLabel(id) + '  ·  ' + meta.title + '  ›'
       },
@@ -222,9 +285,67 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
               ...s.diary,
             ].slice(0, 50)
         }
+        recordStoryEcho(id, state.route)
+        effects.play('shutter')
         persist()
         story.close()
-        if (viewer.open) display(list, index)
+        display(list, index)
+      },
+    })
+  }
+  // 《牵住落日》保留 1.9 的多场景分镜、手机聊天与照相亭段落，读完接“回家以后”视频彩蛋。
+  function playClassic(list, index) {
+    const mark = () => {
+      effects.play('page')
+      const link = viewer.querySelector('.storyLink')
+      if (link) link.textContent = storyLabel('card0') + '  ·  牵住落日  ›'
+    }
+    startSunset({
+      story,
+      s,
+      persist,
+      markStory: mark,
+      make,
+      button,
+      pic,
+      finish(route) {
+        afterHours({
+          story,
+          stage,
+          s,
+          route,
+          make,
+          button,
+          done(call) {
+            const last = s.lastReading || {}
+            s.stories ??= {}
+            s.stories.card0 = {
+              read: true,
+              at: Date.now(),
+              choices: { reply: last.reply, route, answer: last.answer, call },
+            }
+            const before = Array.isArray(s.routes) ? s.routes : []
+            const first = !before.includes(route)
+            if (first) adjust(s, [4, 6, -3], route === 1 ? '牵住落日 · 摩天轮' : '牵住落日 · 栈桥')
+            s.sunset = route
+            s.routes = [...new Set([...before, route])]
+            s.lastReading = { ...last, version: CLASSIC_VERSION, route, call }
+            const memory =
+              route === 1
+                ? '牵住落日 · 最后一班摩天轮上，我捧住了他的脸。'
+                : '牵住落日 · 栈桥的灯亮完，一颗票根折成的星星留在了我手里。'
+            if (!s.diary.some((entry) => entry.text === memory))
+              s.diary = [
+                { at: Date.now(), young: false, emotion: '开心', text: memory },
+                ...s.diary,
+              ].slice(0, 50)
+            recordStoryEcho('card0', route)
+            effects.play('shutter')
+            persist()
+            story.close()
+            display(list, index)
+          },
+        })
       },
     })
   }
@@ -281,6 +402,33 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
       desc.append(
         button(storyLabel(p.id) + '  ·  ' + p.title + '  ›', () => playStory(p.id, list, current), 'storyLink'),
       )
+      if (p.id === 'card0' && s.sunset && !s.young) {
+        desc.append(
+          button(
+            '彩蛋 · 视频通话',
+            () => {
+              viewer.close()
+              afterHours({
+                story,
+                s,
+                stage,
+                route: s.sunset === 2 ? 2 : 1,
+                make,
+                button,
+                done(call) {
+                  if (call === 'accepted') {
+                    s.lastReading = { ...s.lastReading, call }
+                    persist()
+                  }
+                  story.close()
+                  display(list, current)
+                },
+              })
+            },
+            'storyLink replayCall',
+          ),
+        )
+      }
     }
     foot.append(desc, save)
     if (i >= 0) {
@@ -394,6 +542,8 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
     else gallery(true)
   }
   function gallery(resetScroll=false) {
+    exhibitHandle?.stop()
+    exhibitHandle = null
     const old = resetScroll?0:content.scrollTop
     content.replaceChildren()
     const shell=make('section','keepsakeShell')
@@ -422,6 +572,23 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
         category=labels[i];sheet=0;gallery(true)
       },'keepsakeShelf'))
       shell.append(row)
+    }
+    if (!fav && !photosOn) {
+      exhibitHandle = createExhibit({
+        list: show,
+        s,
+        saved,
+        toggle,
+        openViewer: (index) => display(show, index),
+        playStory: (id, index) => playStory(id, show, index),
+        label: storyLabel,
+        echo: (id) => storyEcho(id, s.sunset === 2 ? 2 : 1),
+        persist,
+        isActive: () => isPage('图鉴'),
+      })
+      shell.append(exhibitHandle.root)
+      content.scrollTop = old
+      return
     }
     const count=photosOn?9:landscape.matches?8:4
     const pages=Math.ceil(show.length/count)

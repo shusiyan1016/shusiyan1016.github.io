@@ -1,4 +1,4 @@
-import { links } from './links.js?v=20261218a'
+import { links } from './links.js?v=20261218b'
 export function soundtrack(s, save, notify) {
   const audio = new Audio()
   audio.loop = true
@@ -6,10 +6,35 @@ export function soundtrack(s, save, notify) {
   audio.hidden = true
   document.body.append(audio)
   audio.preload = 'none'
-  const tracks = { walk: '等你过街', night: '窗外的夜色', sea: '夹在书里的海' }
-  if (!Object.hasOwn(tracks, s.track)) s.track = 'walk'
-  const source = () => window.artURL?.[s.track] || 'assets/' + s.track + '.mp3'
-  audio.src = source()
+  // 新增四首 CC0 场景配乐；保留 1.9 的三首旧曲目作为手动曲目。
+  const tracks = {
+    auto: '跟随场景',
+    'bgm-main': '窗边的午后',
+    'bgm-story': '落日与书页',
+    'bgm-young': '少年时光',
+    'bgm-night': '夜深留声',
+    walk: '等你过街',
+    night: '窗外的夜色',
+    sea: '夹在书里的海',
+  }
+  const files = {
+    'bgm-main': 'assets/audio/bgm-main.mp3',
+    'bgm-story': 'assets/audio/bgm-story.mp3',
+    'bgm-young': 'assets/audio/bgm-young.mp3',
+    'bgm-night': 'assets/audio/bgm-night.mp3',
+    walk: 'assets/walk.mp3',
+    night: 'assets/night.mp3',
+    sea: 'assets/sea.mp3',
+  }
+  if (!s.bgmVersion) {
+    s.track = 'auto'
+    s.bgmVersion = 2
+    save()
+  }
+  if (!Object.hasOwn(tracks, s.track)) s.track = 'auto'
+  let current = resolve()
+  const file = (track) => window.artURL?.[track] || files[track] || 'assets/audio/bgm-main.mp3'
+  audio.src = file(current)
   let timer,
     switching = false
   let ctx,
@@ -19,6 +44,12 @@ export function soundtrack(s, save, notify) {
   const toggle = document.getElementById('music')
   s.music ??= true
   s.volume ??= 40
+  function resolve() {
+    if (s.track !== 'auto') return s.track
+    const story = document.getElementById('story')
+    if (story?.open) return story.querySelector('.nightCall') ? 'bgm-night' : 'bgm-story'
+    return s.young ? 'bgm-young' : 'bgm-main'
+  }
   function mix() {
     if (!gain) return
     const quiet =
@@ -66,30 +97,42 @@ export function soundtrack(s, save, notify) {
     play()
     save()
   }
+  function applyTrack(next) {
+    if (next === current) return
+    clearTimeout(timer)
+    switching = true
+    mix()
+    timer = setTimeout(() => {
+      audio.pause()
+      current = next
+      audio.src = file(current)
+      switching = false
+      level = -1
+      play()
+    }, 220)
+  }
   toggle.onclick = switchMusic
   document.addEventListener('visibilitychange', () => {
     if (ready) play()
   })
   paint()
-  function bindPicker(picker){
+  function bindPicker(picker) {
     picker.setAttribute('aria-label', '选择曲目')
     picker.className = 'trackPicker'
     for (const [id, title] of Object.entries(tracks))
       picker.add(new Option(title, id, false, s.track === id))
     picker.onchange = () => {
-      clearTimeout(timer)
       s.track = picker.value
       save()
-      switching = true
-      mix()
-      timer = setTimeout(() => {
-        audio.pause()
-        audio.src = source()
-        switching = false
-        level = -1
-        play()
-      }, 200)
+      applyTrack(resolve())
     }
   }
+  // 跟随场景：成年 / 少年 / 剧情 / 通话自动换曲；手动选曲时不再自动切换。
+  setInterval(() => {
+    if (s.track === 'auto') {
+      const next = resolve()
+      if (next !== current) applyTrack(next)
+    } else if (current !== s.track) applyTrack(s.track)
+  }, 700)
   return { play, bindPicker, switchMusic }
 }

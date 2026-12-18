@@ -1,0 +1,58 @@
+/* 半透明磨砂质感：暖象牙玻璃 + 香槟金细边，保留原有暖色与纸感。 */
+:root{
+  --glass-blur:18px;
+  --glass-sat:1.16;
+  --glass-panel:rgba(255,249,240,.62);
+  --glass-well:rgba(54,36,29,.46);
+  --glass-stroke:rgba(255,255,255,.58);
+  --glass-edge:rgba(150,96,70,.22);
+  --glass-sheen:linear-gradient(135deg,rgba(255,255,255,.55),transparent 42%);
+  --glass-shadow:0 24px 80px rgba(44,27,19,.34),0 2px 8px rgba(44,27,19,.14);
+  --glass-inset:inset 0 1px 0 rgba(255,255,255,.72),inset 0 -1px 0 rgba(151,98,75,.12);
+  --champagne:#d8b184;
+  --champagne-hi:#f4dfbd;
+  --rose-mist:#e8b7ad;
+  --ink-body:#4b3833;
+  --ink-soft:#6a554c;
+  --well-ink:#fff3e2;
+  --cta:linear-gradient(135deg,#b77b4a,#8f5636 55%,#74412b);
+  --cta-ink:#fff8ed;
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :root{--glass-panel:#fbf2e6;--glass-well:#4b362d;}
+}
+#panel[open][data-view]{background:linear-gradient(135deg,rgba(255,255,255,.2),transparent 38%),linear-gradient(160deg,rgba(255,250,241,.8),rgba(255,244,232,.68) 58%,rgba(255,236,224,.74))!important;backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-sat));-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-sat));border:1px solid var(--glass-stroke);box-shadow:var(--glass-shadow),var(--glass-inset)}
+#phone[open]{background:linear-gradient(135deg,rgba(255,255,255,.28),transparent 42%),linear-gradient(165deg,rgba(255,243,235,.84),rgba(255,250,245,.72) 45%,rgba(255,238,230,.78))!important;backdrop-filter:blur(22px) saturate(1.18);-webkit-backdrop-filter:blur(22px) saturate(1.18);border:1px solid var(--glass-stroke);box-shadow:var(--glass-shadow),var(--glass-inset)}
+#viewer[open]{background:linear-gradient(135deg,rgba(255,255,255,.3),transparent 38%),linear-gradient(160deg,rgba(255,250,241,.82),rgba(255,244,232,.72) 58%,rgba(255,237,224,.78))!important;backdrop-filter:blur(24px) saturate(1.15);-webkit-backdrop-filter:blur(24px) saturate(1.15);border:1px solid var(--glass-stroke);box-shadow:var(--glass-shadow),var(--glass-inset)}
+#intro[open]::backdrop,#panel::backdrop,#phone::backdrop,#viewer::backdrop,#story::backdrop{backdrop-filter:blur(10px) saturate(.9);-webkit-backdrop-filter:blur(10px) saturate(.9)}
+
+/* 主书房 HUD：薄玻璃，不改变原有的暖色与人物。 */
+#game #dock{background:linear-gradient(145deg,rgba(74,47,36,.5),rgba(39,25,22,.64))!important;backdrop-filter:blur(20px) saturate(1.25);-webkit-backdrop-filter:blur(20px) saturate(1.25);border:1px solid rgba(255,245,225,.28);box-shadow:0 14px 40px rgba(32,18,14,.32),inset 0 1px 0 rgba(255,255,255,.22)}
+#game #dock button{color:#fff5e6}
+#game #switch,#game #stats,#game #utility button,#game #focusMode{background:linear-gradient(145deg,rgba(255,250,241,.36),rgba(255,242,228,.2))!important;backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);border:1px solid rgba(255,255,255,.42);box-shadow:0 8px 26px rgba(38,22,16,.18),inset 0 1px 0 rgba(255,255,255,.5);color:#4c3027}
+#game #switch:after{color:#7d4c30}
+#game #speech.shown{background:rgba(255,248,236,.8)!important;backdrop-filter:blur(18px) saturate(1.15);-webkit-backdrop-filter:blur(18px) saturate(1.15);border:1px solid var(--glass-stroke);box-shadow:0 18px 55px rgba(43,24,17,.24),var(--glass-inset)}
+#game #giftTray{background:linear-gradient(135deg,rgba(255,252,245,.8),rgba(255,240,222,.72))!important;backdrop-filter:blur(20px) saturate(1.15);-webkit-backdrop-filter:blur(20px) saturate(1.15);border:1px solid var(--glass-stroke);box-shadow:var(--glass-shadow),var(--glass-inset)}
+
+/* 阅读器与来电：深色茶玻璃，保证白字对比。 */
+#story .storyText{background:linear-gradient(135deg,rgba(35,23,25,.42),rgba(23,17,23,.3))!important;backdrop-filter:blur(13px) saturate(1.1);-webkit-backdrop-filter:blur(13px) saturate(1.1);border:1px solid rgba(255,244,226,.18);border-radius:22px;box-shadow:0 18px 50px rgba(22,13,18,.25),inset 0 1px 0 rgba(255,255,255,.18)}
+#story .readingTools{background:linear-gradient(145deg,rgba(42,27,28,.48),rgba(30,20,24,.46))!important;backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);border:1px solid rgba(255,244,226,.22);box-shadow:0 10px 30px rgba(23,14,16,.22),inset 0 1px 0 rgba(255,255,255,.18)}
+#story .decide .option,#story .recap{background:linear-gradient(145deg,rgba(46,28,29,.54),rgba(28,19,23,.54))!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,236,210,.25);box-shadow:0 12px 34px rgba(22,13,16,.22)}
+#story .storyPhone{background:linear-gradient(155deg,rgba(255,248,239,.82),rgba(255,241,228,.7))!important;backdrop-filter:blur(22px) saturate(1.15);-webkit-backdrop-filter:blur(22px) saturate(1.15);border:1px solid var(--glass-stroke);box-shadow:0 20px 60px rgba(38,22,17,.26),var(--glass-inset)}
+#story .nightCall:not(.incoming) .talkLayer .controls,#story .callIdentity{filter:none}
+#story .nightCall .writeCall,#story .nightCall .controls>button{backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2)}
+
+/* 手机里的细部：半透明白玻璃消息与顶栏。 */
+#phone[open] .chatTop{background:linear-gradient(180deg,rgba(255,250,243,.56),rgba(255,245,236,.22))!important;backdrop-filter:blur(18px) saturate(1.15);-webkit-backdrop-filter:blur(18px) saturate(1.15);border-bottom:1px solid rgba(255,255,255,.45)}
+#phone[open] #thread .message .bubble,#phone[open] #thread .welcomeMessage>span:last-child{background:rgba(255,252,246,.72)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-color:rgba(255,255,255,.62)!important;box-shadow:0 6px 20px rgba(82,49,34,.08)}
+#phone[open] #thread .message.mine .bubble{background:linear-gradient(135deg,rgba(243,217,201,.82),rgba(255,236,226,.78))!important}
+#phone[open] #messageNav,#phone[open] #tools,#phone[open] #stickers{background:linear-gradient(180deg,rgba(255,249,241,.72),rgba(255,240,228,.64))!important;backdrop-filter:blur(20px) saturate(1.15);-webkit-backdrop-filter:blur(20px) saturate(1.15)}
+
+/* 浮层与提醒 */
+#toast{background:rgba(45,28,24,.72)!important;backdrop-filter:blur(18px) saturate(1.15);-webkit-backdrop-filter:blur(18px) saturate(1.15);border:1px solid rgba(255,241,220,.24);box-shadow:0 14px 38px rgba(23,13,12,.32)}
+
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  #panel[open][data-view],#phone[open],#viewer[open],#game #speech.shown,#story .storyText,#story .storyPhone{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#fbf3e8!important;color:var(--ink)}
+  #phone[open] .chatTop,#phone[open] #messageNav,#phone[open] #tools,#phone[open] #stickers{background:#fbf3e8!important}
+  #game #dock{background:#3b2922!important}
+}

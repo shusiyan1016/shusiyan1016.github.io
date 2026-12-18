@@ -2,7 +2,7 @@
 // Render each small stereo cue once. The ringer loops on the audio clock.
 function render(ctx, name) {
   const rate = 24000
-  const length = { tap: .14, send: .34, receive: .57, gift: 1.18, star: .87, accept: .52, hang: .54, ring: 3.72 }
+  const length = { tap: .14, send: .34, receive: .57, gift: 1.18, star: .87, accept: .52, hang: .54, ring: 3.72, page: .34, tick: .08, shutter: .28, form: 1.12 }
   const audio = ctx.createBuffer(2, Math.ceil(length[name] * rate), rate)
   const left = audio.getChannelData(0), right = audio.getChannelData(1)
   const tau = 2 * Math.PI
@@ -67,6 +67,25 @@ function render(ctx, name) {
     case 'hang':
       key(0, 440, .063, .172, .05, .17)
       key(.116, 294, .065, .182, -.05, .22)
+      break
+    case 'page':
+      paper(0, .12, .095)
+      paper(.075, .16, .07)
+      break
+    case 'tick':
+      key(0, 1180, .018, .075, .06, .28)
+      break
+    case 'shutter':
+      paper(0, .045, .17)
+      key(.004, 2400, .021, .074, 0, .35)
+      paper(.075, .07, .09)
+      key(.086, 1800, .024, .058, .1, .3)
+      break
+    case 'form':
+      key(0, 523, .11, .09, -.08, .34)
+      key(.055, 659, .12, .1, .06, .3)
+      key(.11, 784, .14, .095, -.04, .28)
+      key(.18, 1046, .18, .07, .06, .22)
       break
     case 'ring':
       key(.02, 294, .38, .091, -.13, .29)

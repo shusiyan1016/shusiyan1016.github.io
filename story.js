@@ -9,7 +9,7 @@ export const storyInfo = [
     form: 'adult',
     place: '海边游乐园',
     origin: '海边游乐园 · 闭园之前',
-    blurbs: '最后一班摩天轮亮起灯时，他穿着那件熊耳外套，在人群里回头来找我的手。',
+    blurbs: '我想拍的是身后的木马。快门一响，树年正好回过头来。',
     coverAlt: '树年穿着熊耳外套，在落日的摩天轮前回头牵住我的手',
   },
   {
@@ -18,7 +18,7 @@ export const storyInfo = [
     form: 'adult',
     place: '水族馆',
     origin: '水族馆 · 蓝色隧道',
-    blurbs: '巨大的鳐鱼从头顶游过。他指着玻璃上的光，回头时，眼睛里也有一整片海。',
+    blurbs: '那条鳐鱼游过去了。树年还举着手，指尖在玻璃上，跟我的倒影碰了一下。',
     coverAlt: '树年在蓝色水族馆里抬手指向玻璃上的光',
   },
   {
@@ -27,7 +27,7 @@ export const storyInfo = [
     form: 'adult',
     place: '南街',
     origin: '南街 · 雨夜',
-    blurbs: '雨把整条街泡得发亮。他把伞往我这边偏，自己半边肩膀落在雨里，还说这条街快走完了。',
+    blurbs: '“你走慢点。”我停下来，才听见他后半句。“这条街快走完了。”',
     coverAlt: '雨夜霓虹下，树年撑着伞站在我身边',
   },
   {
@@ -36,7 +36,7 @@ export const storyInfo = [
     form: 'adult',
     place: '站台',
     origin: '站台 · 晚点的列车',
-    blurbs: '列车晚点十七分钟。他抱着一大捧向日葵站在站台尽头，像是来接人，又不敢先说在等谁。',
+    blurbs: '车门一开，先挤进来一大捧向日葵。“借过一下。我接的人在里面。”',
     coverAlt: '树年抱着一大捧向日葵站在站台上',
   },
   {
@@ -45,7 +45,7 @@ export const storyInfo = [
     form: 'adult',
     place: '琴行',
     origin: '琴行 · 初雪',
-    blurbs: '雪落进琴行的橱窗。他弹起一段没有名字的曲子，我哼错两个音，他却没有停下来。',
+    blurbs: '我哼错的那两个音，他也照着弹了。我停下来，他还在等下一句。',
     coverAlt: '雪夜里，树年坐在琴行的钢琴前回头看我',
   },
   {
@@ -54,7 +54,7 @@ export const storyInfo = [
     form: 'young',
     place: '客厅',
     origin: '客厅 · 午后',
-    blurbs: '一个比我还高的纸箱被搬进屋子。盖子缝里露出两只眼睛，和一撮没藏好的头发。',
+    blurbs: '“等一下再拆！”盒盖已经顶起来了。里面的人还在给自己系蝴蝶结。',
     coverAlt: '少年树年坐在铺满纸丝的大礼盒里，冲我笑',
   },
   {
@@ -63,7 +63,7 @@ export const storyInfo = [
     form: 'young',
     place: '草坡',
     origin: '草坡 · 起风时',
-    blurbs: '草坡上没有树。他把红鱼风筝举过头顶，退三步，又退三步，风把线拉得嗡嗡响。',
+    blurbs: '“线给你。往回收一点……对，就这样！”那条红鱼在我头顶翻了个身。',
     coverAlt: '少年树年在草坡上举着红鱼风筝，回头朝我跑',
   },
   {
@@ -72,7 +72,7 @@ export const storyInfo = [
     form: 'young',
     place: '帐篷',
     origin: '帐篷 · 熄灯以后',
-    blurbs: '停电的夜里，毯子搭成了帐篷。他把最后一颗星星贴到顶上，说今晚的北斗七星少了一角。',
+    blurbs: '树年把星星投到了帐篷顶上。我一翻身，北斗七星少了一颗。“在你袖子上。”',
     coverAlt: '少年树年在毯子搭成的帐篷里，身边是星空和小兔子',
   },
   {
@@ -81,7 +81,7 @@ export const storyInfo = [
     form: 'young',
     place: '院子',
     origin: '院子 · 初雪',
-    blurbs: '今年第一场雪只够捏一只兔子。他把手拢成一个小窝，问我能不能让它多待一会儿。',
+    blurbs: '我问小兔子怎么带回家。树年把两只手又往前送了送。“先拍一张，耳朵要掉了。”',
     coverAlt: '少年树年捧着一只小雪兔，手套上全是雪',
   },
   {
@@ -90,7 +90,7 @@ export const storyInfo = [
     form: 'young',
     place: '溪边',
     origin: '溪边 · 第一片红叶落水',
-    blurbs: '纸船在石头边打了个转。他趴在溪边，不肯去捞，说想看看它能不能自己过去。',
+    blurbs: '纸船在石头边打了个转。“别捞。”树年趴得更低了些。“我想看它自己能不能过去。”',
     coverAlt: '少年树年趴在溪边，看着红叶旁的纸船',
   },
   {
@@ -99,23 +99,21 @@ export const storyInfo = [
     form: 'both',
     place: '旧屋',
     origin: '旧屋 · 镜前',
-    blurbs: '旧屋的镜子镶着一圈星子。镜面里，年少的他和现在的他一起抬起了手；老板说，这只是一张双生纪念照。',
+    blurbs: '我在镜面上呵了口气，写了个“树”。另一边伸来一根手指，倒着补了个“年”。',
     coverAlt: '年长的树年隔着镜面，与镜中另一段年龄的自己掌心相对',
   },
   {
     id: 'card11',
     title: '花开有期',
-    form: 'both',
+    form: 'adult',
     place: '花园',
     origin: '花园 · 花门刚搭好',
-    blurbs: '花园里的花门刚搭好。两张相似的脸站在白花和蓝绣球之间，一张年少，一张成年——都是他。',
+    blurbs: '快门响过两遍，花门底下的树年还没走。“拍照的人呢？给你留了位置。”',
     coverAlt: '年长和年少的树年一起站在白色花门下，手捧花束',
   },
 ]
 
 const formFor = (id) => storyInfo.find((item) => item.id === id)?.form
-
-const tagMap = { '·': '', '我': 'user', '他': '树年' }
 
 // 每个故事都从一个 scene 开始；旁白以“我”为限知视角，树年只写“他”或“树年”。
 function storyKit(meta, state) {
@@ -133,19 +131,6 @@ function storyKit(meta, state) {
   const tree = (...lines) => lines.forEach((line) => add('树年', line))
   const me = (...lines) => lines.forEach((line) => add('user', line))
   const npc = (name, ...lines) => lines.forEach((line) => add(name, line))
-  const script = (block) => {
-    for (const raw of block.split('\n')) {
-      const line = raw.trim()
-      if (!line) continue
-      const speaker = line.match(/^\[([^\]]+)\]\s*(.+)$/)
-      if (speaker) {
-        add(speaker[1], speaker[2])
-        continue
-      }
-      if (!(line[0] in tagMap)) throw Error('未知说话人：' + line)
-      add(tagMap[line[0]], line.slice(1).trim())
-    }
-  }
   const choice = (key, prompt, options) => {
     add('', prompt)
     pages[pages.length - 1].choice = { key, options }
@@ -155,137 +140,7 @@ function storyKit(meta, state) {
     scene(meta.id, meta.place, current.time, 'card')
     narration(...lines)
   }
-  return { pages, scene, narration, tree, me, npc, script, choice, reveal, meta, state }
-}
-
-// —— 牵住落日 ——
-// 主题不是“坐没坐成”，而是树年明明怕高，却还是想让喜欢的人亲眼看见自己。
-function card0(state) {
-  const k = storyKit(storyInfo[0], state)
-  const { scene, narration, tree, me, npc, script, choice, reveal } = k
-  scene('park', '海边游乐园', '闭园前四十分钟')
-  narration(
-    '手机在口袋里震了两下。屏幕亮起来，是树年发来的一张照片：暮色里的摩天轮，两个并排的票根，一只歪着耳朵的棕色熊玩偶。',
-    '下面只有一行字：“最后一班。你来不来？”',
-  )
-  choice('reply', '我站在地铁口，风把手机屏幕吹得发白。', [
-    '来。别又拿海风当晚饭。',
-    '今天有点累。先给我留条长椅吧。',
-  ])
-  if (state.reply === 1) {
-    narration('我把外套拉链拉到顶，沿着海边那条被落日晒暖的路跑过去。远远看见检票口旁边立着一个毛茸茸的影子，熊耳朵上还挂着一截红绳。')
-    narration('他路上买了热栗子。')
-    tree('你跑得比我想的快。')
-    me('再晚一点，最后一班就真的只剩照片了。')
-  } else {
-    narration('我到的时候，游乐场已经亮起了灯。木马旁边有一条空长椅，树年把外套叠好放在一端，自己站在另一端，没坐。')
-    tree('我想着你可能真的只想坐一会儿。')
-    me('那你怎么不坐？')
-    tree('你来了我再坐。')
-  }
-  scene('park', '木马旁', '最后广播')
-  script(`
-他今天穿了一件很厚的棕色熊耳外套，帽子里的耳朵一边高一边低。远处有小孩指着他喊“熊”，他一本正经地弯下腰，和对方碰了碰拳头。
-我伸手去拨那只要掉下来的耳朵，指尖碰到他的头发。他没躲。
-`)
-  npc('工作人员', '最后一场的游客往这边走！摩天轮今天只开到八点四十。')
-  scene('park', '检票口', '八点二十五')
-  narration('两张票被穿在一条细绳上。树年低头去解，熊耳朵跟着垂下来，遮住了半边眼睛；他解了半天，绳子却越扯越紧。')
-  tree('等一下，我好像把票和自己的袖口系在一起了。')
-  narration('我低头一看，那截奶白色的袖口确实绕在票绳里。他越是着急，绳结越往毛线里钻。')
-  me('别动，我来。')
-  npc('售票员', '你们俩再不走，我可要替你们把票收走了。')
-  tree('马上！')
-  scene('park', '岔路口', '八点半')
-  npc('工作人员', '摩天轮在左手边，栈桥往右手边。今晚那边会亮灯。')
-  narration('树年把解开的票在手心里抚平。他看了一眼摩天轮，又很快移开视线，像是在心里和某个东西商量。')
-  choice('route', '广播里开始倒数最后一场。', [
-    '坐摩天轮。上去把刚才没说完的话说完。',
-    '去栈桥。那边会亮灯。',
-  ])
-  if (state.route === 1) {
-    scene('park', '摩天轮下', '最后一班')
-    narration('我们赶到时，检票员正要收起围栏。树年把两张票递过去，指尖有点凉；他在铁梯前停了一下，才跟着我走进座舱。')
-    npc('检票员', '最后一圈，慢点啊。')
-    scene('wheel', '摩天轮', '最高处之前')
-    narration(
-      '座舱门一关，外面的音乐和人声都退到了玻璃后面。脚下的木马越来越小，海面被落日铺成一条发亮的路。',
-      '树年坐得很直，两只手抓着膝盖，背都绷紧了。',
-    )
-    tree('我没事。')
-    me('你都没往外面看。')
-    narration(
-      '他这才把眼睛睁开一条缝。窗外，岸边的灯一盏接一盏亮起来；他看了一眼，手指把衣料攥得更紧。',
-    )
-    tree('……有一点高。')
-    me('只是有一点？')
-    tree('本来只有一点点。你坐过来以后，就多了不是一点点。')
-    narration('我想笑，没笑出来。他明明怕成这样，还是把票买好了，还是先一步进了座舱。')
-    me('树年，松一下手。')
-    narration('他愣了一下，手指慢慢松开。奶白色的袖口从膝盖上滑下来，落到我的手边。')
-    tree('……我以为是根线头。')
-    me('刚才是。')
-    narration('他试图把那截线塞回袖口。座舱轻轻一晃，线没塞进去，倒把我的手连袖口一起攥成了一团。')
-    tree('你怕高啊？')
-    me('我不怕。你怕。')
-    tree('……')
-    narration('他偏过脸，耳根比窗外的落日还红。我往他那边挪了挪，伸手碰了碰他的脸。')
-    tree('你别这样。')
-    me('别哪样？')
-    tree('一看我，我就想说实话。')
-    me('那你先说。')
-    narration('树年低下头，把额头抵在我的手心里。他的呼吸有一点急，声音却慢下来。')
-    tree('我想了很久，才想到带你来这里。结果一上来，我就只顾着怕高了。')
-    tree('刚才没牵好的手，现在还能牵吗？')
-    me('树年，你是不是在跟我讨什么？')
-    tree('嗯。讨一点胆子。')
-    narration('我握住他的手。那只手还在发凉，过了一会儿，才慢慢暖起来。窗外，最后一缕太阳正从海平面上沉下去。')
-  } else {
-    scene('pier', '栈桥', '亮灯时')
-    narration('栈桥比游乐园安静得多。海风把衣服吹得贴在身上，桥下的水拍着木桩，一下，又一下。树年把熊耳帽摘下来，抱在怀里，头发被风吹乱了。')
-    tree('你说这边会亮灯。')
-    narration('我把两张票从口袋里摸出来，递给他一张。票根背面留着一行空白的座位号。我向他借了笔，在上面写了一句话，字朝里。')
-    me('你先别看。')
-    tree('那我看什么？')
-    me('看海。等我折好。')
-    narration('他听话地转过身，肩膀却悄悄往我这边偏。我把票根折成窄窄的一条，绕在食指上打了个结，再一掐，鼓成一颗歪歪扭扭的星星。')
-    tree('现在能看了吗？')
-    me('不能。等灯亮完。')
-    narration('远处，游乐园的摩天轮亮起最后一圈灯。岸上的灯从桥头开始，一盏一盏亮过来，把他的侧脸描出一道暖边。')
-    narration('他忽然把另一张票也推到我手里，又把手里那颗纸星和我的手指一起拢进掌心，像怕它们被风吹散。')
-    tree('等回去再拆。')
-    me('为什么？')
-    tree('拆开之前，我可以先想一下，里面写着什么。')
-    narration('海风从桥面上吹过，把纸星的角吹得轻轻发抖。他没再说别的，只把我的手合得更紧了一点。')
-  }
-  scene(state.route === 1 ? 'wheel' : 'pier', state.route === 1 ? '摩天轮' : '栈桥', '灯亮起来时')
-  narration('我们并排站着，谁也没先开口。刚才没说完的话，被风吹得越来越清楚。')
-  choice('answer', '树年把票根收进内袋，又停在那里，像是在等一个答案。', [
-    '先回答我。树年，你喜欢我吗？',
-    '等一下。这次让我先说：我喜欢你。',
-  ])
-  if (state.answer === 1) {
-    tree('喜欢。')
-    narration('他答得太快，快得像早就在心里练习过。说完又觉得不够，低头补了一句。')
-    tree('你说今晚的海风有点凉的时候，我就想说了。可你在看摩天轮，我怕我一开口，你就真的只把它当成一句玩笑。')
-    me('我不会。')
-    tree('我知道。现在知道了。')
-  } else {
-    narration('他睁大了眼睛，像没料到我会抢在前面。过了两秒，他才慢慢笑起来，笑得有点傻。')
-    tree('我本来准备了好几句。')
-    me('那现在呢？')
-    tree('现在……只说一句。我也喜欢你。比你刚才早一点，比我想说的晚一点。')
-  }
-  narration('风从海面上来，带着一点盐味。游乐场的最后一盏旋转灯灭了，只剩摩天轮慢慢停在我们头顶。')
-  tree('现在，能不能抱一下？')
-  narration('我把手张开。')
-  me('可以。')
-  narration('他先是试探着靠近，得到回应以后，才把手臂收拢。熊耳帽夹在我们之间，有点碍事，他索性把它扯下来，扣在我头上。帽檐挡住了光，也挡住了他弯起来的眼睛。')
-  reveal([
-    '我伸手去扶那顶帽子，手却被他牵住了。',
-    '后来我们补拍了很多张照片，没有一张比得上这一晚。可每次想起，我都能看见他站在摩天轮前，回头，伸手，把落日和我一起牵住。',
-  ])
-  return k.pages
+  return { pages, scene, narration, tree, me, npc, choice, reveal, meta, state }
 }
 
 // —— 深蓝回眸 ——
@@ -1022,7 +877,7 @@ function card11(state, context = {}) {
 }
 
 // —— 其他故事 ——
-const stories = { card0, card1, card2, card3, card4, card5, card6, card7, card8, card9, card10, card11 }
+const stories = { card1, card2, card3, card4, card5, card6, card7, card8, card9, card10, card11 }
 
 export function storyFor(id, state = {}, context = {}) {
   const story = stories[id]
