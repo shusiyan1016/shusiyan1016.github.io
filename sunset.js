@@ -1,6 +1,6 @@
-import { links } from './links.js?v=20261218e'
-import { icon } from './icons.js?v=20261218e'
-import { storyFor, storyInfo, STORY_VERSION } from './story.js?v=20261218e'
+import { links } from './links.js?v=20261219a'
+import { icon } from './icons.js?v=20261219a'
+import { storyFor, storyInfo, STORY_VERSION } from './story.js?v=20261219a'
 export function startStory({ id, story, s, persist, finish, markStory, make, button, pic }) {
   const meta = storyInfo.find((item) => item.id === id)
   if (!meta) return

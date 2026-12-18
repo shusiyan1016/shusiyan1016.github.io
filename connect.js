@@ -1,4 +1,4 @@
-import { browserKeys, configurePage, links, relayHosted, requestAPI, transcribePCM, wave } from './links.js?v=20261218e'
+import { browserKeys, configurePage, links, relayHosted, requestAPI, transcribePCM, wave } from './links.js?v=20261219a'
 
 const services = [
   { id: 'chat', provider: 'DeepSeek', usage: '对话与朋友圈', flag: 'active', verified: 'chatVerified' },

@@ -14,6 +14,7 @@ const symbols = {
   check:'<path d="m4 13 5 5L20 6"/>',
   rewind:'<path d="M4 8a9 9 0 1 1 .5 9M4 2v6h6M10 8l6 4-6 4Z"/>',
   down:'<path d="m5 9 7 7 7-7"/>',
+  deep:'<path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3Z"/><path d="M5 6a3 3 0 0 1 3-3M9 8h6M9 12h6M9 16h4"/>',
 }
 export function glyph(id) {
   return '<svg class="keepsakeIcon k-'+id+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+symbols[id]+'</svg>'
@@ -67,7 +68,7 @@ function choose(trigger,fn,selector) {
 export function ribbon(active,navigate) {
   const wrap=node('section','keepsakeNav')
   const nav=group('图鉴分类','keepsakeTabs')
-  for(const [id,label] of [['album','卡面'],['photo','照片'],['star','收藏']]){
+  for(const [id,label] of [['album','卡面'],['deep','世界深处'],['photo','照片'],['star','收藏']]){
     const b=action('',label,id,()=>{
       if(active!==label)choose(b,()=>navigate(label),'.keepsakeTabs [aria-pressed=true]')
     })
