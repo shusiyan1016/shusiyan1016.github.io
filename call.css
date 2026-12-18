@@ -13,6 +13,8 @@
 #story .callImage{background:radial-gradient(ellipse at 20% 32%,#cfa982 0%,#725043 55%,#362934 100%)}
 #story .sceneReady .callImage{background:url(assets/solarium.png) center/cover}
 #story .callImage:before{content:'';position:absolute;left:50%;top:6%;transform:translateX(-50%);height:max(91dvh,104cqw);aspect-ratio:1;background:url(assets/adult-daily.png) 100% 0/200% 200% no-repeat}
+#story .nightCall.youngCall .callImage:before{background-image:url(assets/young-daily.png)}
+#story .nightCall.youngCall .callerFace{background:url(assets/young-faces.webp) 0 0/300% 300% no-repeat,url(assets/launch.png) 82% 30%/auto 150% no-repeat,#ebd7ba}
 #story .callShade{background:linear-gradient(to bottom,#271820aa,transparent 23%,transparent 48%,#1d161d8a 66%,#17151df5)}
 #story .incoming .callImage{filter:blur(32px) saturate(.8);transform:scale(1.22)}
 #story .incoming .callShade{background:linear-gradient(158deg,#674635b0,#271e2766 43%,#161624f8 105%)}

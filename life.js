@@ -1,4 +1,4 @@
-import { adjust, emotions } from './core.js?v=9e547e526f'
+import { adjust, emotions } from './core.js?v=20261218a'
 export const actions = ['摸摸头', '一起喝茶', '安静陪伴']
 export const tuning = {
   cooldown: 6500,
@@ -105,17 +105,14 @@ export function conversation(s, t, plan, now = Date.now()) {
   if (plan.priority) {
     if (plan.tone === 'warm') {
       feel(s, /想你|想我/.test(t) ? 2 : 1, true, now)
-      adjust(s, [1, 3, 0])
     } else if (['care', 'space'].includes(plan.tone)) feel(s, 0, true, now)
     return
   }
   const y = s.young
   let target,
-    delta = 0,
     line
   if (plan.m) {
     target = plan.m.kind === '重要时刻' ? 6 : plan.m.kind === '不喜欢' ? 0 : 1
-    delta = 2
     note(
       s,
       plan.m.kind === '重要时刻'
@@ -125,7 +122,6 @@ export function conversation(s, t, plan, now = Date.now()) {
     )
   } else if (/再也不见|永远不理你|讨厌你|不要你了/.test(t)) {
     target = s.emotion === 3 || s.values[1] < 35 ? 4 : 3
-    delta = -9
     line =
       target === 4
         ? '我有点想哭。让我先安静一会儿，好吗？'
@@ -135,36 +131,29 @@ export function conversation(s, t, plan, now = Date.now()) {
     (!y && /别人.*约会|约会.*别人/.test(t))
   ) {
     target = 5
-    delta = -3
     line = y ? '我也想参加！下次玩的时候能叫上我吗？' : '有一点点吃醋。等你有空，我们也出去走走吧。'
   } else if (/晚安|好困|该睡|早点睡/.test(t) || s.values[2] < 18) {
     target = 7
     line = y ? '哈欠……我把画笔收好就睡。晚安！' : '眼睛都快睁不开了。今晚就聊到这里，好梦。'
   } else if (/惊喜|猜猜我|送你礼物/.test(t)) {
     target = 6
-    delta = 3
     line = y ? '给我的？我可以现在就拆开吗？' : '是给我的惊喜？这下我可藏不住笑了。'
   } else if (/真厉害|做得好|太棒了|最棒|聪明/.test(t)) {
     target = 8
-    delta = 4
     line = y ? '嘿嘿！我偷偷练了好多次呢。' : '被你看出来了。其实我还挺得意的。'
   } else if (/再陪你|多陪你|想我吗|想你了/.test(t)) {
     target = 2
-    delta = 3
     line = y ? '那再陪我拼一小块，好不好？' : '那我能再借你五分钟吗？想听你说说今天。'
   } else if (/别哭|对不起|我在呢|别难过/.test(t) && [3, 4, 5].includes(s.emotion)) {
     target = 0
-    delta = 5
     line = '嗯，我听到了。我们慢慢说吧。'
   } else if (
     !/不开心|不喜欢|不好看|不温柔/.test(t) &&
     /开心|好看|谢谢你|喜欢你|真好|温柔/.test(t)
   ) {
     target = 1
-    delta = 3
   }
   if (target === undefined) return
-  adjust(s, [0, delta, 0])
   feel(s, target, (target === 4 && s.emotion === 3) || target === 0, now)
   if (line && !plan.fixed && s.emotion === target) plan.fixed = line
 }

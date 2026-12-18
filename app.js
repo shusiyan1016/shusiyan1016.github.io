@@ -1,22 +1,22 @@
-import {makeRoom} from './room.js?v=9e547e526f'
-import { connectPanel } from './connect.js?v=9e547e526f'
-import { roomSettings,paperSettings,profilePage,paperNotes,callLog } from './letter.js?v=9e547e526f'
-import { soundtrack } from './music.js?v=9e547e526f'
-import { answerBear } from './bears.js?v=9e547e526f'
-import { links } from './links.js?v=9e547e526f'
-import { effects } from './sound.js?v=9e547e526f'
-import { incoming } from './call.js?v=20warm'
-import { wrapGifts } from './gifting.js?v=9e547e526f'
-import { createAlbum } from './album.js?v=9e547e526f'
-import { createStage } from './stage.js?v=9e547e526f'
-import { makeChat, profile } from './chat.js?v=9e547e526f'
-import { createVoice } from './voice.js?v=9e547e526f'
-import { activityFor, tick, conversation } from './life.js?v=9e547e526f'
-import { icon } from './icons.js?v=9e547e526f'
-import { fresh, adjust, emotions, visible, prepare } from './core.js?v=9e547e526f'
-import { save, restore, clear } from './storage.js?v=9e547e526f'
-import { respond } from './persona.js?v=9e547e526f'
-import { createDaily } from './daily.js?v=9e547e526f'
+import {makeRoom} from './room.js?v=20261218a'
+import { connectPanel } from './connect.js?v=20261218a'
+import { roomSettings,paperSettings,profilePage,paperNotes,callLog } from './letter.js?v=20261218a'
+import { soundtrack } from './music.js?v=20261218a'
+import { answerBear } from './bears.js?v=20261218a'
+import { links, relayHosted } from './links.js?v=20261218a'
+import { effects } from './sound.js?v=20261218a'
+import { incoming } from './call.js?v=20261218a'
+import { wrapGifts } from './gifting.js?v=20261218a'
+import { createAlbum } from './album.js?v=20261218a'
+import { createStage } from './stage.js?v=20261218a'
+import { makeChat, profile } from './chat.js?v=20261218a'
+import { createVoice } from './voice.js?v=20261218a'
+import { activityFor, tick, conversation } from './life.js?v=20261218a'
+import { icon } from './icons.js?v=20261218a'
+import { fresh, adjust, emotions, visible, prepare, recall } from './core.js?v=20261218a'
+import { save, restore, clear } from './storage.js?v=20261218a'
+import { respond } from './persona.js?v=20261218a'
+import { createDaily } from './daily.js?v=20261218a'
 const $ = (id) => document.getElementById(id)
 const stats = [
   ['好感', 'heart', '#d88487'],
@@ -27,18 +27,16 @@ const stats = [
 let noteFilter = 0
 let parcel, daily, album, voice, chat, stage
 function remote() {
-  return links.active && !s.young
+  return links.active
 }
 function updateChat() {
   chat?.paint(
     logs,
     busy,
     source,
-    s.young && !remote()
-      ? '日常陪伴'
-      : remote()
-        ? links.chatVerified===true ? '在线' : links.chatVerified===false?'检查连接':'对话设置'
-        : '点此配置 AI',
+    remote()
+      ? links.chatVerified===true ? '在线' : links.chatVerified===false?'检查连接':'AI 可用'
+      : relayHosted ? '站点 AI 未配置' : '点此配置 AI',
   )
   if(busy && partial)chat?.stream(partial)
 }
@@ -56,7 +54,35 @@ function toast(message) {
   $('toast').style.opacity = 1
   notice = setTimeout(() => ($('toast').style.opacity = 0), 2300)
 }
+function threadIndex() {
+  return Number(!!s.young)
+}
+// 聊天里可能有录音 Blob，不能直接 JSON 化。保存时只留下文字与时间；
+// 刷新后语音消息仍以文字显示，录音本身属于本次会话。
+function serializableLogs() {
+  return logs
+    .map((message) => {
+      const { blob, ...rest } = message
+      if (blob) {
+        rest.voice = true
+        if (!rest.text) rest.text = '（语音消息）'
+      }
+      return rest
+    })
+    .slice(-50)
+}
+function syncThread() {
+  s.threads ??= [[], []]
+  s.threads[threadIndex()] = serializableLogs()
+}
+function loadThread() {
+  s.threads ??= [[], []]
+  const saved = s.threads[threadIndex()]
+  logs = Array.isArray(saved) ? saved.slice(-50) : []
+  serial = logs.reduce((max, message) => Math.max(max, Number(message.id) || 0), 0)
+}
 async function persist() {
+  syncThread()
   if (storageOK)
     try {
       await save(s)
@@ -75,7 +101,7 @@ function say(text) {
   render()
   clearTimeout(bubbleTimer)
   $('speech').classList.add('shown')
-  bubbleTimer=setTimeout(()=>$('speech').classList.remove('shown'),Math.min(8500,3500+text.length*80))
+  bubbleTimer=setTimeout(()=>$('speech').classList.remove('shown'),Math.min(16000,4000+text.length*100))
   if(s.notify!==false)effects.play('receive')
   updateChat()
 }
@@ -102,8 +128,6 @@ function render() {
   $('activity').textContent = activity()
   $('stats').innerHTML = icon('heart')+'<span>'+s.values[0]+'</span>'
   $('stats').ariaLabel='好感 '+s.values[0]+'，查看相处手记'
-  $('invite').hidden=!!s.young
-  $('dock').classList.toggle('noCall',!!s.young)
   for (const el of document.querySelectorAll(
     '#switch,#invite,#phoneSend,#giftButton',
   ))
@@ -163,37 +187,46 @@ async function roomTalk(idle=false){
   }
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()})
-const formLogs=[[],[]],drafts=['','']
-let nextForm=Date.now()+120000,nextPose=Date.now()+17000
-function switchForm() {
-  if(busy)return
+const drafts=['','']
+let nextPose=Date.now()+17000
+// 形态切换只由玩家或明确的剧情节点触发，不再定时随机改年龄。
+// 两套聊天记录、草稿和形态各自独立，但共用同一份本地存档。
+function setForm(young, { speak = false } = {}) {
+  young = !!young
+  if (busy) return false
+  if (young === !!s.young) return true
   silence()
-  formLogs[Number(!!s.young)]=logs
-  nextForm=Date.now()+100000+Math.random()*85000
+  syncThread()
   nextPose=Date.now()+18000
   parcel.close()
   voice.cancel()
-  drafts[Number(!!s.young)]=$('phoneInput').value
-  $('phoneInput').value=drafts[Number(!s.young)]
+  drafts[threadIndex()]=$('phoneInput').value
+  $('phoneInput').value=drafts[Number(young)]
   links.stop()
-  s.young = !s.young
+  s.young = young
   stage.form(s.young, true)
-  album.badge()
+  album?.badge()
   s.emotion = 0
   s.changed = 0
-  logs = formLogs[Number(s.young)]
+  loadThread()
   source = '情境回应'
   s.until = 0
-  say(room.change(s.young))
+  render()
+  if (speak) say(room.change(s.young))
+  else {
+    $('speech').classList.remove('shown')
+    updateChat()
+  }
   persist()
+  return true
 }
+function switchForm(){setForm(!s.young,{speak:true})}
 $('switch').onclick=()=>switchForm()
 $('cast').onclick=()=>roomTalk()
 $('cast').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();if(!e.repeat)roomTalk()}}
 setInterval(()=>{
   if(!stage||!freeRoom()||roomRequest||$('cast').matches(':active')||$('speech').classList.contains('shown')||links.reading)return
   if(!s.quiet&&!s.pauseTalk && Date.now()>=nextSpeech){roomTalk(true);return}
-  if(!s.manualOnly&&!s.pauseTalk&&Date.now()>=nextForm){switchForm();return}
   if(!$('game').classList.contains('focusOnly')&&!s.fixedPose&&Date.now()>=nextPose){stage.next();nextPose=Date.now()+14000+Math.random()*14000}
 },1000)
 
@@ -213,11 +246,26 @@ const reactions = {
   '💌': '我偷偷拆开看了 🤭',
   '❤️': '这颗心我收下啦。',
 }
+const youngReactions = {
+  __proto__: null,
+  '🥺': '怎么啦？我在。',
+  '🥰': '我也笑了！',
+  '🤭': '你在偷笑什么？',
+  '😴': '晚安，明天见。',
+  '🐻': '耳朵扶正啦，你看看。',
+  '😢': '我在。你可以慢慢讲。',
+  '😡': '谁惹你了？先跟我说。',
+  '🫂': '我在呢。',
+  '🌼': '放窗边，明早就能看见。',
+  '🍪': '给你留了最脆的那块！',
+  '💌': '我拆开看啦！',
+  '❤️': '我收下啦！',
+}
 $('phoneChat').onsubmit = (e) => {
   e.preventDefault()
   const input = $('phoneInput')
   if (!busy && !voice.active && input.value.trim()) {
-    if(!s.young && !remote() && !reactions[input.value.trim()])return open('AI 与语音')
+    if(!remote() && !reactions[input.value.trim()])return open('AI 与语音')
     send(input.value.trim())
     input.value = ''
   }
@@ -236,8 +284,7 @@ async function send(t, blob, pat = false, bear, again) {
     .filter((m) => m.text && !m.pat && m.bear === undefined && !m.hidden && !m.withdrawn)
     .slice(-8)
     .map((m) => (m.mine ? '我　' : '树年　') + m.text)
-  const old = s.values.slice(),
-    now = Date.now()
+  const now = Date.now()
   let plan
   if (bear !== undefined) plan = answerBear(bear, s.young)
   else if (blob && !t) plan = { fixed: '这条我听不清。能打字告诉我吗？', blocked: true }
@@ -248,7 +295,7 @@ async function send(t, blob, pat = false, bear, again) {
           ? '到！🙋'
           : '嗯？刚才在想你，你就来了。'
         : s.young
-          ? '收到啦！🐻'
+          ? youngReactions[t]
           : reactions[t],
       priority: true,
       tone: 'care',
@@ -256,24 +303,23 @@ async function send(t, blob, pat = false, bear, again) {
   else plan = prepare(s, t, recent, activity())
   if(!pat && bear===undefined)s.pauseTalk=plan.tone==='space'||/安静|别说话|别回了|自己待/.test(t)
   if(!again)conversation(s,t,plan)
-  s.values = old
-  if (!again && !plan.blocked && plan.tone !== 'space') {
-    const warm = plan.tone === 'warm'
-    const gain =
-      bear === undefined &&
-      !pat &&
-      !reactions[t] &&
-      now - (s.chatReward || 0) >= 30000
-    if (gain) s.chatReward = now
-    adjust(
-      s,
-      [
-        gain ? 1 : 0,
-        !gain ? 0 : warm ? 3 : 1,
-        bear !== undefined || pat || reactions[t] ? 0 : -1,
-      ],
-      '手机 · ' + (pat ? '拍一拍' : blob ? '语音' : '消息'),
-    )
+  // 每一条有效消息只结算一次：不把 prepare/conversation 的中间结果冲掉。
+  // 贴纸、拍一拍不消耗精力；明确伤害按规则扣心情。重试不重复收费。
+  if (!again && !plan.blocked) {
+    const decoration = bear !== undefined || pat || !!reactions[t]
+    const effective = !decoration && plan.tone !== 'space'
+    const gain = effective && now - (s.chatReward || 0) >= 30000
+    const hurt = /再也不见|永远不理你|讨厌你|不要你了/.test(t)
+    const delta = [0, 0, 0]
+    if (effective) delta[2] = -1
+    if (gain) {
+      s.chatReward = now
+      delta[0] = 1
+      delta[1] = plan.tone === 'warm' ? 3 : 1
+    }
+    if (hurt) delta[1] -= 6
+    if (delta[0] || delta[1] || delta[2])
+      adjust(s, delta, '手机 · ' + (pat ? '拍一拍' : blob ? '语音' : '消息'))
   }
   busy=true
   partial=''
@@ -293,6 +339,7 @@ async function send(t, blob, pat = false, bear, again) {
   })
   render()
   updateChat()
+  persist()
   const local = plan.fixed || plan.fallback || '我没太听懂，你愿意换个说法吗？'
   let reply = { text: local, source: plan.fixed ? '情境回应' : '本地回应' }
   if (
@@ -302,20 +349,20 @@ async function send(t, blob, pat = false, bear, again) {
     bear === undefined &&
     !pat &&
     !reactions[t] &&
-    plan.tone !== 'space' && !(s.young && plan.priority) &&
+    plan.tone !== 'space' &&
     !/我叫(什么|啥)|我是谁/.test(t)
   ) {
-    const memory = s.mem
+    const memory = recall(s, t)
       .filter((m) => m.shared && m.kind !== '一起做过')
-      .slice(0, 3)
+      .slice(0, 1)
       .map((m) => m.kind + m.value)
       .join('，')
     reply = await respond(
       {
         text: t,
         nickname: s.nickname,
-        activity:plan.activity,
-        young: !!s.young, channel:s.young ? "daily" : "private",
+        activity: plan.context?.activity ?? activity(),
+        young: !!s.young, channel: 'private',
         remote: true,
         recent: recent.slice(-8),
         memory,
@@ -332,7 +379,7 @@ async function send(t, blob, pat = false, bear, again) {
     logs.at(-1).hidden=true
     logs.at(-1).failed=true
     logs.at(-1).error=source
-    render(); updateChat(); chat.hint(source); return
+    render(); updateChat(); chat.hint(source); persist(); return
   }
   if (reply.emotion >= 0) {
     s.emotion = reply.emotion
@@ -443,7 +490,7 @@ function open(name,returning=false) {
   } else if(name==='关于游戏'){
     item('今天也很黏人　·　A Little Closer')
     item('在书房与树年相遇。轻触他听一句话，也可以打开手机聊一会儿。')
-    item(storageOK?'本机加密存档。私聊只在这次打开期间保留，评论会存到本机。':'本次使用临时存档。')
+    item(storageOK?'本机加密存档。聊天、评论、日记和记忆都保存在这台设备上。':'本次使用临时存档。')
     item('清除本机存档',async()=>{if(confirm('清除状态、日记、记忆、收藏及评论？此操作无法撤销。')){await clear();location.reload()}})
 
   } else if (name === '今日状态') {
@@ -489,13 +536,13 @@ function open(name,returning=false) {
   } else if (name === '玩法提示') {
     item('在书房点「送礼」，点选礼物或拖给树年。每天首次送出同一种礼物，树年会在朋友圈留下记录。')
     item('图鉴和照片上的星星可以收藏或取消收藏。照片和卡面需要分别收藏。右上角的铃铛可以设置提醒。')
-    item('左上角可以切换形态。少年只聊日常。想关掉自动切换或主动搭话，请打开「个人设置 → 音乐与互动」。')
+    item('左上角可以切换形态；剧情也会按自己的年龄要求切换。想关掉主动搭话，请打开「个人设置 → 音乐与互动」。')
     item(
       '轻点树年就能看到他现在想说的话。点心形图标查看相处手记，手机里可以看朋友圈。',
     )
-    item('试着说「我喜欢茉莉茶」，再切换形态或刷新。想让树年忘记这件事，在记忆里点选即可。')
+    item('试着说「我喜欢茉莉茶」，再切换形态或刷新。想让树年忘记这件事，在记忆里点选即可。刷新后聊天记录也会保留。')
     item(
-      '成年形态下点「来电」，接通后可打字或用麦克风听写。手机里点麦克风开始录音，再点结束，可发语音或转文字。',
+      '点「来电」，接通后可打字或用麦克风听写。手机里点麦克风开始录音，再点结束，可发语音或转文字。两种形态都可以使用 AI；少年只聊朋友间的日常，不进入成年恋爱内容。',
     )
 
   } else if (name === '表情册') {
@@ -525,7 +572,8 @@ function open(name,returning=false) {
       item(m.kind + '　' + m.value + '\n' + date(m.at) + '　·　轻触忘记', async () => {
         if (!confirm('要忘记这条记忆吗？')) return
         s.mem = s.mem.filter((x) => x !== m)
-        formLogs[0]=[];formLogs[1]=[];logs = []
+        s.threads = [[], []]
+        logs = s.threads[threadIndex()]
         tick(s)
         render()
         await persist()
@@ -616,8 +664,9 @@ try {
   storageOK = false
   toast('无法读取存档，已进入临时会话')
 }
-s.useRemote = false
 s.nickname ||= 'user'
+s.threads ??= [[], []]
+loadThread()
 effects.setVolume((s.fxVolume??55)/100)
 document.addEventListener('click',e=>{
   const b=e.target.closest('button')
@@ -625,7 +674,6 @@ document.addEventListener('click',e=>{
 },true)
 document.addEventListener('pointerdown',effects.unlock,{once:true})
 document.addEventListener('keydown',effects.unlock,{once:true})
-s.ai = true
 const music = soundtrack(s, persist, toast)
 links.probe().then(()=>{
   updateChat()
@@ -640,7 +688,7 @@ stage = createStage($('scene'), (pose) => {
 })
 stage.reduce(!!s.still)
 stage.form(s.young, false)
-voice = createVoice($, () => !s.young, send)
+voice = createVoice($, () => true, send)
 daily = createDaily(s, {
   $,
   item,
@@ -661,9 +709,9 @@ parcel = wrapGifts(s, {
   },
 })
 chat = makeChat($, daily.avatar, s, send, toast,retry)
-album = createAlbum(s, { stage, $, open, persist, toast, avatar: daily.avatar, remote })
+album = createAlbum(s, { stage, $, open, persist, toast, avatar: daily.avatar, remote, formTo: setForm })
 function invite(){
-  if(busy||s.young)return toast('请先等树年回完消息')
+  if(busy)return toast('请先等树年回完消息')
   const fromPhone=$('panel').open&&$('panel').dataset.view==='通话'
   if(fromPhone)$('panel').close()
   voice.cancel();parcel.close();silence();links.stop()
@@ -698,10 +746,11 @@ function introduction(rename = false) {
     if (!rename) e.preventDefault()
   }
   $('nickname').value = s.nickname === 'user' ? '' : s.nickname
+  $('nickname').required = !s.introduced && !rename
   $('intro').showModal()
   document.querySelector('.welcomeLine p').textContent = rename ? '嗯，你说。这次我会好好记住。'
-    : s.introduced ? (s.young ? '你来啦！我给你留了靠窗的位置。' : '你来啦。茶刚泡好，还热着。')
-    : s.young ? '你来啦！我给你留了靠窗的位置。' : '你好……我好像有点心动了。'
+    : s.introduced ? (s.young ? '你来啦！我正在拼最后一块。你来得正好。' : '你来啦。窗边的灯刚亮。')
+    : '门没关严，风把书翻过一页。你来了。'
   document.querySelector('.welcomeLine label').textContent = s.introduced && !rename ? '今天也这样叫你，好吗？' : '我该怎么称呼你？'
   seatPortrait()
   $('intro').focus({preventScroll:true})
@@ -750,7 +799,7 @@ $('meet').onsubmit = async (e) => {
   seatPortrait()
   source = '初见'
   $('speech').classList.remove('shown')
-  nextForm=Date.now()+120000;nextPose=Date.now()+20000;nextSpeech=Date.now()+8000
+  nextPose=Date.now()+20000;nextSpeech=Date.now()+8000
 
   await persist()
 }

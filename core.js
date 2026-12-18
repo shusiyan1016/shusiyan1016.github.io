@@ -1,4 +1,4 @@
-import { directAnswer, pauseReply } from './intent.js?v=9e547e526f'
+import { directAnswer, pauseReply } from './intent.js?v=20261218a'
 export const emotions = ['日常', '开心', '撒娇', '委屈', '哭泣', '吃醋', '惊讶', '困倦', '得意']
 export const balance = { start: [12, 72, 86], max: [100, 100, 100], chat: [1, 1, -1] }
 export function fresh() {
@@ -11,6 +11,9 @@ export function fresh() {
     diary: [],
     ai: true,
     changed: 0,
+    threads: [[], []],
+    stories: {},
+    storyDrafts: {},
   }
 }
 export function adjust(s, delta, reason) {
@@ -101,10 +104,7 @@ export function prepare(s, t, recent, activity) {
   if (/^(?:树年[，, ]*)?(?:你)?(?:现在)?在(?:干嘛|做什么|干什么|忙什么|做啥)[呀呢啊？?。！!]*$/.test(t))
     return { fixed: /^(?:在)?(?:阅读|读书|看书)$/.test(activity) ? '看书呢。' : activity ? activity.replace(/^在/, '')+'呢。' : '在呢。', activity, priority: true }
   const direct = directAnswer(s, t, recent)
-  if (direct) {
-    if (direct.tone !== 'space') adjust(s, balance.chat)
-    return direct
-  }
+  if (direct) return direct
   const m = remember(s, t)
   const topic = /累|难过|伤心|压力|烦|不开心/.test(t)
     ? '疲惫'
@@ -117,7 +117,6 @@ export function prepare(s, t, recent, activity) {
           : ''
   const last = s.short.find((a) => a.young === y)
   if (topic) s.short = [{ topic, young: y, at: now }, ...s.short].slice(0, 6)
-  adjust(s, balance.chat)
   const memories = recall(s, t)
   if (m)
     return {

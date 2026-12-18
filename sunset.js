@@ -1,17 +1,20 @@
-import { links, readLine } from './links.js?v=85e01d1930'
-import { icon } from './icons.js?v=85e01d1930'
-
-import { sunsetStory } from './story.js?v=85e01d1930'
-export { sunsetStory }
-export function startSunset({ story, s, persist, finish, markStory, make, button, pic }) {
-  if (s.sunsetDraft && s.sunsetDraft.version !== 19) {
-    s.previousSunsetDraft = s.sunsetDraft
-    delete s.sunsetDraft
-    persist()
-    window.alert('《牵住落日》已修订，这次从开头读起。旧阅读位置已备份，收藏和已读结局都还在。')
+import { links } from './links.js?v=20261218a'
+import { icon } from './icons.js?v=20261218a'
+import { storyFor, storyInfo, STORY_VERSION } from './story.js?v=20261218a'
+export function startStory({ id, story, s, persist, finish, markStory, make, button, pic }) {
+  const meta = storyInfo.find((item) => item.id === id)
+  if (!meta) return
+  story.setAttribute('aria-label', meta.title + ' · 卡面剧情')
+  let draft = s.storyDrafts?.[id] || (id === 'card0' ? s.sunsetDraft : null)
+  let state = draft ? { ...draft } : {}
+  if (draft && Number(draft.version) !== STORY_VERSION) {
+    s.previousStoryDraft ??= {}
+    s.previousStoryDraft[id] = draft
+    if (id === 'card0') s.previousSunsetDraft = draft
+    state = {}
   }
-  let state = { ...s.sunsetDraft },
-    index = state.index || 0,
+  s.storyDrafts ??= {}
+  let index = state.index || 0,
     place,
     person,
     auto = false,
@@ -21,22 +24,23 @@ export function startSunset({ story, s, persist, finish, markStory, make, button
     printed = 0,
     entry,
     closed = false
-  let pages = sunsetStory(state)
+  let pages = storyFor(id, state, { young: s.young })
   if (!pages[index]) index = 0
   const reduced = () => s.still || matchMedia('(prefers-reduced-motion:reduce)').matches
   const root = make('div', 'novel'),
     top = make('div', 'storyTop'),
     scene = make('div', 'scenery')
   const cg=make('div','confessionArt')
-  const cover=pic({id:'card0',title:'牵住落日 · 树年回头牵住了我的手'},'inStoryCard')
+  const cover=pic({id:meta.id,title:meta.title + ' · ' + (meta.coverAlt || '树年')},'inStoryCard')
   cover.loading='eager'
   cg.append(cover)
   scene.append(cg)
+  story.style.setProperty('--story-card', 'url("' + (window.artURL?.[meta.id] || 'assets/' + meta.id + '.webp') + '")')
   links.stop()
   const close = button('', () => story.close(), 'exitStory')
   close.innerHTML = icon('cross')
   close.setAttribute('aria-label', '退出剧情并保留进度')
-  const title = make('strong', '', '牵住落日'),
+  const title = make('strong', '', meta.title),
     where = make('span', 'storyTime')
   const controls = make('div', 'readingTools')
   const dialog = make('section', 'storyText'),
@@ -64,6 +68,7 @@ export function startSunset({ story, s, persist, finish, markStory, make, button
     () => {
       state = {}
       index = 0
+      pages = storyFor(id, state, { young: s.young })
       toggleLog(false)
       paint()
     },
@@ -120,7 +125,7 @@ export function startSunset({ story, s, persist, finish, markStory, make, button
           'url(' + (window.artURL?.[s.avatar] || 'assets/' + s.avatar + '.webp') + ')'
       row.append(
         avatar,
-        make('div', 'bubble', p.choice ? p.choice.options[state.reply - 1] : p.line),
+        make('div', 'bubble', p.choice ? p.choice.options[state[p.choice.key] - 1] : p.line),
       )
       thread.append(row)
     }
@@ -229,8 +234,11 @@ export function startSunset({ story, s, persist, finish, markStory, make, button
     story.dataset.step = index
     root.dataset.location = bg
     root.dataset.speaker = who || '旁白'
+    const formLabel = meta.form === 'adult' ? '成年篇' : meta.form === 'young' ? '少年篇' : ''
     where.textContent =
-      { office: '街角', park: '海边游乐园', wheel: '摩天轮', pier: '栈桥' }[bg] + '　' + time
+      (formLabel ? formLabel + '　' : '') +
+      (entry.place || meta.place || '') +
+      (time ? '　' + time : '')
     links.stop()
     cg.dataset.angle=entry.shot||''
     root.classList.toggle('cardScene',entry.shot==='card')
@@ -239,11 +247,6 @@ export function startSunset({ story, s, persist, finish, markStory, make, button
     if(entry.shot)cg.classList.add('loaded')
     swap(bg,entry.shot?'':pose)
 
-    if (links.output && !s.young && who === '树年') {
-      readLine(text, (msg) => {
-        if (entry.line === text) where.textContent = msg
-      })
-    }
     name.textContent = who === 'user' ? (s.nickname==='user'?'我':s.nickname) : who || '旁白'
     full = text
     printed = 0
@@ -253,8 +256,8 @@ export function startSunset({ story, s, persist, finish, markStory, make, button
     choices.hidden = !choice
     root.classList.toggle('choosing', !!choice)
     advance.hidden = !!choice
-    advance.setAttribute('aria-label', index === pages.length - 1 ? '回到家中' : '继续')
-    advance.textContent = index === pages.length - 1 ? '回到家中' : ''
+    advance.setAttribute('aria-label', index === pages.length - 1 ? '收好这张卡' : '继续')
+    advance.textContent = index === pages.length - 1 ? '收好这张卡' : ''
     if (entry.phone) auto = false
     if (choice) {
       auto = false
@@ -264,7 +267,7 @@ export function startSunset({ story, s, persist, finish, markStory, make, button
             opt,
             () => {
               state[choice.key] = i + 1
-              pages = sunsetStory(state)
+              pages = storyFor(id, state, { young: s.young })
               index++
               paint()
             },
@@ -285,7 +288,9 @@ export function startSunset({ story, s, persist, finish, markStory, make, button
       }, [62,35,15][s.readSpeed??1])
     }
     state.index = index
-    s.sunsetDraft = { ...state, version: 19 }
+    s.storyDrafts ??= {}
+    s.storyDrafts[id] = { ...state, version: STORY_VERSION, young: s.young }
+    if (id === 'card0') s.sunsetDraft = { ...state, version: STORY_VERSION, young: s.young }
     persist()
     markStory()
     if (index === pages.length - 1) auto = false
@@ -303,11 +308,11 @@ export function startSunset({ story, s, persist, finish, markStory, make, button
     if (index === pages.length - 1) {
       closed = true
       links.stop()
-
-
-      s.lastReading={version:19,reply:state.reply,route:state.route,answer:state.answer}
-      delete s.sunsetDraft
-      finish(state.route)
+      state.index = index
+      const result = { ...state, version: STORY_VERSION, young: s.young }
+      delete s.storyDrafts?.[id]
+      if (id === 'card0') delete s.sunsetDraft
+      finish(result)
       return
     }
     index++

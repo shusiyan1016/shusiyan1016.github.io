@@ -37,7 +37,7 @@
 #story .novel .scenery *,#story .novel .scenery *:before,#story .novel .scenery *:after{animation:none!important;transition:none!important}
 #story .confessionArt.loaded:before{transform:none!important}
 #story .confessionArt .inStoryCard{display:none}
-#story .cardScene .confessionArt:before{background:url(assets/card0.webp) 50% 40%/cover;filter:blur(24px) brightness(.68)}
+#story .cardScene .confessionArt:before{background:var(--story-card) 50% 40%/cover;filter:blur(24px) brightness(.68)}
 #story .cardScene .inStoryCard{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #story .novel.cardScene.pure:after,#story .novel.cardScene.pure:before{display:none}
 #story .nightCall button{display:flex;justify-content:center;align-items:center;gap:7px;line-height:1.3;text-align:center;padding:10px 15px;letter-spacing:0;min-height:42px;white-space:normal}
@@ -60,6 +60,11 @@
  #story .nightCall:not(.ringing) .callCaption p{font-size:14px;line-height:1.4}
 }
 #story .callActions:empty{display:none}
+#story .spoken{max-height:38dvh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:.35em}
+#story .novel .scenery::before{content:'';position:absolute;inset:0;background:var(--story-card) center/cover no-repeat;filter:blur(28px) brightness(.55);transform:scale(1.12);pointer-events:none}
+@media(orientation:landscape){#story .novel .scenery .storyPlace[data-id^="card"]{object-fit:contain;object-position:center}}
+@media(max-width:570px){#viewer[open].cardView:not(.zoomed):has(.storyLink){--bottom:clamp(190px,24dvh,230px)}}
+@media(max-width:720px){#story .storyText{width:92vw}#story .spoken{max-height:34dvh}}
 #story .nightCall #scene #cast{pointer-events:none}
 #intro #meet small:last-child{color:#fff9ec!important;text-shadow:0 1px 4px #281508,0 0 5px #351609!important}
 /* 书房里的信笺和礼物 */

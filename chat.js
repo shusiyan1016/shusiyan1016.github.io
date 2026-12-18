@@ -1,6 +1,6 @@
-import { bearArt, bearPicker } from './bears.js?v=9e547e526f'
-import { socialUI, socialIcon } from './social.js?v=9e547e526f'
-import { links } from './links.js?v=9e547e526f'
+import { bearArt, bearPicker } from './bears.js?v=20261218a'
+import { socialUI, socialIcon } from './social.js?v=20261218a'
+import { links } from './links.js?v=20261218a'
 export function makeChat($, avatar, s, send, toast, retry) {
   const phone = $('phone'),
     box = $('thread'),
@@ -43,13 +43,13 @@ export function makeChat($, avatar, s, send, toast, retry) {
     box.replaceChildren()
     const heading = document.createElement('div')
     heading.className = 'chatDate'
-    heading.textContent = s.young ? '少年树年 · 日常陪伴' : '今天'
+    heading.textContent = s.young ? '少年树年 · 朋友' : '和树年的对话'
     box.append(heading)
     if(!logs.length){
       const intro=document.createElement('div')
       intro.className='welcomeMessage'
       const line=document.createElement('span')
-      line.textContent=s.young?'我在呢。今天有什么好玩的事吗？':'刚才窗边落了阵雨。等你有空，我想给你看看雨后的天。'
+      line.textContent=s.young?'我在。今天想一起做什么？':'你来啦。窗边刚空出一把椅子。'
       intro.append(avatar(s.young),line)
       box.append(intro)
     }
@@ -70,7 +70,7 @@ export function makeChat($, avatar, s, send, toast, retry) {
         pic.ondblclick = pat
         pic.title = '双击拍一拍'
       }
-      label.textContent = mine ? s.nickname : '树年'
+      label.textContent = mine ? (s.nickname === 'user' ? '我' : s.nickname) : '树年'
       bubble.className = 'bubble'
       bubble.textContent = text
       if(msg.wait)bubble.classList.add('liveChat')
@@ -116,7 +116,7 @@ export function makeChat($, avatar, s, send, toast, retry) {
       if (msg.pat) {
         const p = document.createElement('div')
         p.className = 'chatDate'
-        p.textContent = s.nickname + ' ' + text
+        p.textContent = (s.nickname === 'user' ? '我' : s.nickname) + ' ' + text
         box.append(p)
         continue
       }
@@ -198,5 +198,5 @@ export function profile({ s, item, persist, refresh }) {
     refresh()
   })
   item('对话与听写设置',()=>document.getElementById('apiEntry').click())
-  item('双击树年头像也能拍一拍。录音和私聊只在本次游戏中显示。').className='fine'
+  item('双击树年头像也能拍一拍。聊天会保存在本机加密存档里；录音只在本次打开时播放。').className='fine'
 }

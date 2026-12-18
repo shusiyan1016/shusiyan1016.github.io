@@ -1,5 +1,5 @@
-import { icon } from './icons.js?v=9e547e526f'
-import { effects } from './sound.js?v=9e547e526f'
+import { icon } from './icons.js?v=20261218a'
+import { effects } from './sound.js?v=20261218a'
 const node=(tag,cls='',text='')=>{
  const el=document.createElement(tag);el.className=cls;el.textContent=text;return el
 }
@@ -104,7 +104,7 @@ export function paperSettings({s,music,open,stage,persist,item,avatar,rename}){
  portrait.append(lineIcon('camera'))
  const edit=button('renameLine','',rename)
  edit.append(node('span','',s.nickname==='user'?'未设置':s.nickname))
- edit.ariaLabel='修改称呼，当前是'+s.nickname
+ edit.ariaLabel='修改称呼，'+(s.nickname==='user'?'当前未设置':'当前是'+s.nickname)
  edit.append(lineIcon('pen'))
  const who=node('div','','我的称呼')
  who.append(edit)
@@ -162,10 +162,10 @@ export function profilePage(s,open){
  for(const text of [s.young?'外表约 11 至 13 岁':'外表约 20 至 24 岁','来自异世界','精灵与恶魔混血','以人类的模样生活']) details.append(node('div','',text))
  bio.append(border,details,draw('wheelStamp','0 0 84 84','<rect x="4" y="4" width="76" height="76" fill="#ffedd6" stroke="#daad6b" stroke-width="1.5" stroke-dasharray="3 3"/><rect x="10" y="10" width="64" height="64" fill="none" stroke="#e2b880"/>'+wheel(42,40,.79)),draw('pressing','0 0 94 103','<path d="M24 13Q71 51 87 99M63 58Q65 45 73 34" stroke="#ba874b" stroke-width="1.5" fill="none"/><path d="M66 65Q30 63 24 47Q47 46 66 65M81 85Q79 65 85 53Q95 59 81 85" fill="#c9943d" opacity=".65"/>'+mark('daisy',23,19,1.34)+mark('daisy',72,30,.96)))
  const head=(id,text)=>{const h=node('h3','',text);h.prepend(lineIcon(id));h.append(draw('quillLine','0 0 240 18',sparkle(8,9,.77)+'<path d="M21 9H214" stroke="#c38e54" stroke-width=".6"/>'+sparkle(226,9,.8)));return h}
- doc.append(defs(),bio,head('feather','关于他'),node('p','',s.young?'心里藏不住事，连惊喜也只肯藏半天。换了模样，他也记得你们一起度过的每个下午。':'说是来还书。书早就搁在桌上了，他还坐在你身边，慢吞吞地给你添茶。'),head('sketch','他的侧写'))
+ doc.append(defs(),bio,head('feather','关于他'),node('p','',s.young?'他跑得快，心思也藏不住。想分享的、想拉你去看的，都明明白白写在脸上。':'他总比你早到一点，又装作只是顺路。书翻到哪页不一定记得，你说过的话却会记得。'),head('sketch','他的侧写'))
  const traits=node('div','traits')
- for(const word of s.young?['直率','纯真','爱撒娇','好奇心旺盛','爱分享']:['温柔体贴','心思细腻','可靠','很会照顾人','一点点黏人'])traits.append(node('span','',word))
- const quote=node('blockquote','',s.young?'“你看，今天的云，好像那天我们画的鲸鱼。”':'“今天没什么事要麻烦你。\n　我就是……想听你叫我的名字。”')
+ for(const word of s.young?['好奇','藏不住高兴','爱分享','会照顾自己','很重朋友']:['温柔','年下','黏人','有主意','会讨夸'])traits.append(node('span','',word))
+ const quote=node('blockquote','',s.young?'“你刚才看见了吗？那只鸟飞过去的时候，尾巴是分叉的！”':'“我没想麻烦你。\n　我就是……想听你叫我的名字。”')
  quote.append(draw('cancelStamp','0 0 82 48','<rect x="3" y="3" width="76" height="42" fill="#fdf0de" stroke="#d6ac7a" stroke-dasharray="2 2"/>'+mark('waves',8,14,.75)),draw('sprigNote','0 0 84 100',mark('twig',34,10,.85,-32)))
  doc.append(traits,head('letters','一句想对你说'),quote)
  const detail=node('details','doubleSheet')
@@ -184,9 +184,9 @@ export function paperNotes(s,open,filter,choose){
  page.append(defs(),nav)
  const recent=s.diary.filter(d=>!!d.young===!!s.young && (!filter||(filter===1?d.emotion&&d.emotion!=='日常':/陪|一起|送|收下|收到|约会|牵住/.test(d.text)))).slice(0,30)
  const samples=[
-  ['window','窗边','树年把椅子挪开了些。风从窗缝里进来，花影落在空着的那半边桌上。'],
-  ['cat','午后','树年发来一张猫的睡照。\n“只借它半张椅子，结果现在我站着。”'],
-  ['book','书页间','翻到夹着书签的那页，铅笔在旁边轻轻划了道线。他想把这一段读给你听。']
+  ['window','窗边','窗边并排摆着两个杯子。你把椅子挪近了一点，风从窗缝里钻进来。'],
+  ['cat','午后','团子把尾巴搭在树年手腕上，睡得连胡子都在抖。'],
+  ['book','书页间','书页停在同一个地方。树年没翻，像在等谁先开口。']
  ]
  if(!filter) for(const [art,place,text] of samples.slice(recent.length))recent.push({art,place,text})
  if(!recent.length)page.append(node('p','emptyLeaf',filter===1?'还没记下今天的心情。\n试试给树年发条消息。':'聊聊天，或送一份礼物，\n这里会记得你们的小默契。'))
@@ -216,13 +216,13 @@ export function paperNotes(s,open,filter,choose){
 export function callLog(s,open,call){
  const sheet=node('section','callHistory')
  const head=node('div','contactHero')
- head.append(node('strong','','树年'),node('span','',s.young?'少年 · 日常陪伴':'成年 · 窗边'))
- const dial=button('askCall',s.young?'回到消息':'请他打来',()=>s.young?document.getElementById('panel').close():call())
- dial.prepend(lineIcon(s.young?'chat':'call'))
+ head.append(node('strong','','树年'),node('span','',s.young?'少年 · 朋友':'成年 · 窗边'))
+ const dial=button('askCall','请他打来',call)
+ dial.prepend(lineIcon('call'))
  head.append(dial)
  sheet.append(head,node('h3','','最近通话'))
- const rec=(s.callHistory||[]).filter(r=>!!r.young===!!s.young)
- if(!rec.length)sheet.append(node('p','emptyCalls',s.young?'切换至成年形态后，可请树年打来。':'还没有通话记录'))
+ const rec=(s.callHistory||[]).filter(r=>!!r.young===!!s.young || (r.young === undefined && !s.young))
+ if(!rec.length)sheet.append(node('p','emptyCalls','还没有通话记录'))
  for(const r of rec){
    const row=node('div','callEvent')
    row.append(lineIcon('call'),node('span','',r.taken?'已接听　'+r.duration:'已婉拒'),node('time','',new Date(r.time).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})))
@@ -258,9 +258,8 @@ export function roomSettings(s,open,music,persist){
   const interaction=section('书房')
   toggle(interaction,'voice','树年主动搭话',()=>!s.quiet,v=>{s.quiet=!v;if(v)s.pauseTalk=false})
   toggle(interaction,'image','定时更换姿势',()=>!s.fixedPose,v=>s.fixedPose=!v)
-  toggle(interaction,'image','树年自主切换形态',()=>!s.manualOnly,v=>s.manualOnly=!v)
-  toggle(interaction,'book','减少页面动效',()=>!!s.still,v=>{s.still=v;document.body.classList.toggle('reduceUI',v)})
-  page.append(node('p','prefHint','点击树年只显示气泡。姿势会定时切换，打开手机或接通来电时暂停。'))
+    toggle(interaction,'book','减少页面动效',()=>!!s.still,v=>{s.still=v;document.body.classList.toggle('reduceUI',v)})
+  page.append(node('p','prefHint','点击树年只显示气泡。姿势会定时切换；形态会随剧情切换，也可以在左上角手动切换。打开手机或接通来电时，书房动作会暂停。'))
   const speech=section('对话与声音')
   const api=button('settingLine','',()=>open('AI 与语音'))
   api.append(lineIcon('voice'),node('span','settingName','AI 对话与听写'),lineIcon('chevron'))

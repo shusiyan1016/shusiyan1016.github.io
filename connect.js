@@ -1,4 +1,4 @@
-import { browserKeys, configurePage, links, requestAPI, transcribePCM, wave } from './links.js?v=9e547e526f'
+import { browserKeys, configurePage, links, relayHosted, requestAPI, transcribePCM, wave } from './links.js?v=20261218a'
 
 const services = [
   { id: 'chat', provider: 'DeepSeek', usage: '对话与朋友圈', flag: 'active', verified: 'chatVerified' },
@@ -108,10 +108,10 @@ export function connectPanel(host, update) {
     <div class="whereKeys"></div>
     ${services.map(providerMarkup).join('')}
     <button type="button" class="idle" role="switch"><span>用 DeepSeek 主动搭话</span><i></i></button>
-    <div class="idleHint">成年形态停留在书房时，约每半分钟调用一次。</div>
+    <div class="idleHint">停留在书房时，约每半分钟调用一次。</div>
     <details>
       <summary>数据与用量</summary>
-      只想聊天可仅填 DeepSeek。通话只参考本次对话和称呼。成年私聊会发送近期上下文、称呼、偏好与路线。朋友圈只带当前帖与公开回复。
+      只想聊天可仅填 DeepSeek。通话只参考本次对话和称呼。私聊会发送近期上下文、称呼、此刻的活动与一条相关偏好；成年私聊还会带上最近完成的约会记忆。朋友圈只带当前帖、画面说明与公开回复。
       真实聊天遇到无效或雷同回答时最多再请求一次。听写只发送录音。
     </details>
     <button type="button" class="clear">清除本次密钥</button><div class="clearNote" role="status"></div>`
@@ -119,7 +119,8 @@ export function connectPanel(host, update) {
   const get = selector => box.querySelector(selector)
   const idle = get('.idle'), clear = get('.clear'), clearNote = get('.clearNote')
   clear.hidden = !editable
-  get('.whereKeys').textContent = browserKeys ? '网页直连 · 刷新后需重新填写密钥。'
+  get('.whereKeys').textContent = relayHosted ? '公共演示 · AI 由站点提供，访客无需填写密钥。'
+    : browserKeys ? '网页直连 · 刷新后需重新填写密钥。'
     : editable ? '本机转发 · 密钥只保留到本次服务关闭。'
     : '服务端配置 · 请在启动器或部署环境中管理密钥。'
   let task, firstReply

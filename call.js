@@ -1,20 +1,40 @@
-import { icon } from './icons.js?v=9e547e526f'
-import { effects } from './sound.js?v=9e547e526f'
-import { links, deepReply } from './links.js?v=9e547e526f'
-import { createVoice } from './voice.js?v=9e547e526f'
+import { icon } from './icons.js?v=20261218a'
+import { effects } from './sound.js?v=20261218a'
+import { links, deepReply } from './links.js?v=20261218a'
+import { createVoice } from './voice.js?v=20261218a'
 
 const background=new Image()
 background.src='assets/solarium.png'
 const prepared=background.decode().then(()=>true,()=>false)
 const duration=n=>[Math.floor(n/60),n%60].map(i=>String(i).padStart(2,'0')).join(':')
-const hello=['喂。你在忙吗？','我刚泡了杯茶。陪我聊两句？','接得好快。我还在想第一句该说什么。','等下，耳机线跟扣子缠一块儿了。……好了。','今天想听你讲讲你的事。','喂，今天过得怎么样？','我有点想你了，就打过来啦。','给你猜个谜语？我也是刚学会的。']
+const hello=[
+  '喂？你那边是不是也在下雨。楼下有人把伞收错了，正站在路灯底下找。',
+  '我把窗户关好了。这回不是拿窗扣当借口，就是想听听你。',
+  '你接得这么快，我第一句反而忘了。',
+  '楼下有只猫在叫。我刚想学给你听，它跑了。',
+  '今天想听你说话。说什么都行，我在。',
+  '喂，晚饭吃了吗？别又拿一杯茶糊弄过去。',
+  '我有点想你，所以就打来了。先别笑。',
+  '刚才看见一段话，说听见喜欢的人的声音会慢半拍。你刚才是不是也慢了？',
+]
+const helloYoung=[
+  '喂喂！你那边有没有风？我窗户没关严，纸都被吹跑了。',
+  '我刚发现一只很胖的猫，就在楼下。你站着别动，我把它指给你看。',
+  '今天的暗号是银杏叶。你先说，说对了才准挂。',
+  '我这边天刚黑。你那里呢？',
+  '我本来想给你发消息，后来觉得打电话比较快。',
+  '你猜我今天找到什么了？先不告诉你。',
+  '别挂，我还没想好要讲哪件事！',
+  '今天的晚霞是橘红色的，像一块烤过的糖。你看到了吗？',
+]
 // No device access on ring or pickup. Only the microphone button may request permission.
 export function incoming({s,dialog,persist,open,done}){
-  if(dialog.open||s.young)return
+  if(dialog.open)return
+  dialog.setAttribute('aria-label','树年的来电')
   const bag=[]
   let taken=0,timer,task,ended=false,clip
   const root=document.createElement('section')
-  root.className='nightCall incoming'
+  root.className='nightCall incoming' + (s.young ? ' youngCall' : '')
   prepared.then(ok=>{if(ok&&!ended)root.classList.add('sceneReady')})
   root.innerHTML=`
     <div class="callImage"></div><div class="callShade"></div>
@@ -53,7 +73,7 @@ export function incoming({s,dialog,persist,open,done}){
     task?.abort()
     clip?.dispose()
     effects.play('hang')
-    const item={taken:!!taken,time:Date.now(),duration:duration(taken?Math.floor((Date.now()-taken)/1000):0)}
+    const item={young:!!s.young,taken:!!taken,time:Date.now(),duration:duration(taken?Math.floor((Date.now()-taken)/1000):0)}
     s.callHistory=[item,...s.callHistory||[]].slice(0,20)
     persist()
     dialog.oncancel=null
@@ -100,7 +120,7 @@ export function incoming({s,dialog,persist,open,done}){
     mic.disabled=sendButton.disabled=true
     effects.play('send')
     subtitle('…',text)
-    const answer=await deepReply({young:false,channel:'call',nickname:s.nickname,text,recent:bag.slice(-8)},ctrl.signal,
+    const answer=await deepReply({young:!!s.young,channel:'call',nickname:s.nickname,text,recent:bag.slice(-8)},ctrl.signal,
       line=>{if(!ended)subtitle(line||'…',text)})
     if(ended)return
     task=null
@@ -124,8 +144,9 @@ export function incoming({s,dialog,persist,open,done}){
     q('.talkLayer').hidden=false
     stamp()
     timer=setInterval(stamp,1000)
-    const line=hello[(s.callTurn||0)%hello.length]
-    s.callTurn=((s.callTurn||0)+1)%hello.length
+    const pool=s.young?helloYoung:hello
+    const line=pool[(s.callTurn||0)%pool.length]
+    s.callTurn=((s.callTurn||0)+1)%pool.length
     subtitle(line)
     bag.push('树年　'+line)
     q('.setCall').onclick=setup

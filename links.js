@@ -1,9 +1,11 @@
-import {message,moods} from './writing.js?v=9e547e526f'
-import {readReply, responseError, safeError, ServiceError} from './stream.js?v=9e547e526f'
-// Set only the public origin of the deployed relay here. Never put credentials in public/.
-const relayOrigin = ''
+import {message,moods} from './writing.js?v=20261218a'
+import {readReply, responseError, safeError, ServiceError} from './stream.js?v=20261218a'
+// 公共演示可由站点所有者在 relay-config.js 里填写中继地址（例如 Netlify Function）。
+// 密钥只存在中继环境变量里；public/ 永远不保存任何真实密钥。
+const relayOrigin = String(globalThis.SHUNIAN_RELAY || '').replace(/\/$/, '')
 const hosted = globalThis.location?.origin === 'https://shusiyan1016.github.io'
-export const browserKeys=hosted
+export const relayHosted = hosted && !!relayOrigin
+export const browserKeys = hosted && !relayHosted
 let directChat='',directAudio=''
 export function configurePage(config) {
   if(!hosted)throw Error('此页面不提供直连')
@@ -52,12 +54,12 @@ export const links = {
     links.chatVerified = links.inputVerified = undefined
     verificationId++
     links.active = links.input = links.audio = false
-    if(hosted){links.active=!!directChat;links.input=links.audio=!!directAudio;return}
+    if(hosted && !relayHosted){links.active=!!directChat;links.input=links.audio=!!directAudio;return}
     if(location.protocol==='file:')return
     try {
-      const res=await fetch(endpoint+'/api/status',{cache:'no-store',signal:AbortSignal.timeout(4500)})
+      const res=await fetch((relayHosted ? relayOrigin : endpoint)+'/api/status',{cache:'no-store',signal:AbortSignal.timeout(4500)})
       const d=await res.json()
-      links.oldServer=location.hostname==='127.0.0.1'&&res.headers.get('X-Shunian-Version')!=='2'
+      links.oldServer=!relayHosted&&location.hostname==='127.0.0.1'&&res.headers.get('X-Shunian-Version')!=='2'
       links.waiting = !!d.waiting
       links.active = !!d.chat
       links.localVoice = !!d.localVoice
@@ -105,12 +107,21 @@ export async function requestAPI(type, secret, body, signal, onDelta) {
   }
   try {
     active.throwIfAborted()
-    const res = hosted?await directRequest(type,body,active):await fetch(endpoint + '/api/' + type, {
-      method: 'POST', redirect:'error',
-      headers: { 'X-Shunian': 'portfolio', ...(multi ? {} : { 'Content-Type': 'application/json' }) },
-      body: multi ? body : JSON.stringify(body),
-      signal: active,
-    })
+    const res = relayHosted
+      ? await fetch(relayOrigin + '/api/' + type, {
+          method: 'POST', redirect: 'error', credentials: 'omit', cache: 'no-store',
+          headers: { 'X-Shunian': 'portfolio', ...(multi ? {} : { 'Content-Type': 'application/json' }) },
+          body: multi ? body : JSON.stringify(body),
+          signal: active,
+        })
+      : hosted
+        ? await directRequest(type, body, active)
+        : await fetch(endpoint + '/api/' + type, {
+            method: 'POST', redirect: 'error',
+            headers: { 'X-Shunian': 'portfolio', ...(multi ? {} : { 'Content-Type': 'application/json' }) },
+            body: multi ? body : JSON.stringify(body),
+            signal: active,
+          })
     if(!res.ok) {
       res.body?.cancel().catch(()=>{})
       throw responseError(res)

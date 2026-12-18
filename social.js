@@ -145,7 +145,7 @@ export function socialUI($) {
  bar.insertAdjacentHTML('afterbegin',leaves('feedAutumn')+sweep)
  const icons={back:'back',callList:'call',config:'menu',mic:'sound',smiley:'smile',expandTools:'plus'}
  for (const [key,id] of Object.entries(icons)) $(key).innerHTML=socialIcon(id)
- $('phoneInput').placeholder='输入消息…'
+ $('phoneInput').placeholder='和树年说点什么…'
  $('feed').querySelector('span').innerHTML=socialIcon('leaf')
  const navIcons=['chat','call','leaf','album','user']
  Array.from($('socialNav').children).forEach((b,i)=>{
