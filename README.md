@@ -42,7 +42,7 @@ GitHub Pages 是纯静态站，**不能安全地把 API Key 写进前端**；任
 
 ## 作品集接入
 
-作品集已按外部 Demo 链接方式接入：`项目实践` 第 04 条新增《今天也很黏人》，点击“打开试玩”直接跳到 `https://shusiyan1016.github.io/`。入口已推送到 `shusiyan1016/chenshuhan-portfolio`，并在主域 `https://chenshuhan.cloud/` 生效（GitHub Pages 备份 `https://shusiyan1016.github.io/chenshuhan-portfolio/` 会随后同步）。没有把游戏复制进作品集单页仓库，也没有做 iframe。
+作品集已按外部 Demo 链接方式接入：`项目实践` 第 04 条新增《今天也很黏人》，点击“打开试玩”直接跳到 `https://shusiyan1016.github.io/`。入口已推送到 `shusiyan1016/chenshuhan-portfolio`；主域 `https://chenshuhan.cloud/` 和 GitHub Pages 备份 `https://shusiyan1016.github.io/chenshuhan-portfolio/` 都已确认出现该入口。没有把游戏复制进作品集单页仓库，也没有做 iframe。
 
 ## 目录说明
 
