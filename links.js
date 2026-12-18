@@ -1,6 +1,38 @@
+import {message,moods} from './writing.js?v=85e01d1930'
 // Set only the public origin of the deployed relay here. Never put credentials in public/.
 const relayOrigin = ''
-const hosted = globalThis.location?.hostname === 'shusiyan1016.github.io'
+const hosted = globalThis.location?.origin === 'https://shusiyan1016.github.io'
+export const browserKeys=hosted
+let directChat='',directAudio=''
+export function configurePage(config) {
+  if(!hosted)throw Error('此页面不提供直连')
+  if(config.clear)directChat=directAudio=''
+  else {
+    if(![config.chat,config.audio].every(x=>!x||/^[a-zA-Z0-9._-]{12,500}$/.test(x)))throw Error('请检查密钥格式')
+    directChat=config.chat||directChat
+    directAudio=config.audio||directAudio
+  }
+}
+async function directRequest(type,body,signal){
+  const chat=type==='chat',tts=type==='speech'
+  const key=chat?directChat:directAudio
+  if(!key)throw Error('请先配置相应的 API 密钥')
+  const url=chat?'https://api.deepseek.com/chat/completions':'https://api.siliconflow.cn/v1/audio/'+(tts?'speech':'transcriptions')
+  const payload=chat?message(body):body
+  if(!payload)throw Error('不支持的消息类型')
+  const multi=payload instanceof FormData
+  const response=await fetch(url,{
+    method:'POST',redirect:'error',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal,
+    headers:{Authorization:'Bearer '+key,...(multi?{}:{'Content-Type':'application/json'})},
+    body:multi?payload:JSON.stringify(payload)
+  })
+  if(!response.ok || !chat)return response
+  try{
+    const result=JSON.parse((await response.json()).choices[0].message.content)
+    if(!result || Object.keys(result).length!==2 || typeof result.text!=='string'||!result.text.trim()||result.text.length>200||!moods.includes(result.emotion)||/[\r\n]|^\s*(?:树年|玩家|旁白|user)[：:]/i.test(result.text))throw Error()
+    return Response.json(result)
+  }catch{throw Error('模型返回格式异常，请重试')}
+}
 const endpoint = hosted ? relayOrigin : ''
 let player,
   playing,
@@ -20,7 +52,9 @@ export const links = {
     return !!player
   },
   async probe() {
-    if (location.protocol === 'file:' || (hosted && !endpoint)) return
+    links.active = links.input = links.audio = false
+    if(hosted){links.active=!!directChat;links.input=links.audio=!!directAudio;return}
+    if(location.protocol==='file:')return
     try {
       const d = await (
         await fetch(endpoint + '/api/status', {
@@ -56,10 +90,10 @@ export const links = {
     meter = null
   },
 }
-async function requestAPI(type, secret, body, signal) {
+export async function requestAPI(type, secret, body, signal) {
   const multi = body instanceof FormData
-  const deadline = AbortSignal.timeout(links.localVoice && type !== 'chat' ? 125000 : 26000)
-  const res = await fetch(endpoint + '/api/' + type, {
+  const deadline = AbortSignal.timeout(links.localVoice && type !== 'chat' ? 125000 : 47000)
+  const res = hosted?await directRequest(type,body,signal?AbortSignal.any([signal,deadline]):deadline):await fetch(endpoint + '/api/' + type, {
     method: 'POST',
     headers: { 'X-Shunian': 'portfolio', ...(multi ? {} : { 'Content-Type': 'application/json' }) },
     body: multi ? body : JSON.stringify(body),
@@ -67,16 +101,36 @@ async function requestAPI(type, secret, body, signal) {
   })
   if (!res.ok)
     throw Error(
-      { 401: '服务授权失效', 402: '服务额度不足', 429: '消息太快，请稍后重试', 503: '服务未配置' }[
+      { 400:'请求格式或模型不支持',403:'权限不足，请检查服务权限',502:'服务连接或响应异常',401: '密钥无效或已过期', 402: '服务额度不足', 429: '消息太快，请稍后重试', 503: '服务未配置' }[
         res.status
       ] || '服务连接失败',
     )
   return type === 'speech' ? res.arrayBuffer() : res.json()
 }
-export async function deepReply(c, fallback) {
+const replies=new Map()
+export function similar(a,b){
+  const clean=x=>x.replace(/[^\p{L}\p{N}]/gu,'').toLowerCase()
+  a=clean(a);b=clean(b)
+  if(!a||!b)return false
+  if(a===b)return true
+  if(Math.min(a.length,b.length)<5)return false
+  const pairs=x=>new Set(Array.from({length:x.length-1},(_,i)=>x.slice(i,i+2)))
+  const x=pairs(a),y=pairs(b)
+  return 2*[...x].filter(pair=>y.has(pair)).length/(x.size+y.size)>.63
+}
+export async function deepReply(c,signal) {
   try {
-    const { text, emotion } = await requestAPI('chat', null, c)
-    if (!text || c.recent?.at(-1) === '树年　' + text) throw Error('回复重复')
+    const key=String(!!c.young)+(c.post?'public':c.channel==='room'||c.room?'room':'chat')
+    const prior=replies.get(key)||[]
+    let {text,emotion}=await requestAPI('chat',null,c,signal)
+    const repeated=t=>prior.some(v=>similar(v,t))
+    if(repeated(text)){
+      const field=c.post?'publicRecent':'recent'
+      const retry={...c,[field]:[...(c[field]||[]),'树年　'+text],variation:true}
+      ;({text,emotion}=await requestAPI('chat',null,retry,signal))
+    }
+    if (!text||repeated(text)) throw Error('回复过于相似，请再试一次')
+    replies.set(key,[...prior,text].slice(-40))
     return {
       text,
       source: 'DeepSeek',
@@ -86,7 +140,7 @@ export async function deepReply(c, fallback) {
     }
   } catch (e) {
     return {
-      text: fallback,
+      text: '',
       source: 'AI 不可用 · ' + (e.name === 'Error' ? e.message : '网络异常'),
     }
   }
@@ -121,7 +175,11 @@ export async function transcribePCM(blob, signal) {
   data.append('model', 'FunAudioLLM/SenseVoiceSmall')
   data.append('file', blob, 'voice.wav')
   const r = await requestAPI('transcribe', links.audio, data, signal)
-  return typeof r.text === 'string' ? r.text.trim() : ''
+  if(typeof r.text !== 'string')return ''
+  // Keep time expressions such as “相隔数年” intact. SenseVoice may append a mood emoji.
+  return r.text.trim().replace(/[😊😡😔😀😢😰😨😮😯🤢😐]\uFE0F?$/u,'').trim()
+    .replace(/我(是|叫)数年(?=[，。！、？～!?.,\s]|$)/gu,'我$1树年')
+    .replace(/^((?:喂|嗨|你好|早安|晚安)[，,！!\s]*)?数年(?=[，。！、？～!?.,\s]|你好|你在|早安|晚安|在吗|$)/u,'$1树年')
 }
 export async function unlockAudio() {
   audioContext ??= new AudioContext()

@@ -1,5 +1,5 @@
-import { links, readLine } from './links.js'
-import { icon } from './icons.js'
+import { links, readLine } from './links.js?v=85e01d1930'
+import { icon } from './icons.js?v=85e01d1930'
 
 // Epilogue. The caller borrows the room rig without requesting a camera or microphone.
 export function afterHours({ story, stage, s, route, make, button, done }) {
@@ -35,46 +35,22 @@ export function afterHours({ story, stage, s, route, make, button, done }) {
     spoken = !!(links.audio && links.output),
     index = 0
   const list = [
-    ['到家了？我刚把手机扶稳。看得见我吗？', 6],
-    ['这样放，会不会离你有点远？', 0],
-    {
-      options: ['再靠近一点。', '看清了。你的耳朵好红。'],
-      answers: [
-        '这么近？再近一点，鼻尖就要碰到你了。',
-        '外套都脱了还这么烫。你别笑，刚才在车站，我更红。',
-      ],
-    },
-    [ride ? '刚才掏口袋，才发现票根都湿了。' : '到家路上我就在想，星星到底叠得好不好。', 1],
-    [
-      ride
-        ? '没淋雨。上去之前紧张，一直攥着它，手心出了好多汗。'
-        : '你把它放进衣袋的时候，我忘了告诉你，里面写了字。',
-      0,
-    ],
-    [
-      ride
-        ? '后来你来牵我，我其实想把手抽走，擦干净再给你。'
-        : '别拆，折痕散了就叠不回去了。我念给你听。',
-      2,
-    ],
-    [ride ? '可你握得那么紧。我就……没舍得。' : '“要是你也喜欢我，今晚能不能别只说晚安？”', 0],
-    [
-      ride
-        ? '到家才觉得亏。你就坐在我面前，我怎么舍得闭那么久的眼睛。'
-        : '写的时候没敢想，我真能在桥上把话说出来。',
-      2,
-    ],
-    {
-      options: ['那就再看一会儿。', '树年，我也想你了。'],
-      answers: [
-        '好。你去忙你的。我就待在这儿，听着你的声音就好。',
-        '嗯。我想你了。现在说这句，好像顺口多了。',
-      ],
-    },
-    ['听见了吗？', 0],
-    ['咔嗒。还认得我的糖盒吧？', 8],
-    ['我把手机靠在上面了。这样就能空出手来，陪你慢慢吃晚饭。', 1],
-    ['今天的晚安，等你困了再说。', 2],
+    [ride?'喂？你把那条照片拿出来，看看第四格。':'那颗星星还在吗？我写的是，明天陪我去拍张合照吧。',0],
+    [ride?'我拿台灯照了照。你看我手指中间。':'你画的那张小苦脸，能借我看一眼吗？',0],
+    {options:ride?['看见了。你在偷看我。','太黑啦，你念给我听。']:['举给他看。','已经改成笑脸了。'],
+      answers:ride?['我在等你点头。','照片要怎么念啊？……好吧。树年在偷看你。']:['还是画得有点像。尤其是眉毛。','那就好。我刚才照了镜子，现在确实笑得有点傻。']},
+    [ride?'我把银夹子修好了。明天你帮我别？':'我洗了三遍，你看，手指上还有一道蓝的。',1],
+    ['对了，你家附近的照相馆，明天休息。',0],
+    ['我打电话问了别家。老板问拍什么，几个人。',0],
+    ['我说两个人。然后他问，什么关系。',2],
+    {options:['你怎么说的？','你不会又说拍普通的吧？'],
+      answers:['我说，普……我跟我对象。嘴巴比脑子快了一点。','差点。都说到“普”了，又改口说，跟我对象。']},
+    ['结果人家问我，普通对象是什么意思。',1],
+    ['……你别笑了。我在电话里解释了半天。',3],
+    ['明天九点，我来接你。',0],
+    ['等一下，别挂。',0],
+    ['想听你叫我一声男朋友。',2],
+    {options:['晚安，男朋友。','留到明天见面再叫。'],answers:['哎。晚安。','行。明天见，我可记着呢。']},
   ]
   function end() {
     if (ended) return
@@ -85,7 +61,7 @@ export function afterHours({ story, stage, s, route, make, button, done }) {
       parent.insertBefore(room, sibling)
       room.inert = false
       stage.form(s.young, false)
-      stage.mood(s.emotion, true)
+      stage.mood(s.emotion, false)
     }
     story.oncancel = null
     done(started ? 'accepted' : 'skipped')
@@ -102,6 +78,7 @@ export function afterHours({ story, stage, s, route, make, button, done }) {
     const turn = list[index]
     actions.replaceChildren()
     if (turn.options) {
+      text.textContent=list[index-1]?.[0] || ''
       stage.react('listen')
       for (const [i, label] of turn.options.entries())
         actions.append(
@@ -118,22 +95,19 @@ export function afterHours({ story, stage, s, route, make, button, done }) {
       const [line, mood] = turn
       text.textContent = line
       stage.mood(mood, true)
-      stage.speak(line)
+
       if (index === 0) stage.react('greet')
       say()
-      actions.append(
-        button(
-          index === list.length - 1 ? '收下纪念卡' : '继续',
-          () => {
-            index++
-            show()
-          },
-          'callNext',
-        ),
-      )
+      if(index===list.length-1) actions.append(button('收下纪念卡',end,'callNext'))
     }
-    actions.firstChild.focus({ preventScroll: true })
+    if(actions.firstChild)actions.firstChild.focus({preventScroll:true})
+    else root.focus({preventScroll:true})
   }
+  root.tabIndex=-1
+  function advance(){
+    if(started&&!ended&&!list[index]?.options){index++;show()}
+  }
+  root.onclick=e=>{if(!e.target.closest('button'))advance()}
   function accept() {
     if (started || ended) return
     started = true
@@ -168,7 +142,7 @@ export function afterHours({ story, stage, s, route, make, button, done }) {
   root.append(screen)
   story.replaceChildren(root)
   story.onkeydown = (e) => {
-    if (e.key === 'ArrowRight' && started && !e.repeat) actions.querySelector('.callNext')?.click()
+    if(!e.repeat && (e.key==='ArrowRight'||(['Enter',' '].includes(e.key)&&e.target===root))){e.preventDefault();advance()}
   }
   story.oncancel = (e) => {
     e.preventDefault()

@@ -1,5 +1,5 @@
-import { icon } from './icons.js'
-import { links } from './links.js'
+import { icon } from './icons.js?v=85e01d1930'
+import { links } from './links.js?v=85e01d1930'
 const node=(tag,cls='',text='')=>{
  const el=document.createElement(tag);el.className=cls;el.textContent=text;return el
 }
@@ -147,7 +147,7 @@ export function paperSettings({s,music,open,stage,persist,item,avatar,rename}){
    b.ariaPressed=String((s.readSpeed??1)===i);keys.append(b)
  })
  speed.append(keys)
- for(const [key,title,next] of [['image','声音与显示','声音与显示'],['memory','树年的档案','树年的档案'],['book','帮助与玩法','玩法提示'],['info','关于游戏','关于游戏']]){
+ for(const [key,title,next] of [['voice','AI 与语音','AI 与语音'],['music','音乐与互动','音乐与互动'],['memory','人物档案','树年的档案'],['book','帮助与玩法','玩法提示'],['info','关于游戏','关于游戏']]){
     row(group2,key,title,()=>open(next)).append(lineIcon('chevron'))
  }
  book.append(defs(),name,group,group2,foldedMail())
@@ -194,7 +194,7 @@ export function paperNotes(s,open,filter,choose){
   ['book','书页间','翻到夹着书签的那页，铅笔在旁边轻轻划了道线。他想把这一段读给你听。']
  ]
  if(!filter) for(const [art,place,text] of samples.slice(recent.length))recent.push({art,place,text})
- if(!recent.length)page.append(node('p','emptyLeaf',filter===1?'还没记下今天的心情。\n试试摸摸树年的头。':'一起喝茶，或送一份礼物，\n这里会记得你们的小默契。'))
+ if(!recent.length)page.append(node('p','emptyLeaf',filter===1?'还没记下今天的心情。\n试试给树年发条消息。':'聊聊天，或送一份礼物，\n这里会记得你们的小默契。'))
  const pad=node('div','paperPad')
  if(recent.length)page.append(pad)
  let count=0
@@ -225,4 +225,40 @@ export function callLog(s,open,album){
  else paper.append(node('p','',s.young?'当前是少年形态，日常消息可以在手机里查看。':'读完《牵住落日》，这里会留下他的来电。'))
  paper.append(button('moreNote','回到消息',()=>document.getElementById('panel').close()))
  frame().append(paper)
+}
+
+export function roomSettings(s,open,music,persist){
+  const page=node('div','preferences playSettings')
+  const section=title=>{
+    page.append(node('h3','prefHeading',title))
+    const part=node('section','lined')
+    page.append(part)
+    return part
+  }
+  function toggle(parent,id,title,get,set){
+    const b=button('settingLine','',()=>{
+      set(!get());b.ariaPressed=String(get());persist()
+    })
+    b.append(lineIcon(id),node('span','settingName',title),node('i','slideToggle'))
+    b.ariaPressed=String(get())
+    parent.append(b)
+  }
+  const track=section('背景音乐')
+  toggle(track,'music','播放音乐',()=>!!s.music,()=>music.switchMusic())
+  const picker=node('select','trackPicker')
+  picker.ariaLabel='选择背景音乐'
+  music.bindPicker(picker)
+  const row=node('div','settingLine')
+  row.append(lineIcon('audio'),node('span','settingName','曲目'),picker)
+  track.append(row)
+  const interaction=section('书房')
+  toggle(interaction,'voice','树年主动搭话',()=>!s.quiet,v=>{s.quiet=!v;if(v)s.pauseTalk=false})
+  toggle(interaction,'image','树年自主切换形态',()=>!s.manualOnly,v=>s.manualOnly=!v)
+  toggle(interaction,'book','减少页面动效',()=>!!s.still,v=>s.still=v)
+  page.append(node('p','prefHint','点击树年只显示气泡。姿势会定时切换，打开手机或阅读剧情时暂停。'))
+  const speech=section('对话与声音')
+  const api=button('settingLine','',()=>open('AI 与语音'))
+  api.append(lineIcon('voice'),node('span','settingName','接口与自动朗读'),lineIcon('chevron'))
+  speech.append(api)
+  frame().append(page)
 }

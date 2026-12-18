@@ -1,33 +1,13 @@
-import { ribbon, glyph } from './collection.js'
-import { give, gifts } from './daily.js'
+import { glyph } from './collection.js?v=85e01d1930'
+import { give, gifts } from './daily.js?v=85e01d1930'
 export function wrapGifts(s, { $, stage, receive, persist, toast }) {
   const tray = $('giftTray'),
     game = $('game'),
     trigger = $('giftButton'),
     accept = $('accept')
-  const header=ribbon('送礼',label=>{
-    if(label==='送礼')return
-    close()
-    trigger.dispatchEvent(new CustomEvent('albumSection',{detail:label}))
-  },close)
-  const giftView=document.createElement('section')
-  giftView.className='giftView'
-  giftView.hidden=true;giftView.append(header)
-  game.append(giftView)
-  const prompt=document.createElement('div')
-  prompt.className='giftWhisper'
-  prompt.textContent='给我的吗？'
-  giftView.append(prompt)
   const wrap=$('wrap')
   wrap.innerHTML=glyph('close')
   tray.firstElementChild.firstChild.textContent='轻触礼物，或拖到树年身边'
-  tray.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" class="trayLace" viewBox="0 0 440 235" fill="none">'+
-    '<ellipse cx="220" cy="116" rx="205" ry="97" stroke="#ffe9bd" stroke-width="2"/>'+
-    '<ellipse cx="220" cy="116" rx="194" ry="90" stroke="#ae7438" stroke-width=".7"/>'+
-    Array.from({length:75},(_,i)=>{
-      const a=i*2*Math.PI/75,x=220+188*Math.cos(a),y=116+86*Math.sin(a)
-      return '<g transform="translate('+x+' '+y+')rotate('+(i*360/75)+')"><path d="M-1-5Q8-4 8 0T-1 5Q-10 4-10 0T-1-5Z" stroke="#fff6e2" stroke-width="1.4"/><circle r="2" fill="#fffbee"/></g>'
-    }).join('')+'</svg>')
   let drag
   function clearDrag() {
     if (!drag) return
@@ -38,7 +18,7 @@ export function wrapGifts(s, { $, stage, receive, persist, toast }) {
   }
   function close() {
     clearDrag()
-    tray.hidden = true;giftView.hidden=true
+    tray.hidden = true
     trigger.setAttribute('aria-expanded', 'false')
     game.classList.remove('gifting')
   }
@@ -113,7 +93,7 @@ export function wrapGifts(s, { $, stage, receive, persist, toast }) {
     flight(f, r.left + r.width * 0.462, r.top + r.height * 0.65, true)
     close()
     receive(line, g.name)
-    stage.react('receive')
+
     if (s.posts[0] !== old) {
       $('feed').classList.add('fresh')
     }
@@ -159,10 +139,9 @@ export function wrapGifts(s, { $, stage, receive, persist, toast }) {
   }
   trigger.onclick = () => {
     if (!tray.hidden) return close()
-    tray.hidden = false;giftView.hidden=false
+    tray.hidden = false
     trigger.setAttribute('aria-expanded', 'true')
-    game.classList.add('gifting')
-    stage.react('look')
+    $('speech').classList.remove('shown')
   }
   $('wrap').onclick = close
   window.addEventListener('keydown', (e) => {
@@ -172,7 +151,7 @@ export function wrapGifts(s, { $, stage, receive, persist, toast }) {
   document.addEventListener(
     'pointerdown',
     (e) => {
-      if (!tray.hidden && !tray.contains(e.target) && !giftView.contains(e.target) && !trigger.contains(e.target)) close()
+      if (!tray.hidden && !tray.contains(e.target) && !trigger.contains(e.target)) close()
     },
     true,
   )

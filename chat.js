@@ -1,6 +1,6 @@
-import { bearArt, bearPicker } from './bears.js'
-import { socialUI, socialIcon } from './social.js'
-import { links, readLine, wave, transcribePCM } from './links.js'
+import { bearArt, bearPicker } from './bears.js?v=85e01d1930'
+import { socialUI, socialIcon } from './social.js?v=85e01d1930'
+import { links, readLine, wave, transcribePCM } from './links.js?v=85e01d1930'
 export function makeChat($, avatar, s, send, toast) {
   const phone = $('phone'),
     box = $('thread'),
@@ -70,7 +70,7 @@ export function makeChat($, avatar, s, send, toast) {
         pic.ondblclick = pat
         pic.title = '双击拍一拍'
       }
-      label.textContent = mine ? s.nickname : '树年'
+      label.textContent = mine ? s.nickname+(msg.failed?' · 发送失败':'') : '树年'+(msg.source?' · '+msg.source:'')
       bubble.className = 'bubble'
       bubble.textContent = text
       if (msg.blob) {
@@ -111,7 +111,7 @@ export function makeChat($, avatar, s, send, toast) {
           t.textContent = text
           bubble.append(t)
         }
-      } else if (!mine && !s.young && links.audio && !msg.wait) {
+      } else if (!mine && links.audio && !msg.wait) {
         const play = document.createElement('button')
         play.className = 'listen'
         play.innerHTML = socialIcon('play') + '朗读'
@@ -189,14 +189,15 @@ export function profile({ s, item, persist, refresh }) {
     refresh()
   })
   item(
-    (links.active ? '已配置 DeepSeek · 发送后查看回应来源' : '当前使用本地回应') +
+    (links.active ? '已配置 DeepSeek · 发送后查看回应来源' : '请配置 DeepSeek 对话') +
       '\n' +
       (links.audio
         ? (links.localVoice ? '本机 VoiceStudio' : '硅基流动') + ' · 已配置听写与朗读'
         : links.waiting
           ? '正在等待本机 VoiceStudio。安装完成后打开应用，再点重新检测。'
-          : '录音可在本机回放，听写与朗读暂未开启。'),
+          : '请配置硅基流动以使用录音、听写和朗读。'),
   )
+  item('AI 与语音 · 配置和实测',()=>document.getElementById('apiEntry').click())
   if (links.waiting || links.localVoice) {
     const check = item('重新检测 VoiceStudio', async () => {
       check.disabled = true
@@ -256,7 +257,7 @@ export function profile({ s, item, persist, refresh }) {
     item('朗读音量').append(slider)
   }
   if (links.audio)
-    item('剧情与现场自动朗读　' + (links.output ? '开' : '关'), () => {
+    item('聊天、剧情与现场自动朗读　' + (links.output ? '开' : '关'), () => {
       links.output = !links.output
       links.stop()
       refresh()

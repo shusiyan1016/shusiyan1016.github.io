@@ -1,5 +1,5 @@
 // The same four sections are available over the live scene and in the album.
-import { sunsetStory } from './story.js'
+import { sunsetStory } from './story.js?v=85e01d1930'
 
 const symbols = {
   album:'<path d="M6 17 3 18 1 5l5-1M8 18H5V3h12v2"/><rect x="8" y="5" width="13" height="16" rx="1.8"/><path d="m10 16 3.5-4.5L16 15l2-2 2 3M15 9a1 1 0 1 1-2 0 1 1 0 1 1 2 0"/>',
@@ -26,7 +26,7 @@ export function decorate(node,id) {
   return node
 }
 export function saveAppearance(el,saved) {
-  el.textContent=saved?'已收藏':'收藏'
+  el.textContent=saved?'取消收藏':'收藏'
   el.setAttribute('aria-pressed',String(saved))
   decorate(el,'star')
 }
@@ -60,26 +60,16 @@ export function florets(cls){
 }
 export function ribbon(active,navigate,exit) {
   const wrap=node('section','keepsakeNav')
-  if(active==='送礼'){
-    const top=node('div','giftTop')
-    const title=node('h2','','今天也很黏人♡')
-    title.insertAdjacentHTML('beforeend',goldTrail)
-    top.append(labeled('left','返回',exit),title,labeled('home','回到书房',exit))
-    wrap.append(top)
-  }else{
-    const title=document.getElementById('title')
-    if(!title.querySelector('.goldTrail'))title.insertAdjacentHTML('beforeend',goldTrail)
-  }
-  const name=node('div','keepsakeAuthor','树年')
-  name.insertAdjacentHTML('beforeend',glyph('leaf'))
+  const title=document.getElementById('title')
+  if(!title.querySelector('.goldTrail'))title.insertAdjacentHTML('beforeend',goldTrail)
   const nav=node('div','keepsakeTabs')
   nav.ariaLabel='树年的回忆'
-  for(const [id,label] of [['album','图鉴'],['photo','朋友圈'],['gift','送礼'],['read','剧情回顾']]){
+  for(const [id,label] of [['album','卡面'],['photo','照片'],['star','收藏'],['read','剧情回顾']]){
     const b=action('',label,id,()=>navigate(label))
     b.ariaPressed=String(active===label)
     nav.append(b)
   }
-  wrap.append(name,nav)
+  wrap.append(nav)
   wrap.insertAdjacentHTML('beforeend',florets('keepsakeLily')+florets('keepsakeBranch'))
   return wrap
 }
@@ -124,15 +114,15 @@ export function reviewBook(s,avatar,play){
     book.append(node('p','quietNote','请在书房切换至成年形态，再来翻阅约会故事。'))
     return book
   }
-  const draft=s.sunsetDraft?.version===18?s.sunsetDraft:null
-  const data=draft||s.lastReading
+  const draft=s.sunsetDraft?.version===19?s.sunsetDraft:null
+  const data=draft||(s.lastReading?.version===19?s.lastReading:null)
   const list=data?sunsetStory(data).slice(0,draft?draft.index+1:undefined):[]
   const enter=action('storySeal',draft?'继续阅读 · 牵住落日':s.sunset?'重温故事 · 牵住落日':'走进故事 · 牵住落日','rewind',play)
   if(!list.length){
     book.append(node('p','quietNote','和树年一起去看一场落日吧。读过的对白会留在这里。'),enter)
     return book
   }
-  const sections=[[0,'晚风里的邀约'],[14,'熊耳朵歪了'],[48,'被你认出的那天'],[85,data.route===1?'摩天轮升起时':'海风吹过栈桥'],[118,'我想让你知道'],[136,'晚灯与归途']]
+  const sections=[[0,'熊耳证件照'],[18,'长椅底下的硬币'],[39,'只剩一组相纸'],[79,data.route===1?'末班座舱':'桥上的灯'],[116,'问清楚'],[132,'快门响了']]
   for(const [idx,[start,label]] of sections.entries()){
     if(start>=list.length) break
     const chapter=node('details','memoryChapter')

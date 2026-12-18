@@ -1,10 +1,10 @@
-import { links, readLine } from './links.js'
-import { icon } from './icons.js'
-import { sceneActor } from './performance.js'
-import { sunsetStory } from './story.js'
+import { links, readLine } from './links.js?v=85e01d1930'
+import { icon } from './icons.js?v=85e01d1930'
+
+import { sunsetStory } from './story.js?v=85e01d1930'
 export { sunsetStory }
 export function startSunset({ story, s, persist, finish, markStory, make, button, pic }) {
-  if (s.sunsetDraft && s.sunsetDraft.version !== 18) {
+  if (s.sunsetDraft && s.sunsetDraft.version !== 19) {
     s.previousSunsetDraft = s.sunsetDraft
     delete s.sunsetDraft
     persist()
@@ -28,18 +28,11 @@ export function startSunset({ story, s, persist, finish, markStory, make, button
     top = make('div', 'storyTop'),
     scene = make('div', 'scenery')
   const cg=make('div','confessionArt')
+  const cover=pic({id:'card0',title:'牵住落日 · 树年回头牵住了我的手'},'inStoryCard')
+  cover.loading='eager'
+  cg.append(cover)
   scene.append(cg)
-  let actor
   links.stop()
-  try {
-    if (!reduced()) actor = sceneActor(reduced)
-  } catch (e) {
-    console.warn('使用原画', e)
-  }
-  root.onpointermove = (e) => {
-    if (e.pointerType === 'mouse') actor?.aim((e.clientX / innerWidth - 0.5) * 2)
-  }
-  root.onpointerleave = () => actor?.aim(0)
   const close = button('', () => story.close(), 'exitStory')
   close.innerHTML = icon('cross')
   close.setAttribute('aria-label', '退出剧情并保留进度')
@@ -134,14 +127,7 @@ export function startSunset({ story, s, persist, finish, markStory, make, button
     if (entry.choice)
       for (const b of choices.children)
         response.append(button(b.textContent, () => b.click(), 'replyChoice'))
-    else
-      response.append(
-        button(
-          pages[index + 1]?.phone ? '继续聊天' : '收起手机，去见树年',
-          () => step(true),
-          'chatNext',
-        ),
-      )
+    response.hidden=!entry.choice
     thread.scrollTop = thread.scrollHeight
   }
   story.replaceChildren(root)
@@ -216,10 +202,7 @@ export function startSunset({ story, s, persist, finish, markStory, make, button
     }
     if (figure !== (person?.dataset.id || '')) {
       const old = person
-      if (old) {
-        old.classList.add('retire')
-        setTimeout(() => old.remove(), reduced() ? 0 : 320)
-      }
+      old?.remove()
       person = null
       if (figure) {
         person = make('div', 'parkPerson')
@@ -250,17 +233,18 @@ export function startSunset({ story, s, persist, finish, markStory, make, button
       { office: '街角', park: '海边游乐园', wheel: '摩天轮', pier: '栈桥' }[bg] + '　' + time
     links.stop()
     cg.dataset.angle=entry.shot||''
+    root.classList.toggle('cardScene',entry.shot==='card')
     cg.classList.toggle('revealed',!!entry.shot)
     cg.classList.toggle('still',reduced())
-    if(entry.shot || (state.route===1 && index>92))cg.classList.add('loaded')
+    if(entry.shot)cg.classList.add('loaded')
     swap(bg,entry.shot?'':pose)
-    actor?.show(entry.shot?null:person,entry,state)
+
     if (links.output && !s.young && who === '树年') {
       readLine(text, (msg) => {
         if (entry.line === text) where.textContent = msg
       })
     }
-    name.textContent = who === 'user' ? s.nickname : who || '旁白'
+    name.textContent = who === 'user' ? (s.nickname==='user'?'我':s.nickname) : who || '旁白'
     full = text
     printed = 0
     line.textContent = ''
@@ -301,7 +285,7 @@ export function startSunset({ story, s, persist, finish, markStory, make, button
       }, [62,35,15][s.readSpeed??1])
     }
     state.index = index
-    s.sunsetDraft = { ...state, version: 18 }
+    s.sunsetDraft = { ...state, version: 19 }
     persist()
     markStory()
     if (index === pages.length - 1) auto = false
@@ -319,9 +303,9 @@ export function startSunset({ story, s, persist, finish, markStory, make, button
     if (index === pages.length - 1) {
       closed = true
       links.stop()
-      actor?.close()
-      actor = null
-      s.lastReading={reply:state.reply,route:state.route,answer:state.answer}
+
+
+      s.lastReading={version:19,reply:state.reply,route:state.route,answer:state.answer}
       delete s.sunsetDraft
       finish(state.route)
       return
@@ -329,8 +313,11 @@ export function startSunset({ story, s, persist, finish, markStory, make, button
     index++
     paint()
   }
+  let startY
+  root.addEventListener('pointerdown', e=>{startY=e.clientY})
   root.onclick = (e) => {
-    if (!e.target.closest('button,aside,.storyPhone') && history.hidden) step(true)
+    if(e.detail && Math.abs(e.clientY-startY)>9)return
+    if (!e.target.closest('button,aside') && history.hidden) step(true)
   }
   story.onkeydown = (e) => {
     if (e.key === 'Escape') {
@@ -362,7 +349,7 @@ export function startSunset({ story, s, persist, finish, markStory, make, button
       clearTimeout(timer)
       clearInterval(typing)
       document.removeEventListener('visibilitychange', pause)
-      actor?.close()
+
       links.stop()
       story.onkeydown = null
     },

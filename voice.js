@@ -1,4 +1,4 @@
-import { wave, links, transcribePCM } from './links.js'
+import { wave, links, transcribePCM } from './links.js?v=85e01d1930'
 export function createVoice($, adult, send) {
   const mic = $('mic'),
     note = $('voiceNote'),
@@ -42,25 +42,27 @@ export function createVoice($, adult, send) {
       '已录 ' +
         Math.ceil(data.length / 16000) +
         ' 秒' +
-        (links.input && adult() ? '' : ' · 本机可回放，暂不能理解语音'),
+        (links.input ? '' : ' · 本机可回放，暂不能理解语音'),
     )
-    $('dictate').disabled = !links.input || !adult()
+    $('dictate').disabled = !links.input
   }
   async function submit(dictate) {
     if (!clip || controller) return
+    if(!dictate&&!links.active&&adult())return hint('发语音需要配置 DeepSeek，也可先转文字')
     const own = (controller = new AbortController()),
       blob = clip
     mic.disabled = true
     let text = ''
-    if (links.input && adult()) {
+    if (links.input) {
       hint('正在听写…')
       try {
         text = await transcribePCM(blob, own.signal)
-      } catch {}
+      } catch(e) { if(controller===own){controller=null;mic.disabled=false;hint('听写失败 · '+(e.name==='Error'?e.message:'请检查网络')+'。录音已保留');return} }
     }
     if (controller !== own) return
     controller = null
     mic.disabled = false
+    if(!text && links.input) return hint('听写未成功，录音已保留，请重试或检查语音配置')
     if (dictate) {
       if (!text) return hint('听写失败，可以重试或直接发送录音')
       $('phoneInput').value = ($('phoneInput').value + text).slice(0, 200)
@@ -76,6 +78,8 @@ export function createVoice($, adult, send) {
   $('discard').onclick = cancel
   mic.onclick = async () => {
     if (r) return stop()
+    if(!links.input)return $('apiEntry').click()
+    if($('phoneSend').disabled)return hint('请等树年回复后再录音')
     if (clip) return hint('请先发送或取消这条录音')
     links.stop()
     const own = (r = { chunks: [], size: 0 })

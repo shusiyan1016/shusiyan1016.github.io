@@ -1,4 +1,4 @@
-import { links } from './links.js'
+import { links } from './links.js?v=85e01d1930'
 export function soundtrack(s, save, notify) {
   const audio = new Audio()
   audio.loop = true
@@ -71,12 +71,7 @@ export function soundtrack(s, save, notify) {
     if (ready) play()
   })
   paint()
-  function settings(item, refresh) {
-    item('背景音乐　' + (s.music ? '开' : '关'), () => {
-      switchMusic()
-      refresh()
-    })
-    const picker = document.createElement('select')
+  function bindPicker(picker){
     picker.setAttribute('aria-label', '选择曲目')
     picker.className = 'trackPicker'
     for (const [id, title] of Object.entries(tracks))
@@ -95,19 +90,6 @@ export function soundtrack(s, save, notify) {
         play()
       }, 200)
     }
-    item('选择曲目').append(picker)
-    const volume = document.createElement('input')
-    volume.type = 'range'
-    volume.min = 0
-    volume.max = 100
-    volume.value = s.volume
-    volume.setAttribute('aria-label', '音乐音量')
-    volume.oninput = () => {
-      s.volume = Number(volume.value)
-      mix()
-    }
-    volume.onchange = save
-    item('音乐音量').append(volume)
   }
-  return { play, settings, switchMusic }
+  return { play, bindPicker, switchMusic }
 }

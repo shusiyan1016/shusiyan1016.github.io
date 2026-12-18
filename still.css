@@ -1,0 +1,189 @@
+#content .apiBox {padding:16px 18px 36px;display:grid;gap:12px;line-height:1.55;color:#583e2b;font:15px/1.6 system-ui;text-align:left}
+.apiBox h3 {font:600 20px serif;margin:0}
+.apiBox label{display:block;font-weight:600}
+#content .apiBox input {background:#fffdf6;color:#563723;display:block;width:100%;padding:11px 14px;margin:5px 0 12px;font:16px system-ui;border-radius:10px;border:1px solid #ddc8aa}
+#content .apiBox button {width:100%;display:block;text-align:center;background:#f9eedb;border:1px solid #d9bfa3;color:#6f442b;min-height:43px;font-size:15px;border-radius:14px;padding:10px}
+#content .apiBox [hidden]{display:none}
+#content .apiBox .run {background:#844729;color:#fff8e9}
+.apiBox small {font-size:13px;color:#755942}
+.apiBox .passed {color:#356143}
+.apiBox .failed {color:#a43720}
+.apiBox .checks>div{padding:5px;border-bottom:1px solid #e2ccaf}
+#entryTools #apiEntry{font:700 15px Georgia;display:grid;place-items:center;color:#733f27;padding:0}
+#panel[open][data-view="AI 与语音"] {background:#fff8ea!important;opacity:1!important;animation:none!important;color:#57331d;isolation:isolate}
+#panel[open][data-view="AI 与语音"] #content {background:#fff8ea!important;overflow:auto;opacity:1}
+#panel[open][data-view="AI 与语音"] .bar {background:#f8ead5!important}
+#panel[open][data-view="AI 与语音"]::backdrop {background:#33180880}
+#intro[open] #entryTools #apiEntry {color:#fff7e8;text-shadow:0 1px 5px #4e2917}
+#intro[open] {background:linear-gradient(0deg,#37170366,transparent 62%),url(assets/launch.png) 81% center/cover no-repeat}
+#intro #firstLight,.sunDust:before,.sunDust:after{display:none!important}
+@media(min-aspect-ratio:1/1){#intro[open]{background:linear-gradient(90deg,#3c1c0f69,transparent 63%),url(assets/launch.png) 70% center/cover no-repeat}}
+#game #scene{height:100dvh;max-height:none;width:auto;top:50%}
+#scene #cast{position:absolute;inset:auto auto 17% 50%;height:72%;width:auto;aspect-ratio:1;transform:translateX(-50%);border:0;pointer-events:auto;background:none;box-shadow:none;padding:0;overflow:hidden;border-radius:0;cursor:pointer}
+#scene[data-form=young] #cast{height:65%}
+.stillFigure{position:absolute;inset:0;background-size:200% 200%;background-repeat:no-repeat;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 5% 95%,transparent)}
+#scene #table {pointer-events:none}
+#game #speech:not(.shown),#game #caption,#dust,#veil {display:none!important}
+#game:not(.gifting) #speech.shown{position:absolute;inset:auto auto max(19dvh,100px) 50%;transform:translateX(-50%);translate:none;display:block;width:max-content;min-width:0;max-width:min(78vw,390px);height:auto;min-height:0;max-height:none;background:#fff7e8f7;color:#5e391f;text-shadow:none;box-shadow:0 4px 22px #46291440;padding:12px 19px;overflow:visible;border-radius:21px;z-index:4}
+#game:not(.gifting) #speech.shown:before{display:none}
+#game:not(.gifting) #speech.shown:after{inset:-8px auto auto 48%;width:18px;height:9px;clip-path:polygon(0 100%,65% 0,100% 100%);background:#fff7e8f7}
+#game:not(.gifting) #speech.shown #line{font:500 clamp(15px,2.1dvh,19px)/1.6 var(--title);margin:0;max-height:23dvh;overflow:auto;color:inherit;text-align:center;padding:0;text-shadow:none}
+#panel .bioPhoto{position:relative;overflow:hidden;background:url(assets/solarium.png) center/cover}
+.bioPhoto .stillFigure{width:155%;left:-27.5%;height:auto;aspect-ratio:1}
+#game :is(#gear,#bell),#entryTools button,#phone :is(#phoneSend,#mic,#back,#smiley),#panel .bar button,#story .exitPhone,#story .exitStory{display:grid;place-items:center;padding:0}
+:is(#entryTools,#game,#phone,#panel,#story) button svg{display:block;margin:auto;flex-shrink:0}
+#story .responses[hidden]{display:none!important}
+#story .storyThread,.nightCall:not(.ringing) .callScreen{cursor:pointer}
+#story .novel .scenery *,#story .novel .scenery *:before,#story .novel .scenery *:after{animation:none!important;transition:none!important}
+#story .confessionArt.loaded:before{transform:none!important}
+#story .confessionArt .inStoryCard{display:none}
+#story .cardScene .confessionArt:before{background:url(assets/card0.webp) 50% 40%/cover;filter:blur(24px) brightness(.68)}
+#story .cardScene .inStoryCard{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#story .novel.cardScene.pure:after,#story .novel.cardScene.pure:before{display:none}
+#story .nightCall button{display:flex;justify-content:center;align-items:center;gap:7px;line-height:1.3;text-align:center;padding:10px 15px;letter-spacing:0;min-height:42px;white-space:normal}
+#story .nightCall .callScreen button svg{margin:0;flex:none}
+#story .nightCall .callScreen .caller{width:100%;left:0;right:0;text-align:center;justify-items:center;align-items:center;line-height:1.35;padding:0 8px}
+#story .nightCall .callScreen .caller :is(strong,span){display:block;text-align:center;letter-spacing:0}
+#story .nightCall .callScreen .caller button{top:2px;padding:9px 12px;gap:5px;font-size:14px}
+#story .nightCall .callScreen .callActions{align-items:center;justify-content:center;grid-template-columns:minmax(0,1fr);width:100%;max-width:430px;margin-inline:auto}
+#story .ringing .callScreen .callActions{gap:clamp(16px,8vw,46px)}
+#story .ringing .callScreen .callActions button{padding:10px 6px;font-size:15px;letter-spacing:0;white-space:nowrap}
+#story .nightCall .callActions .callNext:after{display:none}
+#story .ringing .callCaption p:empty{display:none}
+#story .ringing .callScreen:before{top:30%;transform:translate(-50%,-50%)}
+#story .ringing .callScreen .caller{top:44%}
+@media(max-height:520px){
+ #story .ringing .callScreen .caller{top:42%}
+ #story .ringing .callScreen:before{top:22%}
+ #story .ringing .callScreen .callActions{margin-bottom:2dvh}
+ #story .nightCall .callScreen .callCaption{bottom:3%;gap:6px}
+ #story .nightCall:not(.ringing) .callCaption p{font-size:14px;line-height:1.4}
+}
+#story .callActions:empty{display:none}
+#story .nightCall #scene #cast{pointer-events:none}
+#intro #meet small:last-child{color:#fff9ec!important;text-shadow:0 1px 4px #281508,0 0 5px #351609!important}
+/* 书房里的信笺和礼物 */
+#game #scene #cast,#game #scene #cast:hover,#game #scene #cast:active{filter:none;scale:none;translate:none;transition:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#game #scene #cast[aria-busy=true]{cursor:progress}
+#game:not(.gifting) #speech.shown{
+ max-width:min(80vw,390px);bottom:max(21dvh,108px);border-radius:19px 19px 19px 5px;padding:13px 25px 13px 23px;
+ border:1px solid #fce1adbf;outline:1px solid #fff4d72b;outline-offset:-5px;
+ background:linear-gradient(110deg,#4a2519cc,#513022bd 60%,#6f4532c7);backdrop-filter:blur(13px);
+ box-shadow:0 7px 19px #431a0833,inset 0 0 24px #f4cc9630;filter:none;scale:none;
+}
+#game:not(.gifting) #speech.shown #line{font:400 clamp(15px,2dvh,19px)/1.7 var(--title)!important;color:#fff8e8;text-shadow:0 1px 5px #36160699;text-wrap:pretty;letter-spacing:.045em}
+#game:not(.gifting) #speech.shown:after{display:block;left:auto;right:8px;top:-7px;width:14px;height:16px;clip-path:var(--glint);background:#ffedb8;rotate:7deg}
+#game:not(.gifting) #speech.shown:before{display:block;left:auto;right:23px;top:-1px;background:linear-gradient(90deg,transparent,#fff0b6);height:1px}
+#game #giftTray:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(94vw,410px);gap:6px;bottom:max(4dvh,env(safe-area-inset-bottom));padding:8px 14px 16px;border:1px solid #fff3d4;outline:1px solid #dfb78c;outline-offset:-5px;background:linear-gradient(133deg,#fffbf2f7,#ffecd5f5),url(assets/paper.png) center/cover;border-radius:24px;z-index:7;animation:none}
+#game #giftTray>div{color:#7c4b27;font:15px/1.4 var(--title)!important;padding:0 0 0 8px}
+#game #giftTray>button{width:100%;display:grid;justify-items:center;gap:3px;align-items:center;background:none;box-shadow:none;color:#643515;padding:1px;border:none}
+#game #giftTray>button:hover{background:#d4984a1c;border-radius:16px}
+#game #giftTray>button>span{font:600 15px/1.5 var(--title)!important}
+#game #giftTray>button>small{font:12px/1.5 var(--title)!important;color:#946039;display:block;max-width:9em;white-space:normal;text-wrap:balance}
+#game #giftTray .tokenArt{width:min(21vw,10dvh,89px);margin:0}
+#game #giftTray #wrap{display:grid;place-items:center;padding:6px;color:#734528;background:transparent;box-shadow:none}
+#game #giftTray #wrap svg{width:19px;height:19px}
+@media(min-aspect-ratio:1.25){
+ #game #giftTray:not([hidden]){left:73%;bottom:10%;width:min(37vw,400px)}
+ #game:not(.gifting) #speech.shown{bottom:28dvh}
+}
+@media(max-height:480px){#game #giftTray>button>small{display:none}#game #giftTray:not([hidden]){left:67%;width:min(52vw,390px);bottom:5%}}
+#panel .artEntry{position:relative;min-width:0}
+#panel .artEntry .tile{width:100%;height:auto}
+#panel .artEntry button.favoriteMark{display:grid;place-items:center;position:absolute;right:6px;top:6px;z-index:2;border:1px solid #ffedc37a;border-radius:50%;width:32px;height:32px;min-height:0;min-width:0;padding:6px;color:#fffdf4;background:#41271880;backdrop-filter:blur(5px);box-shadow:0 2px 6px #4a251921}
+#panel .artEntry button.favoriteMark svg{margin:0;width:100%;height:100%}
+#panel .artEntry button.favoriteMark[aria-pressed=true]{background:#5e3929dc;color:#ffda86}
+#panel .photos .tile>.k-star{position:absolute;z-index:2;top:6px;right:6px;fill:#ffda86;color:white}
+#panel .keepsakeNav{padding-top:10px}
+#panel .keepsakeShell .keepsakeTabs{display:flex;gap:2px;justify-content:center;margin:0 auto;width:94%;border:0;background:#bd854c12;box-shadow:inset 0 0 0 1px #a472422b;padding:4px;border-radius:18px}
+#panel .keepsakeShell .keepsakeTabs button{flex:auto;padding-inline:4px;gap:5px;border-radius:14px;height:37px;font-size:clamp(13px,3.6cqw,16px);letter-spacing:.02em}
+#panel .keepsakeShell .keepsakeTabs button svg{margin:0;width:17px;height:17px}
+#panel .keepsakeTabs button+button:before,#panel .keepsakeTabs button:after{display:none}
+#panel .keepsakeShell .keepsakeTabs button[aria-pressed=true]{background:linear-gradient(140deg,#986038,#b97640);color:#fff9eb;box-shadow:0 2px 5px #944d1c30}
+#panel .keepsakeShell .keepsakeShelf{width:min(88%,410px);background:none;border:0;border-radius:0;box-shadow:none;gap:8px}
+#panel .keepsakeShell .keepsakeShelf button{height:32px;display:grid;place-items:center;font-size:14px;padding:0;line-height:1.4;background:none;color:#845437;box-shadow:none;letter-spacing:.04em}
+#panel .keepsakeShell .keepsakeShelf button[aria-pressed=true]{color:#743b1a;background:#fff8ec;box-shadow:0 0 0 1px #debd92,0 2px 4px #98593311;text-shadow:none}
+#panel .keepsakeShell .keepsakeShelf button:before{display:none}
+#panel .goMoments{align-self:center;margin:14px 0;background:#fff6e7;border:1px solid #d0a974;color:#773e20;border-radius:18px;font-size:14px;padding:7px 21px}
+#panel .keepsakeShell .cardFilters{margin:12px 0}
+#panel .keepsakeShell .memoryCards .tileTitle svg{margin:0}
+#panel .keepsakePages .currPage{scale:none}
+#panel .keepsakePages .currPage[aria-current=true]:after{background:#985422}
+#panel .settingLine svg,#panel .preferences .passport svg,#panel .settingLine button svg,#panel .renameLine svg{margin:0}
+#panel .preferences .lined{background:#fffaf4c9;box-shadow:0 4px 12px #955f2810;border:1px solid #debc9088}
+#panel .preferences button.settingLine:hover{color:#a55820}
+#panel .preferences .settingLine{min-height:42px}
+#panel .preferences .settingLine .settingName{flex:1}
+#panel[open]:is([data-view=声音与显示],[data-view=关于游戏],[data-view=修改称呼],[data-view=玩法提示],[data-view=相处规则],[data-view=日记],[data-view=记忆],[data-view=提醒],[data-view=表情册]){background:linear-gradient(#fff9efdd,#fff7ebca),url(assets/paper.png) center/cover;color:#5c3219}
+#panel[open]:is([data-view=声音与显示],[data-view=关于游戏],[data-view=修改称呼],[data-view=玩法提示],[data-view=相处规则],[data-view=日记],[data-view=记忆],[data-view=提醒],[data-view=表情册]) #content>button,
+#panel[open] #content .apiBox button{
+ border-radius:14px;min-height:44px;color:#643715;background:linear-gradient(155deg,#fffefa,#fff1dc);border:1px solid #deb789aa;box-shadow:inset 0 1px 2px #fff,0 2px 6px #7441150e;
+ padding:10px 15px;line-height:1.5;font:15px/1.55 var(--title)!important;text-align:center
+}
+#panel #content .apiBox button.run,#panel[data-view=修改称呼] #content button:first-of-type{background:linear-gradient(125deg,#8e502a,#bd7c46);color:white;box-shadow:0 3px 8px #7e461c33}
+#panel #content .apiBox button:disabled{opacity:.6}
+#panel #content .apiBox button.clear{background:transparent;border:0;box-shadow:none;font-size:14px!important;text-decoration:underline;text-underline-offset:4px}
+#panel .bar button:is(#close,#returnHome,#inbox) svg{margin:0}
+#panel .bar button[hidden],#panel [hidden]{display:none!important}
+#panel[open] #content{overscroll-behavior:contain}
+#panel[open] #content>.apiBox{padding:10px 8px 32px}
+#panel[open] #content>.apiBox [role=status]{font-size:14px}
+#game #giftTray[hidden]{display:none!important}
+#game #cast{outline-offset:-4px}
+@media(max-width:350px){#panel .keepsakeShell .keepsakeTabs button svg{display:none}}
+#panel[open][data-view=音乐与互动]{background:linear-gradient(#fff8edd4,#fff7eac2),url(assets/paper.png) center/cover;color:#5b331f}
+#panel[open][data-view=音乐与互动] #content{padding:0}
+#panel .playSettings{padding-top:5px;padding-bottom:32px}
+#panel .playSettings h3.prefHeading{margin:4px 0 10px;padding:0;color:#94613c;font-size:14px;letter-spacing:.1em}
+#panel .playSettings .trackPicker{margin:0;max-width:52%;padding:4px 12px;font-size:14px;color:#66351b;background:#f5e5d1;border:0;border-radius:10px}
+#panel .playSettings .prefHint{font-size:13px;line-height:1.7;color:#896343;padding:0 6px 14px}
+#panel[open] #content>button+button{margin-top:9px}
+#panel[open] #content .artEntry .tile:before{pointer-events:none}
+#panel .keepsakeTabs button svg{flex:none}
+#panel .storySeal .keepsakeIcon,#viewer .viewerFoot button>.keepsakeIcon{display:inline-block;margin:0 5px 0 0;vertical-align:middle}
+#viewer .viewerFoot button{min-height:36px;line-height:1.3;letter-spacing:0}
+#viewer .viewerFoot .storyLink{text-decoration:none}
+#story .novel .storyTop strong{white-space:nowrap;font-size:clamp(15px,4.2vw,22px)}
+@media(max-width:480px){
+ #story .novel .storyTop{gap:5px;padding-inline:10px}
+ #story .novel .storyTop strong:after{display:none}
+ #story .novel .readingTools button{padding-inline:6px;font-size:13px;gap:3px}
+ #story .novel .storyTime{font-size:11px;letter-spacing:0}
+}
+#game #cast[aria-busy=true]:after{content:"•••";position:absolute;top:65%;left:50%;transform:translateX(-50%);font:16px/28px Georgia;letter-spacing:4px;color:#ffe5bc;background:#50342acc;border:1px solid #fff6d0aa;border-radius:20px;padding:0 12px 0 16px}
+#panel[open] .bar button{min-width:30px;min-height:30px}
+#panel .bar #close,#panel .bar #returnHome{border:1px solid #c596604d;background:#fffcf5ad;border-radius:50%;box-shadow:0 3px 9px #4d2c1012}
+#panel .bar #close svg,#panel .bar #returnHome svg{width:58%;height:58%}
+#game #giftTray #wrap{border:1px solid #dfb58677;border-radius:50%;height:30px;width:30px;margin:2px}
+#game:not(.gifting) #speech.shown{max-width:min(84vw,390px);padding:12px 22px}
+#game:not(.gifting) #speech.shown #line{text-wrap:balance}
+#panel[data-view=图鉴] .keepsakePages{margin-top:12px;min-height:36px;height:52px}
+#panel[open][data-view=图鉴] .keepsakeNav .bouquet{opacity:.45}
+#panel[open][data-view=图鉴] .keepsakeShell .keepsakeTabs{position:relative;z-index:1}
+@media(max-width:480px) and (min-height:770px){#panel .memoryCards .slipWindow{aspect-ratio:.74}}
+@media(max-height:540px) and (orientation:landscape){#panel[open][data-view=图鉴]{width:min(92vw,520px);height:100dvh}#panel[open][data-view=图鉴] .memoryCards{grid-template-columns:repeat(4,minmax(0,1fr))}#panel[open][data-view=图鉴] .memoryCards .tileTitle{font-size:11px;height:30px;letter-spacing:0}#panel .memoryCards .tileTitle svg{display:none}}
+#panel .keepsakeShell .keepsakeCorner{width:min(19cqw,78px);z-index:0;bottom:0;max-height:60px}
+#panel .keepsakePages button{position:relative;z-index:1}
+#panel .artEntry{z-index:1}
+#viewer[open] .film .tile{position:relative}
+@media(max-height:530px) and (orientation:landscape){
+ #viewer[open].cardView:not(.zoomed):has(.storyLink) .framed,#viewer[open].cardView:not(.zoomed) .framed{width:min(37vw,calc((100dvh - 68px) * .666));max-height:100%}
+ #viewer[open] .viewerFoot .artText{max-width:100%;line-height:1.5}
+ #viewer[open] .viewerFoot button{white-space:nowrap}
+}
+@media(max-width:350px) and (orientation:portrait){
+ #panel .keepsakeShell .keepsakeNav{padding-top:3px}
+ #panel .keepsakeShell .cardFilters{margin:6px 0}
+ #panel .keepsakeShell .memoryCards .slipWindow{aspect-ratio:.94}
+ #panel[data-view=图鉴] .keepsakePages{margin-top:2px;height:34px}
+ #viewer .artText .origin{font-size:11px}
+}
+#panel .playSettings .settingLine .slideToggle{flex:none}
+#viewer[open] .viewerFoot button{display:inline-flex;align-items:center;justify-content:center}
+#viewer[open] .viewerFoot button .keepsakeIcon{margin:0 4px 0 0}
+#viewer[open].cardView .viewerHead>span{white-space:nowrap}
+#viewer[open].cardView .viewerFoot{overflow-y:auto;max-height:100%}
+#panel .preferences .settingLine button{display:grid;place-items:center}
+#panel .playSettings .settingLine .settingName{font-size:clamp(14px,4cqw,17px)}
+#panel #content .apiBox .checks>div{overflow-wrap:anywhere}
+#game #cast{user-select:none}

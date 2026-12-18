@@ -1,4 +1,4 @@
-import { adjust, emotions } from './core.js'
+import { adjust, emotions } from './core.js?v=85e01d1930'
 export const actions = ['摸摸头', '一起喝茶', '安静陪伴']
 export const tuning = {
   cooldown: 6500,
@@ -87,17 +87,16 @@ export function touch(s, index, now = Date.now()) {
         '把书合上，留了一段安静的时间给彼此。',
       ]
   note(s, notes[index], now)
-  if (wasLow) return y ? '嗯……好多了。谢谢你留下来陪我。' : '刚才有点难过。谢谢你愿意这样陪我。'
+  if (index === 2) return '嗯。'
+  if (wasLow) return '嗯……好多了。'
   const lines = y
     ? [
-        '哎呀，头发翘起来啦！像不像一棵小树？',
+        '这撮头发又翘起来了！',
         '我吹过啦。你看，茶叶在杯子里转圈！',
-        '嘘，听听看。窗外的树叶在说悄悄话。',
       ]
     : [
-        '再揉一下，好不好？就一下。',
-        '你的这杯没那么烫了。慢慢喝，我陪你。',
-        '好，书先放在这儿。我们就这样坐一会儿。',
+        '这边也翘起来了。',
+        '你那杯现在应该刚好。',
       ]
   return lines[index]
 }
@@ -107,9 +106,7 @@ export function conversation(s, t, plan, now = Date.now()) {
     if (plan.tone === 'warm') {
       feel(s, /想你|想我/.test(t) ? 2 : 1, true, now)
       adjust(s, [1, 3, 0])
-    } else if (plan.tone === 'space' && /讨厌|分手|不再喜欢|不喜欢你|不爱你/.test(t))
-      feel(s, 3, true, now)
-    else if (['care', 'space'].includes(plan.tone)) feel(s, 0, true, now)
+    } else if (['care', 'space'].includes(plan.tone)) feel(s, 0, true, now)
     return
   }
   const y = s.young
@@ -169,7 +166,7 @@ export function conversation(s, t, plan, now = Date.now()) {
   if (target === undefined) return
   adjust(s, [0, delta, 0])
   feel(s, target, (target === 4 && s.emotion === 3) || target === 0, now)
-  if (line && s.emotion === target) plan.fixed = line
+  if (line && !plan.fixed && s.emotion === target) plan.fixed = line
 }
 export function greeting(s, fallback) {
   const a = activityFor(s)

@@ -9,38 +9,23 @@
     <meta name="theme-color" content="#fcf7ec" />
     <link rel="icon" type="image/png" href="./assets/icon.png" />
     <link rel="apple-touch-icon" href="./assets/icon.png" />
-    <title>今天也很黏人 · 1.8</title>
-    <link rel="stylesheet" href="./style.css" />
-    <link rel="stylesheet" href="./light.css" />
-    <link rel="stylesheet" href="./sunset.css" /><link rel="stylesheet" href="./letter.css" />
-    <link rel="stylesheet" href="./dusk.css" />
-    <link rel="stylesheet" href="./paper.css" />
-    <link rel="stylesheet" href="./social.css" />
-    <link rel="stylesheet" href="./collection.css" />
-    <script defer src="./live/purismcore.js"></script>
-    <script type="module" src="./app.js"></script>
+    <title>今天也很黏人 · 1.9 · 窗边来信</title>
+    <link rel="stylesheet" href="./style.css?v=85e01d1930" />
+    <link rel="stylesheet" href="./light.css?v=85e01d1930" />
+    <link rel="stylesheet" href="./sunset.css?v=85e01d1930" /><link rel="stylesheet" href="./letter.css?v=85e01d1930" />
+    <link rel="stylesheet" href="./dusk.css?v=85e01d1930" />
+    <link rel="stylesheet" href="./paper.css?v=85e01d1930" />
+    <link rel="stylesheet" href="./social.css?v=85e01d1930" />
+    <link rel="stylesheet" href="./collection.css?v=85e01d1930" />
+    <link rel="stylesheet" href="./still.css?v=85e01d1930" />
+    <script type="module" src="./app.js?v=85e01d1930"></script>
   </head>
   <body class="booting">
     <main id="game" class="adult" aria-label="今天也很黏人">
       <div id="scene">
-        <div id="cast"></div>
+        <div id="cast" role="button" tabindex="0"></div>
         <div id="table"></div>
         <div id="veil"></div>
-        <button id="head" class="hot" aria-label="摸摸头" data-tip="摸摸头"></button>
-        <button id="eyes" class="hot" aria-label="对视" data-tip="对视"></button>
-        <button id="cheek" class="hot" aria-label="轻点脸颊" data-tip="轻点脸颊"></button>
-        <button id="shoulder" class="hot" aria-label="拍拍肩" data-tip="拍拍肩"></button>
-        <button id="shoulderR" class="hot" aria-label="拍右肩" data-tip="拍右肩"></button>
-        <button id="hand" class="hot" aria-label="碰手" data-tip="碰手"></button>
-        <button id="handR" class="hot" aria-label="碰右手" data-tip="碰右手"></button>
-        <button id="pages" class="hot" aria-label="一起看书" data-tip="一起看书"></button>
-        <button id="tea" class="hot" aria-label="一起喝茶" data-tip="一起喝茶"></button>
-        <button
-          id="book"
-          class="hot"
-          aria-label="打开桌上的日记"
-          data-tip="打开桌上的日记"
-        ></button>
       </div>
       <div id="dust" aria-hidden="true"></div>
       <header>
@@ -94,6 +79,7 @@
       <div id="firstLight" aria-hidden="true"></div>
       <div class="sunDust" aria-hidden="true"></div>
       <div id="entryTools">
+<button type="button" id="apiEntry">AI</button>
 <button type="button" id="music" aria-label="背景音乐"></button>
 <button type="button" id="entryBook" aria-label="人物档案" data-icon="book"></button>
 <button type="button" id="entryGear" aria-label="个人设置" data-icon="gear"></button></div>
@@ -113,8 +99,7 @@
           /><label for="nickname" aria-label="输入称呼" data-icon="pen"></label></div>
           <button id="enter" value="enter">进入游戏</button>
           <small
-            >启用服务后，对话可发送给 DeepSeek。语音按启动设置使用硅基流动或本机
-            VoiceStudio。</small
+            >点 AI 设置 DeepSeek 对话与硅基流动语音。</small
           >
         </section>
       </form>
@@ -131,7 +116,7 @@
       <div class="chatTop">
         <button id="back" aria-label="收起聊天">‹</button>
         <div id="chatFace" aria-hidden="true"></div>
-        <strong>树年</strong><button id="callList" aria-label="通话记录" data-icon="call"></button><button id="modeLabel" data-page="手机设置" title="手机设置"></button
+        <strong>树年</strong><button id="callList" aria-label="通话记录" data-icon="call"></button><button id="modeLabel" title="AI 与语音"></button
         ><button data-page="手机设置" aria-label="手机设置" id="config">•••</button>
       </div>
       <div id="thread" role="log" aria-live="polite"></div>
