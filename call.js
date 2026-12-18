@@ -3,6 +3,9 @@ import { effects } from './sound.js?v=9e547e526f'
 import { links, deepReply } from './links.js?v=9e547e526f'
 import { createVoice } from './voice.js?v=9e547e526f'
 
+const background=new Image()
+background.src='assets/solarium.png'
+const prepared=background.decode().then(()=>true,()=>false)
 const duration=n=>[Math.floor(n/60),n%60].map(i=>String(i).padStart(2,'0')).join(':')
 const hello=['喂。你在忙吗？','我刚泡了杯茶。陪我聊两句？','接得好快。我还在想第一句该说什么。','等下，耳机线跟扣子缠一块儿了。……好了。','今天想听你讲讲你的事。','喂，今天过得怎么样？','我有点想你了，就打过来啦。','给你猜个谜语？我也是刚学会的。']
 // No device access on ring or pickup. Only the microphone button may request permission.
@@ -12,6 +15,7 @@ export function incoming({s,dialog,persist,open,done}){
   let taken=0,timer,task,ended=false,clip
   const root=document.createElement('section')
   root.className='nightCall incoming'
+  prepared.then(ok=>{if(ok&&!ended)root.classList.add('sceneReady')})
   root.innerHTML=`
     <div class="callImage"></div><div class="callShade"></div>
     <div class="callIdentity">

@@ -10,7 +10,8 @@
 #story .nightCall button:disabled{opacity:.45}
 #story .nightCall button svg{width:24px;height:24px;stroke-width:1.7;fill:none}
 #story .callImage,#story .callShade{position:absolute;inset:0;z-index:-1;pointer-events:none}
-#story .callImage{background:url(assets/solarium.png) center/cover}
+#story .callImage{background:radial-gradient(ellipse at 20% 32%,#cfa982 0%,#725043 55%,#362934 100%)}
+#story .sceneReady .callImage{background:url(assets/solarium.png) center/cover}
 #story .callImage:before{content:'';position:absolute;left:50%;top:6%;transform:translateX(-50%);height:max(91dvh,104cqw);aspect-ratio:1;background:url(assets/adult-daily.png) 100% 0/200% 200% no-repeat}
 #story .callShade{background:linear-gradient(to bottom,#271820aa,transparent 23%,transparent 48%,#1d161d8a 66%,#17151df5)}
 #story .incoming .callImage{filter:blur(32px) saturate(.8);transform:scale(1.22)}
@@ -20,7 +21,7 @@
 #story .faceHalo:before,#story .faceHalo:after{content:'';position:absolute;inset:-15%;border:1px solid #fff3;border-radius:50%;animation:signalBloom 3s ease-out infinite}
 #story .faceHalo:after{animation-delay:-1.5s}
 @keyframes signalBloom{0%{opacity:0;transform:scale(.8)}20%{opacity:1}100%{opacity:0;transform:scale(1.32)}}
-#story .callerFace{width:100%;height:100%;border-radius:50%;background:url(assets/adult-faces.webp) 0 0 /300% 300% no-repeat,#ebd7ba}
+#story .callerFace{width:100%;height:100%;border-radius:50%;background:url(assets/adult-faces.webp) 0 0 /300% 300% no-repeat,url(assets/launch.png) 82% 30%/auto 150% no-repeat,#ebd7ba}
 #story .callIdentity h2{font:500 clamp(28px,8.6cqw,44px) var(--title);letter-spacing:.15em;text-indent:.15em;margin:clamp(25px,5dvh,65px) 0 9px;color:#fffafa;text-shadow:0 2px 10px #210c2544}
 #story .ringLabel{display:flex;align-items:center;gap:14px;color:#fff9f1d9;font-size:14px;letter-spacing:.12em}
 #story .ringLabel i{width:20px;height:1px;background:#fff5}
