@@ -1,6 +1,6 @@
-import { bearArt, bearPicker } from './bears.js?v=20261218c'
-import { socialUI, socialIcon } from './social.js?v=20261218c'
-import { links } from './links.js?v=20261218c'
+import { bearArt, bearPicker } from './bears.js?v=20261218d'
+import { socialUI, socialIcon } from './social.js?v=20261218d'
+import { links } from './links.js?v=20261218d'
 export function makeChat($, avatar, s, send, toast, retry) {
   const phone = $('phone'),
     box = $('thread'),

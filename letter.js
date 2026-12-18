@@ -1,5 +1,5 @@
-import { icon } from './icons.js?v=20261218c'
-import { effects } from './sound.js?v=20261218c'
+import { icon } from './icons.js?v=20261218d'
+import { effects } from './sound.js?v=20261218d'
 const node=(tag,cls='',text='')=>{
  const el=document.createElement(tag);el.className=cls;el.textContent=text;return el
 }

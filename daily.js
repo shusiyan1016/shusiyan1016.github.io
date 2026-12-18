@@ -1,5 +1,5 @@
-import { adjust, emotions } from './core.js?v=20261218c'
-import { tuning } from './life.js?v=20261218c'
+import { adjust, emotions } from './core.js?v=20261218d'
+import { tuning } from './life.js?v=20261218d'
 
 export const gifts = [
   {
