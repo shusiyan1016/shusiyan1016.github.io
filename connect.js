@@ -1,4 +1,4 @@
-import { browserKeys, configurePage, links, relayHosted, requestAPI, transcribePCM, wave } from './links.js?v=20261218d'
+import { browserKeys, configurePage, links, relayHosted, requestAPI, transcribePCM, wave } from './links.js?v=20261218e'
 
 const services = [
   { id: 'chat', provider: 'DeepSeek', usage: '对话与朋友圈', flag: 'active', verified: 'chatVerified' },
@@ -150,7 +150,7 @@ export function connectPanel(host, update) {
     testInfo.textContent = firstReply ? '保留首轮回答，仅发送第二条消息。' : bothRounds
     idle.disabled = !!task || !links.active || typed(chat)
     idle.setAttribute('aria-checked', String(!!(links.autoAI && links.active)))
-    clear.disabled = !!task || !(links.active || links.audio || rows.some(typed))
+    clear.disabled = !!task || !(links.active || links.input || links.audio || rows.some(typed))
     if (refresh && box.isConnected) update()
   }
   function note(row, text = '', failed = false) {

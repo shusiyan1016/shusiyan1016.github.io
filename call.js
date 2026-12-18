@@ -1,7 +1,7 @@
-import { icon } from './icons.js?v=20261218d'
-import { effects } from './sound.js?v=20261218d'
-import { links, readLine, deepReply } from './links.js?v=20261218d'
-import { createVoice } from './voice.js?v=20261218d'
+import { icon } from './icons.js?v=20261218e'
+import { effects } from './sound.js?v=20261218e'
+import { links, readLine, deepReply } from './links.js?v=20261218e'
+import { createVoice } from './voice.js?v=20261218e'
 
 const background=typeof Image==='undefined'?null:new Image()
 if(background)background.src='assets/solarium.png'

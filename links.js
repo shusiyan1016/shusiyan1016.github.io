@@ -1,5 +1,5 @@
-import {message,moods} from './writing.js?v=20261218d'
-import {readReply, responseError, safeError, ServiceError} from './stream.js?v=20261218d'
+import {message,moods} from './writing.js?v=20261218e'
+import {readReply, responseError, safeError, ServiceError} from './stream.js?v=20261218e'
 // 公共演示可由站点所有者在 relay-config.js 里填写中继地址（例如 Netlify Function）。
 // 密钥只存在中继环境变量里；public/ 永远不保存任何真实密钥。
 const relayOrigin = String(globalThis.SHUNIAN_RELAY || '').replace(/\/$/, '')
@@ -63,7 +63,9 @@ export const links = {
       links.waiting = !!d.waiting
       links.active = !!d.chat
       links.localVoice = !!d.localVoice
-      links.input = links.audio = !!d.audio
+      // input：听写；audio：TTS/朗读。中继可只开听写（audio=false, input=true）。
+      links.input = d.input === true || !!d.audio
+      links.audio = !!d.audio
       // 中继函数冷启动可能让第一句等十几秒；探测成功后空跑一次 chat 预热，不触发上游模型。
       if (relayHosted && links.active)
         setTimeout(() => {

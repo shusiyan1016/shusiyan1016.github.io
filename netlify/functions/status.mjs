@@ -37,7 +37,12 @@ export default async function handler(request) {
     })
   }
   return Response.json(
-    { chat: !!process.env.DEEPSEEK_API_KEY, audio: false },
+    {
+      chat: !!process.env.DEEPSEEK_API_KEY,
+      // 只接听写时不返回 TTS；树年朗读沿用 2.0 的停用设定。
+      audio: false,
+      input: !!process.env.SILICONFLOW_API_KEY,
+    },
     { headers: headers(request) },
   )
 }

@@ -35,9 +35,10 @@ DEEPSEEK_API_KEY=你的密钥 node preview.mjs
 GitHub Pages 是纯静态站，**不能安全地把 API Key 写进前端**；任何人打开页面都能从源码或请求里拿到 Key。因此公开 Demo 走中继，Key 只存在于 Netlify 的环境变量。
 
 - 中继站点：<https://shunian-ai-relay.netlify.app/>（只放函数，不放游戏）。
-- 生产环境已设置 `DEEPSEEK_API_KEY`（Netlify 站点环境变量，非仓库/前端），并确认 `/api/status` 返回 `{"chat":true}`、真实对话请求可返回树年的 JSON 回复。
-- `relay-config.js` 已指向中继；GitHub Pages 上的访客会自动走“站点统一提供 AI”，不需要再填 Key。`netlify/functions/chat.mjs` 只允许 `https://shusiyan1016.github.io` 或同源请求，带 30 次 / 10 分钟的简单限流。
-- 中继目前只代理对话，不代理听写与语音合成。公开演示请使用限额 Key 并留意用量。
+- 生产环境已设置 `DEEPSEEK_API_KEY` 与 `SILICONFLOW_API_KEY`（Netlify 站点环境变量，非仓库/前端）。`/api/status` 返回 `{"chat":true,"audio":false,"input":true}`：对话与听写可用，树年朗读按 2.0 设定保持停用。
+- 对话：`netlify/functions/chat.mjs` → DeepSeek；听写：`netlify/functions/transcribe.mjs` → 硅基流动 SenseVoiceSmall。两个端点都只允许 `https://shusiyan1016.github.io` 或同源请求，带 30 次 / 10 分钟的简单限流。
+- 听写已用真实中文语音 WAV 回归：请求中继返回“姐姐，你在吗？今天天气真好。”。手机麦克风录音、语音消息、转文字按钮、录音验证走同一端点。树年朗读（CosyVoice）尚未接入；需要另加 `/api/speech` 与朗读开关。
+- `relay-config.js` 已指向中继；GitHub Pages 上的访客会自动走“站点统一提供 AI 与听写”，不需要再填 Key。
 - 本地 Key 文件已在使用后删除，不在仓库里；**不要把真实 Key 提交到仓库、前端 JS、README 或任何公开页面**。
 
 ## 作品集接入
@@ -53,12 +54,13 @@ GitHub Pages 是纯静态站，**不能安全地把 API Key 写进前端**；任
 - `album.js` / `exhibit.js` / `chat.js` / `room.js` / `call.js` / `letter.js`：图鉴、聊天、书房、通话与设置
 - `glass.css` / `exhibit.css`：磨砂质感与卡面展廊
 - `assets/audio/`：CC0 配乐、音效来源说明
-- `netlify/functions/`：公共 AI 中继
+- `netlify/functions/`：公共 AI 中继（chat / status / transcribe）
 
 ## 约束与未完成
 
 - 少年形态只写非恋爱日常，保持在 11–13 岁外观；如果要把少年形态也作为恋爱形态，需要先明确其年龄/设定，而不是靠“同一个人”绕过年龄边界。这是本轮需要你确认的安全边界。
 - `card11` 已改为成年卡（原少年分支含恋爱向表述），进入时自动切成年；`card10` 保留双形态，但少年分支只写朋友式的自我认同与拍照，不写恋爱。
+- 声音：录音听写、语音消息、录音验证已接通（中继 → 硅基流动 SenseVoiceSmall）；树年朗读/来电自动朗读仍按 2.0 设定停用，所以不会自动出声。
 - 来电对成年和少年都开放；少年的通话只写朋友间的日常。录音只在本次打开期间播放；文字聊天和长期记忆保存最近 50 条（AI 每轮读最近 8 条 + 一条相关记忆）。
 - 其余 11 张卡面已经完成“两选择 + 卡面文案落地 + 姐姐称呼 + 画面收束”的第二轮重写；卡0仍用 1.9 经典多场景，不改写。
 - 配乐仍使用 `freepd.cn` 镜像标注的 CC0 曲目（FreePD.com 已关闭）；来源说明见 `assets/audio/ATTRIBUTION.md`。作品集入口已在主域生效，GitHub Pages 备份会稍后同步。
