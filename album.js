@@ -1,16 +1,16 @@
-import { ribbon, labeled, decorate, saveAppearance, pagination, albumStrip, toggleRow, glyph } from './collection.js?v=20261219a'
-import {icon} from './icons.js?v=20261219a'
-import { effects } from './sound.js?v=20261219a'
-import { inspectCard } from './foil.js?v=20261219a'
-import { pauseReply } from './intent.js?v=20261219a'
-import { adjust, privateTopic } from './core.js?v=20261219a'
-import { respond } from './persona.js?v=20261219a'
-import { startStory } from './sunset.js?v=20261219a'
-import { startSunset } from './classic-sunset.js?v=20261219a'
-import { afterHours } from './call.js?v=20261219a'
-import { storyInfo, STORY_VERSION } from './story.js?v=20261219a'
-import { createExhibit } from './exhibit.js?v=20261219a'
-import { createArchive } from './archive.js?v=20261219a'
+import { ribbon, labeled, decorate, saveAppearance, pagination, albumStrip, toggleRow, glyph } from './collection.js?v=20261219b'
+import {icon} from './icons.js?v=20261219b'
+import { effects } from './sound.js?v=20261219b'
+import { inspectCard } from './foil.js?v=20261219b'
+import { pauseReply } from './intent.js?v=20261219b'
+import { adjust, privateTopic } from './core.js?v=20261219b'
+import { respond } from './persona.js?v=20261219b'
+import { startStory } from './sunset.js?v=20261219b'
+import { startSunset } from './classic-sunset.js?v=20261219b'
+import { afterHours } from './call.js?v=20261219b'
+import { storyInfo, STORY_VERSION } from './story.js?v=20261219b'
+import { createExhibit } from './exhibit.js?v=20261219b'
+import { createArchive } from './archive.js?v=20261219b'
 
 const CLASSIC_VERSION = 31
 const photographs = [
@@ -551,7 +551,7 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
     const shell=make('section','keepsakeShell')
     shell.append(ribbon(tab,chooseSection))
     content.append(shell)
-    if(tab==='世界深处'){
+    if(tab==='他的往事'){
       shell.append(createArchive({s,persist,toast}).root)
       content.scrollTop=0
       return

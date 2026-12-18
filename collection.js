@@ -68,7 +68,7 @@ function choose(trigger,fn,selector) {
 export function ribbon(active,navigate) {
   const wrap=node('section','keepsakeNav')
   const nav=group('图鉴分类','keepsakeTabs')
-  for(const [id,label] of [['album','卡面'],['deep','世界深处'],['photo','照片'],['star','收藏']]){
+  for(const [id,label] of [['album','卡面'],['deep','他的往事'],['photo','照片'],['star','收藏']]){
     const b=action('',label,id,()=>{
       if(active!==label)choose(b,()=>navigate(label),'.keepsakeTabs [aria-pressed=true]')
     })

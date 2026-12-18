@@ -1,8 +1,8 @@
-// 世界深处 05、秘密时光 01–02。
+// 他的往事 05、与他相遇 01–02。
 export const ARCHIVE_B = [
   {
     id: 'two-ages',
-    group: '世界深处',
+    group: '他的往事',
     no: '05',
     title: '两个年龄的底片',
     subtitle: '同一张底片，多曝了一次',
@@ -57,7 +57,7 @@ export const ARCHIVE_B = [
   },
   {
     id: 'flower-gate',
-    group: '秘密时光',
+    group: '与他相遇',
     no: '01',
     title: '花门之前',
     subtitle: '下一张，站我旁边',
@@ -112,7 +112,7 @@ export const ARCHIVE_B = [
   },
   {
     id: 'blank-page',
-    group: '秘密时光',
+    group: '与他相遇',
     no: '02',
     title: '没有写完的那一页',
     subtitle: '以后也一起写',

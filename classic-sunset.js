@@ -1,5 +1,5 @@
-import { links, readLine } from './links.js?v=20261219a'
-import { icon } from './icons.js?v=20261219a'
+import { links, readLine } from './links.js?v=20261219b'
+import { icon } from './icons.js?v=20261219b'
 
 import { sunsetStory } from './classic-story.js'
 export { sunsetStory }

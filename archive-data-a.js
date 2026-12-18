@@ -1,7 +1,7 @@
 export const ARCHIVE_A = [
   {
     id: 'origin-name',
-    group: '世界深处',
+    group: '他的往事',
     no: '01',
     title: '名字落下的那天',
     subtitle: '他来的第一夜',
@@ -25,7 +25,7 @@ export const ARCHIVE_A = [
   },
   {
     id: 'origin-rain',
-    group: '世界深处',
+    group: '他的往事',
     no: '02',
     title: '另一个世界的雨季',
     subtitle: '一棵树，一场很长的雨',
@@ -49,7 +49,7 @@ export const ARCHIVE_A = [
   },
   {
     id: 'origin-studio',
-    group: '世界深处',
+    group: '他的往事',
     no: '03',
     title: '修旧东西的人',
     subtitle: '旧照相馆的灯',
@@ -74,7 +74,7 @@ export const ARCHIVE_A = [
   },
   {
     id: 'origin-latch',
-    group: '世界深处',
+    group: '他的往事',
     no: '04',
     title: '窗扣与夜路',
     subtitle: '他总说窗关不严',

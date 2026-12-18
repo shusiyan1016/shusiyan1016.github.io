@@ -1,8 +1,8 @@
-import { icon } from './icons.js?v=20261219a'
-import { effects } from './sound.js?v=20261219a'
-import { links, readLine, deepReply } from './links.js?v=20261219a'
-import { createVoice } from './voice.js?v=20261219a'
-import { treeName } from './contact.js?v=20261219a'
+import { icon } from './icons.js?v=20261219b'
+import { effects } from './sound.js?v=20261219b'
+import { links, readLine, deepReply } from './links.js?v=20261219b'
+import { createVoice } from './voice.js?v=20261219b'
+import { treeName } from './contact.js?v=20261219b'
 
 const background=typeof Image==='undefined'?null:new Image()
 if(background)background.src='assets/solarium.png'

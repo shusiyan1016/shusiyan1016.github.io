@@ -1,5 +1,5 @@
-import { ARCHIVE_A } from './archive-data-a.js?v=20261219a'
-import { ARCHIVE_B } from './archive-data-b.js?v=20261219a'
+import { ARCHIVE_A } from './archive-data-a.js?v=20261219b'
+import { ARCHIVE_B } from './archive-data-b.js?v=20261219b'
 
 const ARCHIVE = [...ARCHIVE_A, ...ARCHIVE_B]
 const el = (tag, cls, text = '') => {
@@ -18,7 +18,7 @@ const backSvg =
 export function createArchive({ s, persist, toast }) {
   s.archiveRead ??= {}
   const root = el('section', 'archive')
-  root.setAttribute('aria-label', '世界深处 · 树年档案')
+  root.setAttribute('aria-label', '他的往事 · 树年档案')
 
   const affinity = () => Math.max(0, Math.min(100, Math.round(Number(s.values?.[0]) || 0)))
   const isOpen = (entry) => affinity() >= (Number(entry.threshold) || 0)
@@ -27,7 +27,7 @@ export function createArchive({ s, persist, toast }) {
   const head = el('div', 'archiveHead')
   const titleBox = el('div', 'archiveHeading')
   titleBox.innerHTML =
-    '<span class="archiveKicker">WORLD BENEATH</span><h2>世界深处</h2><p>树年的来处、他在这边的生活，以及那些没在书房里说完的事。</p>'
+    '<span class="archiveKicker">HIS PAST</span><h2>他的往事</h2><p>他来的地方、他在这边的生活，以及与你相遇之后的事。</p>'
   const stats = el('div', 'archiveStats')
   const bond = el('div', 'archiveStat')
   const bondLabel = el('span', 'archiveStatLabel', '好感度')
@@ -78,7 +78,7 @@ export function createArchive({ s, persist, toast }) {
       if (entry.group !== lastGroup) {
         lastGroup = entry.group
         const label = el('div', 'archiveGroupLabel')
-        label.innerHTML = `<span>${entry.group}</span><small>${entry.group === '秘密时光' ? '高好感度' : '来处与生涯'}</small>`
+        label.innerHTML = `<span>${entry.group}</span><small>${entry.group === '与他相遇' ? '靠近之后' : '来处与生涯'}</small>`
         nav.append(label)
       }
       const open = isOpen(entry)
