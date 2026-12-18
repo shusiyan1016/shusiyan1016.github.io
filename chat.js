@@ -1,7 +1,7 @@
-import { bearArt, bearPicker } from './bears.js?v=85e01d1930'
-import { socialUI, socialIcon } from './social.js?v=85e01d1930'
-import { links, readLine, wave, transcribePCM } from './links.js?v=85e01d1930'
-export function makeChat($, avatar, s, send, toast) {
+import { bearArt, bearPicker } from './bears.js?v=9e547e526f'
+import { socialUI, socialIcon } from './social.js?v=9e547e526f'
+import { links } from './links.js?v=9e547e526f'
+export function makeChat($, avatar, s, send, toast, retry) {
   const phone = $('phone'),
     box = $('thread'),
     clips = new Map()
@@ -70,9 +70,10 @@ export function makeChat($, avatar, s, send, toast) {
         pic.ondblclick = pat
         pic.title = '双击拍一拍'
       }
-      label.textContent = mine ? s.nickname+(msg.failed?' · 发送失败':'') : '树年'+(msg.source?' · '+msg.source:'')
+      label.textContent = mine ? s.nickname : '树年'
       bubble.className = 'bubble'
       bubble.textContent = text
+      if(msg.wait)bubble.classList.add('liveChat')
       if (msg.blob) {
         if (!clips.has(msg.id)) clips.set(msg.id, URL.createObjectURL(msg.blob))
         const b = document.createElement('button')
@@ -111,12 +112,6 @@ export function makeChat($, avatar, s, send, toast) {
           t.textContent = text
           bubble.append(t)
         }
-      } else if (!mine && links.audio && !msg.wait) {
-        const play = document.createElement('button')
-        play.className = 'listen'
-        play.innerHTML = socialIcon('play') + '朗读'
-        play.onclick = () => readLine(text, hint)
-        bubble.append(play)
       }
       if (msg.pat) {
         const p = document.createElement('div')
@@ -132,7 +127,14 @@ export function makeChat($, avatar, s, send, toast) {
       body.append(label)
       if (msg.bear !== undefined) body.append(bearArt(msg.bear))
       if (!mine || msg.bear === undefined) body.append(bubble)
-      if (msg.at) {
+      if(msg.failed){
+        const failed=document.createElement('button')
+        failed.className='sendError'
+        failed.textContent=msg.error+' · '+(links.active?'点此重试':'设置 AI')
+        failed.onclick=()=>retry(msg)
+        failed.disabled=busy
+        body.append(failed)
+      }else if (msg.at) {
         const time = document.createElement('time')
         time.textContent = new Date(msg.at).toLocaleTimeString('zh-CN', {
           hour: '2-digit',
@@ -154,7 +156,14 @@ export function makeChat($, avatar, s, send, toast) {
     n.textContent = t
     hide = setTimeout(() => (n.hidden = true), 3700)
   }
-  return { show, paint, hint }
+  function stream(text){
+    const bubble=box.querySelector('.liveChat')
+    if(!bubble)return
+    const bottom=box.scrollTop+box.clientHeight>=box.scrollHeight-50
+    bubble.textContent=text||'正在输入…'
+    if(bottom)box.scrollTop=box.scrollHeight
+  }
+  return {show,paint,hint,stream}
 }
 export function profile({ s, item, persist, refresh }) {
   item('我的头像')
@@ -188,79 +197,6 @@ export function profile({ s, item, persist, refresh }) {
     persist()
     refresh()
   })
-  item(
-    (links.active ? '已配置 DeepSeek · 发送后查看回应来源' : '请配置 DeepSeek 对话') +
-      '\n' +
-      (links.audio
-        ? (links.localVoice ? '本机 VoiceStudio' : '硅基流动') + ' · 已配置听写与朗读'
-        : links.waiting
-          ? '正在等待本机 VoiceStudio。安装完成后打开应用，再点重新检测。'
-          : '请配置硅基流动以使用录音、听写和朗读。'),
-  )
-  item('AI 与语音 · 配置和实测',()=>document.getElementById('apiEntry').click())
-  if (links.waiting || links.localVoice) {
-    const check = item('重新检测 VoiceStudio', async () => {
-      check.disabled = true
-      check.textContent = '正在检查本机语音服务…'
-      await links.probe()
-      if (check.isConnected) refresh()
-    })
-  }
-  if (links.localVoice && !s.young) {
-    const test = item('试听树年，并将试听音频转成文字', async () => {
-      const status = item('准备配音，首次加载模型需要一点时间。')
-      test.after(status)
-      test.disabled = true
-      const ctrl = new AbortController()
-      const panel = document.getElementById('panel')
-      const abort = () => ctrl.abort()
-      panel.addEventListener('close', abort, { once: true })
-      try {
-        const sample = '我是树年。窗子关好了，我想你了。'
-        const buf = await readLine(sample, (msg) => {
-          status.textContent = msg
-        })
-        if (!buf || !status.isConnected) return
-        status.textContent = '配音已生成，正在请 VoiceStudio 听写。'
-        const ctx = new OfflineAudioContext(1, Math.ceil(Math.min(buf.duration, 18) * 16000), 16000)
-        const clip = ctx.createBufferSource()
-        clip.buffer = buf
-        clip.connect(ctx.destination)
-        clip.start()
-        const pcm = (await ctx.startRendering()).getChannelData(0)
-        if (!status.isConnected) return
-        const transcript = await transcribePCM(
-          wave(Int16Array.from(pcm, (x) => Math.max(-32768, Math.min(32767, x * 32767)))),
-          ctrl.signal,
-        )
-        status.textContent = '原句　' + sample + '\n听写　' + (transcript || '没有识别出文字')
-      } catch {
-        status.textContent = '暂时没有收到听写结果。请在 VoiceStudio 确认语音识别模型已准备好。'
-      } finally {
-        test.disabled = false
-        panel.removeEventListener('close', abort)
-      }
-    })
-  }
-  if (links.audio) {
-    const slider = document.createElement('input')
-    slider.type = 'range'
-    slider.min = 0
-    slider.max = 100
-    slider.value = s.voiceVolume ?? 85
-    slider.ariaLabel = '朗读音量'
-    slider.oninput = () => {
-      s.voiceVolume = Number(slider.value)
-      links.volume = s.voiceVolume / 100
-    }
-    slider.onchange = persist
-    item('朗读音量').append(slider)
-  }
-  if (links.audio)
-    item('聊天、剧情与现场自动朗读　' + (links.output ? '开' : '关'), () => {
-      links.output = !links.output
-      links.stop()
-      refresh()
-    })
-  item('双击树年头像也可以拍一拍。录音和私聊仅在本次页面内保留。').className = 'fine'
+  item('对话与听写设置',()=>document.getElementById('apiEntry').click())
+  item('双击树年头像也能拍一拍。录音和私聊只在本次游戏中显示。').className='fine'
 }

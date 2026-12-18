@@ -1,4 +1,4 @@
-import { adjust, emotions } from './core.js?v=85e01d1930'
+import { adjust, emotions } from './core.js?v=9e547e526f'
 export const actions = ['摸摸头', '一起喝茶', '安静陪伴']
 export const tuning = {
   cooldown: 6500,

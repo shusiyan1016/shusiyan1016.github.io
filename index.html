@@ -9,16 +9,20 @@
     <meta name="theme-color" content="#fcf7ec" />
     <link rel="icon" type="image/png" href="./assets/icon.png" />
     <link rel="apple-touch-icon" href="./assets/icon.png" />
-    <title>今天也很黏人 · 1.9 · 窗边来信</title>
-    <link rel="stylesheet" href="./style.css?v=85e01d1930" />
-    <link rel="stylesheet" href="./light.css?v=85e01d1930" />
-    <link rel="stylesheet" href="./sunset.css?v=85e01d1930" /><link rel="stylesheet" href="./letter.css?v=85e01d1930" />
-    <link rel="stylesheet" href="./dusk.css?v=85e01d1930" />
-    <link rel="stylesheet" href="./paper.css?v=85e01d1930" />
-    <link rel="stylesheet" href="./social.css?v=85e01d1930" />
-    <link rel="stylesheet" href="./collection.css?v=85e01d1930" />
-    <link rel="stylesheet" href="./still.css?v=f4f4fc8a4d" />
-    <script type="module" src="./app.js?v=85e01d1930"></script>
+    <title>今天也很黏人 · 2.0 · 窗边来信</title>
+    <link rel="stylesheet" href="./style.css?v=9e547e526f" />
+    <link rel="stylesheet" href="./light.css?v=9e547e526f" />
+    <link rel="stylesheet" href="./sunset.css?v=9e547e526f" /><link rel="stylesheet" href="./letter.css?v=9e547e526f" />
+    <link rel="stylesheet" href="./dusk.css?v=9e547e526f" />
+    <link rel="stylesheet" href="./paper.css?v=9e547e526f" />
+    <link rel="stylesheet" href="./social.css?v=9e547e526f" />
+    <link rel="stylesheet" href="./collection.css?v=9e547e526f" />
+    <link rel="stylesheet" href="./still.css?v=9e547e526f" />
+    <link rel="stylesheet" href="./everyday.css?v=9e547e526f" />
+    <link rel="stylesheet" href="./keepsakes.css?v=9e547e526f" />
+    <link rel="stylesheet" href="./connect.css?v=9e547e526f" />
+    <link rel="stylesheet" href="./call.css?v=9e547e526f" />
+    <script type="module" src="./app.js?v=9e547e526f"></script>
   </head>
   <body class="booting">
     <main id="game" class="adult" aria-label="今天也很黏人">
@@ -44,9 +48,10 @@
         </button>
       </div>
       <section id="stats" role="button" tabindex="0" aria-label="查看心情和陪伴记录"></section>
-      <button id="ticket" aria-label="进入剧情 牵住落日">
-        <span class="stub" data-icon="wheel"></span><span><small>卡面故事</small><b>牵住落日</b></span></button
-      ><button id="due" hidden></button>
+      <button id="focusMode" aria-pressed="false" aria-label="纯享立绘" title="纯享立绘">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/><path d="M8 12q4-6 8 0-4 6-8 0Z"/></svg>
+      </button>
+      <button id="due" hidden></button>
       <button id="speech">
         <span id="caption"><b>树年</b>・<span id="mood"></span><span id="activity"></span></span
         ><span id="line" aria-live="polite"></span>
@@ -66,6 +71,7 @@
           <button id="giftButton" aria-expanded="false" aria-controls="giftTray">
             <span data-icon="gift"></span>送礼
           </button>
+          <button id="invite" aria-label="接听树年来电" aria-haspopup="dialog"><span data-icon="call"></span>来电</button>
           <button data-page="日记"><span data-icon="book"></span>日记</button>
           <button data-page="图鉴"><span data-icon="cards"></span>图鉴</button>
         </nav>
@@ -99,7 +105,7 @@
           /><label for="nickname" aria-label="输入称呼" data-icon="pen"></label></div>
           <button id="enter" value="enter">进入游戏</button>
           <small
-            >点 AI 设置 DeepSeek 对话与硅基流动语音。</small
+            >右上角「AI」可设置对话和语音输入</small
           >
         </section>
       </form>
@@ -110,7 +116,7 @@
         </div>
       </section>
     </dialog>
-    <dialog id="story" aria-label="牵住落日 剧情"></dialog>
+    <dialog id="story" aria-label="树年的来电"></dialog>
     <dialog id="viewer"></dialog>
     <dialog id="phone" aria-label="手机 · 树年">
       <div class="chatTop">
@@ -126,10 +132,8 @@
         <button id="discard">取消</button><button id="dictate">转文字</button
         ><button id="sendAudio">发语音</button>
       </div>
-      <div id="tools">
-        <button data-page="朋友圈" id="feed">
-          <span data-icon="moments"></span>朋友圈<em id="badge" hidden></em></button
-        ><button id="pat"><span data-icon="hand"></span>拍一拍</button
+      <div id="tools" hidden>
+        <button id="feed" data-page="朋友圈"><span data-icon="moments"></span>朋友圈<em id="badge" hidden></em></button        ><button id="pat"><span data-icon="hand"></span>拍一拍</button
         ><button id="emoji"><span data-icon="smile"></span>表情</button>
         <button data-page="相册"><span data-icon="memory"></span>相册</button>
         <button data-page="手机设置"><span data-icon="gear"></span>我</button>
@@ -146,6 +150,7 @@
           required
         /><button type="button" aria-label="表情贴纸" id="smiley" data-icon="smile"></button><button type="button" id="expandTools" aria-label="更多功能">＋</button><button id="phoneSend" aria-label="发送" data-icon="send"></button>
       </form>
+      <div id="messageNav"></div>
     </dialog>
     <dialog id="panel">
       <div class="bar">

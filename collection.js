@@ -1,6 +1,3 @@
-// The same four sections are available over the live scene and in the album.
-import { sunsetStory } from './story.js?v=85e01d1930'
-
 const symbols = {
   album:'<path d="M6 17 3 18 1 5l5-1M8 18H5V3h12v2"/><rect x="8" y="5" width="13" height="16" rx="1.8"/><path d="m10 16 3.5-4.5L16 15l2-2 2 3M15 9a1 1 0 1 1-2 0 1 1 0 1 1 2 0"/>',
   photo:'<path d="M3 6h4l1.5-2.5h7L17 6h4a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 21 20H3a1.5 1.5 0 0 1-1.5-1.5v-11A1.5 1.5 0 0 1 3 6Z"/><circle cx="12" cy="13" r="4.5"/><path d="M18 9h1"/>',
@@ -45,32 +42,39 @@ export function labeled(id,label,fn,cls=''){
   b.ariaLabel=label
   return b
 }
-const goldTrail='<svg class="goldTrail" viewBox="0 0 230 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round"><path d="M4 33Q27 21 59 27T183 29Q209 30 224 15M15 29Q29 20 56 26T182 26Q213 26 220 16L207 17M21 29l-3-3 6-4M194 29q12-4 20-3M29 18l3 1 1 3 1-3 3-1-3-1-1-4-1 4ZM41 8l4 1 1 5 1-5 4-1-4-1-1-5-1 5Z"/><path d="M111 29l4-1.6 4 1.6-4 1.6ZM203 10c-4-5 2-5 0-1 2-4 6-2 0 1" fill="currentColor"/></svg>'
-
-// Draw the flowers once per page. Every petal and leaf is an independent SVG path.
-export function florets(cls){
-  const leaves=[[3,74,24],[9,57,-32],[18,66,45],[23,44,-34],[35,70,6],[40,51,62],[50,34,30],[58,63,76],[17,29,-11]]
-  const blooms=[[18,57,1.25],[42,41,.83],[53,63,.78],[28,19,.48],[11,37,.62]]
-  const markup='<svg class="bouquet '+cls+'" aria-hidden="true" viewBox="0 0 88 84">'+
-    '<path d="M1 84Q21 76 47 30M-2 74Q24 47 18 16M11 79Q36 58 71 65M7 69Q31 52 24 14" fill="none" stroke="#ac803b" stroke-width=".9"/>'+
-    leaves.map(([x,y,r],i)=>'<g transform="translate('+x+' '+y+')rotate('+r+')"><path d="M0 0Q-10-10-1-23Q9-12 0 0" fill="'+['#99964c','#b7a462','#b28a38'][i%3]+'"/><path d="M0 0Q-3-13-1-23" fill="none" stroke="#fceca7" stroke-width=".6"/></g>').join('')+
-    blooms.map(([x,y,r])=>'<g transform="translate('+x+' '+y+')scale('+r+')">'+Array.from({length:13},(_,i)=>'<path transform="rotate('+i*27.7+')" d="M0 0 C-2-3 -4-'+(11+i%3)+' 0-'+(12+i%3)+' C3-11 2-4 0 0" fill="'+['#fffcf5','#fff5e0','#fffef9'][i%3]+'" stroke="#e4c097" stroke-width=".35"/>').join('')+'<circle r="3.5" fill="#ce8432"/><circle r="2.8" cy="-.6" fill="#f6b635"/><circle r="1.5" cx="-.5" cy="-1" fill="#fee290"/></g>').join('')+
-    '</svg>'
-  return markup
+// Gallery sections redraw their controls. Keep keyboard focus on the selected item.
+function group(name, cls) {
+  const row=node('div',cls)
+  row.setAttribute('role','group')
+  row.ariaLabel=name
+  row.onkeydown=e=>{
+    if(e.altKey || e.ctrlKey || e.metaKey || e.shiftKey)return
+    const options=Array.from(row.querySelectorAll('button'))
+    const i=options.indexOf(e.target)
+    if(i<0)return
+    const target=({Home:0,End:options.length-1,ArrowLeft:(i+options.length-1)%options.length,ArrowRight:(i+1)%options.length})[e.key]
+    if(!Number.isInteger(target))return
+    e.preventDefault()
+    options[target].focus()
+  }
+  return row
 }
-export function ribbon(active,navigate,exit) {
+function choose(trigger,fn,selector) {
+  const restore=trigger.matches(':focus-visible')
+  fn()
+  if(restore)document.querySelector('#panel[open][data-view="图鉴"] '+selector)?.focus({preventScroll:true})
+}
+export function ribbon(active,navigate) {
   const wrap=node('section','keepsakeNav')
-  const title=document.getElementById('title')
-  if(!title.querySelector('.goldTrail'))title.insertAdjacentHTML('beforeend',goldTrail)
-  const nav=node('div','keepsakeTabs')
-  nav.ariaLabel='树年的回忆'
-  for(const [id,label] of [['album','卡面'],['photo','照片'],['star','收藏'],['read','剧情回顾']]){
-    const b=action('',label,id,()=>navigate(label))
+  const nav=group('图鉴分类','keepsakeTabs')
+  for(const [id,label] of [['album','卡面'],['photo','照片'],['star','收藏']]){
+    const b=action('',label,id,()=>{
+      if(active!==label)choose(b,()=>navigate(label),'.keepsakeTabs [aria-pressed=true]')
+    })
     b.ariaPressed=String(active===label)
     nav.append(b)
   }
   wrap.append(nav)
-  wrap.insertAdjacentHTML('beforeend',florets('keepsakeLily')+florets('keepsakeBranch'))
   return wrap
 }
 export function albumStrip(list,only,toggle){
@@ -82,71 +86,33 @@ export function albumStrip(list,only,toggle){
   return b
 }
 export function pagination(pages,index,pick){
-  const strip=node('div','keepsakePages')
-  if(pages>1){
-    strip.append(labeled('left','上一页',()=>pick((index-1+pages)%pages)))
-    for(let i=0;i<pages;i++){
-      const dot=action('currPage','',null,()=>pick(i))
-      dot.ariaLabel='第'+(i+1)+'页';dot.ariaCurrent=String(i===index)
-      strip.append(dot)
-    }
-    strip.append(labeled('right','下一页',()=>pick((index+1)%pages)))
+  const strip=group('翻页','keepsakePages')
+  if(pages<2){
+    strip.hidden=true
+    return strip
   }
-  strip.insertAdjacentHTML('beforeend',florets('keepsakeCorner')+florets('keepsakeCorner mirror'))
+  const turn=(i,btn)=>choose(btn,()=>pick((i+pages)%pages),
+    btn.classList.contains('currPage')?'.currPage[aria-current=page]':'.keepsakePages .'+btn.className)
+  const prev=labeled('left','上一页',()=>turn(index-1,prev),'pagePrev')
+  const next=labeled('right','下一页',()=>turn(index+1,next),'pageNext')
+  strip.append(prev)
+  for(let i=0;i<pages;i++){
+    const dot=action('currPage',String(i+1),null,()=>{if(i!==index)turn(i,dot)})
+    dot.ariaLabel='第'+(i+1)+'页，共'+pages+'页'
+    if(i===index)dot.setAttribute('aria-current','page')
+    strip.append(dot)
+  }
+  strip.append(next)
   return strip
 }
 export function toggleRow(labels,index,select,cls){
-  const row=node('div',cls)
+  const row=group('筛选',cls)
   labels.forEach(([label,id],i)=>{
-    const b=action('',label,id,()=>select(i))
+    const b=action('',label,id,()=>{
+      if(index!==i)choose(b,()=>select(i),'.'+cls+' [aria-pressed=true]')
+    })
     b.ariaPressed=String(index===i)
     row.append(b)
   })
   return row
-}
-
-export function reviewBook(s,avatar,play){
-  const book=node('section','memoryBook')
-  const title=decorate(node('div','memoryHeading',s.young?'相处日常 · 树年':'恋爱回忆手册 · 树年'),'read')
-  title.insertAdjacentHTML('beforeend',goldTrail)
-  book.append(title)
-  if(s.young){
-    book.append(node('p','quietNote','请在书房切换至成年形态，再来翻阅约会故事。'))
-    return book
-  }
-  const draft=s.sunsetDraft?.version===19?s.sunsetDraft:null
-  const data=draft||(s.lastReading?.version===19?s.lastReading:null)
-  const list=data?sunsetStory(data).slice(0,draft?draft.index+1:undefined):[]
-  const enter=action('storySeal',draft?'继续阅读 · 牵住落日':s.sunset?'重温故事 · 牵住落日':'走进故事 · 牵住落日','rewind',play)
-  if(!list.length){
-    book.append(node('p','quietNote','和树年一起去看一场落日吧。读过的对白会留在这里。'),enter)
-    return book
-  }
-  const sections=[[0,'熊耳证件照'],[18,'长椅底下的硬币'],[39,'只剩一组相纸'],[79,data.route===1?'末班座舱':'桥上的灯'],[116,'问清楚'],[132,'快门响了']]
-  for(const [idx,[start,label]] of sections.entries()){
-    if(start>=list.length) break
-    const chapter=node('details','memoryChapter')
-    const header=decorate(node('summary',''),'spark')
-    header.append(node('span','',String(idx+1).padStart(2,'0')),label)
-    header.insertAdjacentHTML('beforeend',glyph('down'))
-    chapter.append(header)
-    for(const line of list.slice(start,sections[idx+1]?.[0])){
-      const row=node('section','memoryLine')
-      if(line.who)row.append(avatar(false,line.who==='user'))
-      const copy=node('div','')
-      if(line.who)copy.append(node('b','',line.who==='user'?s.nickname:line.who))
-      else row.classList.add('narration')
-      const chosen=line.choice?.options[data[line.choice?.key]-1]
-      copy.append(node('p','',chosen||line.line))
-      row.append(copy);chapter.append(row)
-    }
-    chapter.open=idx===0
-    chapter.addEventListener('toggle',()=>{
-      if(!chapter.open)return
-      for(const other of book.querySelectorAll('details[open]'))if(other!==chapter)other.open=false
-    })
-    book.append(chapter)
-  }
-  book.append(enter)
-  return book
 }

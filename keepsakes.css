@@ -1,0 +1,659 @@
+/* A sheet for the collection. Its three sections share the same photo and save controls. */
+#panel[open]:is([data-view="图鉴"],[data-view="相册"]),
+#viewer[open] {
+  --ivory:#faf7f3;
+  --ink:#3b3031;
+  --accent:#97624b;
+  --muted:#736463;
+  --rule-light:#e7ddd6;
+  --copy:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  background:var(--ivory);
+  color:var(--ink);
+  font-family:var(--copy);
+}
+#panel[open][data-view="图鉴"] {
+  --edge:clamp(12px,4vw,28px);
+  width:min(100vw,58dvh,536px);
+  height:min(96dvh,980px);
+  min-width:min(100vw,360px);
+  padding:0;
+  border:0;
+  border-radius:16px;
+}
+#panel[open]:is([data-view="图鉴"],[data-view="相册"]) .bar {
+  height:clamp(46px,6.6dvh,58px);
+  min-height:0;
+  padding:0 clamp(6px,1.6cqw,18px);
+  grid-template-columns:44px minmax(0,1fr) 44px;
+  background:none;
+  color:var(--ink);
+  border:0;
+}
+#panel[open]:is([data-view="图鉴"],[data-view="相册"]) .bar #title{
+  color:var(--ink);
+  font:600 clamp(17px,4.5cqw,21px)/1.4 var(--title);
+  letter-spacing:.1em;
+  margin:0;
+  text-align:center;
+}
+#panel[open]:is([data-view="图鉴"],[data-view="相册"]) .bar :is(.mistBranch,.sunArc),
+#panel[open]:is([data-view="图鉴"],[data-view="相册"]) .bar::before,
+#panel[open]:is([data-view="图鉴"],[data-view="相册"]) .bar::after,
+#panel[open]:is([data-view="图鉴"],[data-view="相册"]) #title::before,
+#panel[open]:is([data-view="图鉴"],[data-view="相册"]) #title::after {display:none}
+#panel[open]:is([data-view="图鉴"],[data-view="相册"]) .bar :is(#close,#returnHome){
+  width:44px;
+  height:44px;
+  padding:11px;
+  background:none;
+  color:var(--ink);
+  border:0;
+  border-radius:50%;
+  box-shadow:none;
+  filter:none;
+}
+#panel[open]:is([data-view="图鉴"],[data-view="相册"]) button,
+#viewer[open] button {translate:none;filter:none;touch-action:manipulation}
+#panel[open]:is([data-view="图鉴"],[data-view="相册"]) :focus-visible,
+#viewer[open] :focus-visible {outline:2px solid var(--accent);outline-offset:1px}
+#panel[open][data-view="图鉴"] #content {
+  flex:1;
+  min-height:0;
+  padding:0;
+  overflow:auto;
+  scrollbar-width:thin;
+  background:transparent;
+}
+#panel[open][data-view="图鉴"] .keepsakeShell {
+  --gap:clamp(10px,2.8cqw,16px);
+  --tabs:clamp(42px,5.8dvh,50px);
+  --filter:clamp(46px,7dvh,62px);
+  --pages:clamp(44px,6.6dvh,60px);
+  --caption:clamp(30px,4.6dvh,40px);
+  --cols:2;
+  --rows:2;
+  height:100%;
+  min-height:406px;
+  display:grid;
+  grid-template-rows:var(--tabs) var(--filter) minmax(0,1fr) var(--pages);
+  padding:0 var(--edge);
+}
+#panel[open][data-view="图鉴"] .keepsakeNav {padding:0}
+#panel[open][data-view="图鉴"] .keepsakeShell :is(.keepsakeTabs,.keepsakeShelf) {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin:0 auto;
+  padding:0;
+  height:100%;
+  width:100%;
+  gap:0;
+  border:0;
+  border-radius:0;
+  background:none;
+  box-shadow:none;
+}
+#panel[open][data-view="图鉴"] .keepsakeShell .keepsakeTabs {
+  max-width:510px;
+  border-bottom:1px solid var(--rule-light);
+}
+#panel[open][data-view="图鉴"] .keepsakeShell :is(.keepsakeTabs,.keepsakeShelf) button {
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex:1;
+  margin:0;
+  height:100%;
+  padding:0;
+  gap:6px;
+  background:none;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  color:var(--muted);
+  text-shadow:none;
+  font:400 clamp(14px,3.9cqw,16px)/1.3 var(--copy);
+  letter-spacing:.04em;
+}
+#panel[open][data-view="图鉴"] .keepsakeShell .keepsakeTabs button svg {
+  display:block;
+  margin:0;
+  width:18px;
+  height:18px;
+  stroke-width:1.45;
+  fill:none;
+}
+#panel[open][data-view="图鉴"] .keepsakeShell .keepsakeTabs button[aria-pressed=true]{
+  color:var(--accent);
+  font-weight:600;
+  background:none;
+  box-shadow:none;
+}
+#panel[open][data-view="图鉴"] .keepsakeShell .keepsakeTabs button[aria-pressed=true]::after {
+  content:"";
+  display:block;
+  position:absolute;
+  inset:auto auto -1px 50%;
+  transform:translateX(-50%);
+  clip-path:none;
+  width:min(60%,62px);
+  height:2px;
+  background:currentColor;
+  border-radius:2px;
+}
+#panel[open][data-view="图鉴"] .keepsakeShell .cardFilters {margin:0}
+#panel[open][data-view="图鉴"] .keepsakeShell .keepsakeShelf {width:min(100%,372px);gap:4px}
+#panel[open][data-view="图鉴"] .keepsakeShell .keepsakeShelf button {
+  flex:0 1 82px;
+  height:40px;
+  font:400 14px/1.35 var(--copy);
+  color:var(--muted);
+}
+#panel[open][data-view="图鉴"] .keepsakeShell .keepsakeShelf button[aria-pressed=true] {
+  color:#864f38;
+  font-weight:600;
+}
+#panel[open][data-view="图鉴"] .keepsakeShell .keepsakeShelf button[aria-pressed=true]::after {
+  content:"";
+  position:absolute;
+  inset:5px 3px;
+  border-radius:7px;
+  background:#a45e391a;
+}
+#panel[open][data-view="图鉴"] .goMoments {
+  justify-self:center;
+  height:40px;
+  padding:0 16px;
+  margin:0;
+  background:none;
+  color:var(--accent);
+  border:0;
+  font:500 14px var(--copy);
+}
+#panel[open][data-view="图鉴"] .goMoments::after {
+  display:inline-block;
+  content:"";
+  width:6px;
+  height:6px;
+  border-top:1px solid;
+  border-right:1px solid;
+  transform:rotate(45deg);
+  margin:0 0 2px 5px;
+}
+#panel[open][data-view="图鉴"] :is(.memoryCards,.memoryPhotos){
+  display:grid;
+  gap:var(--gap);
+  grid-template-columns:repeat(var(--cols),minmax(0,1fr));
+  grid-template-rows:repeat(var(--rows),minmax(0,1fr));
+  margin:0;
+  padding:0;
+  min-height:0;
+}
+#panel[open][data-view="图鉴"] .memoryPhotos {--cols:3;--rows:3;--gap:clamp(5px,1.6cqw,10px)}
+#panel[open][data-view="图鉴"] .artEntry {min-height:0;min-width:0}
+#panel[open][data-view="图鉴"] .artEntry .tile {
+  width:100%;
+  height:100%;
+  display:grid;
+  grid-template-rows:minmax(0,1fr) auto;
+  color:var(--ink);
+  padding:0;
+  background:none;
+  border:0;
+  border-radius:9px;
+  box-shadow:none;
+  overflow:visible;
+}
+#panel[open][data-view="图鉴"] .slipWindow {
+  width:100%;
+  height:100%;
+  aspect-ratio:auto;
+  min-height:0;
+  background:#efe9e4;
+  border-radius:9px;
+  overflow:hidden;
+  box-shadow:0 3px 9px #52392a14;
+}
+#panel[open][data-view="图鉴"] .memoryPhotos .slipWindow {border-radius:6px}
+#panel[open][data-view="图鉴"] .artEntry .tile::after,
+#panel[open][data-view="图鉴"] .slipWindow::after,
+#panel[open][data-view="图鉴"] .tileTitle svg {display:none}
+#panel[open][data-view="图鉴"] .memoryCards .tileTitle {
+  display:flex;
+  height:var(--caption);
+  align-items:center;
+  justify-content:center;
+  color:var(--ink);
+  font:500 clamp(13px,3.8cqw,16px)/1.3 var(--title);
+  letter-spacing:.06em;
+  padding:2px 0 0;
+}
+#panel[open]:is([data-view="图鉴"],[data-view="相册"]) .artEntry button.favoriteMark {
+  display:grid;
+  place-items:center;
+  position:absolute;
+  inset:0 0 auto auto;
+  width:44px;
+  height:44px;
+  background:none;
+  border:0;
+  box-shadow:none;
+  backdrop-filter:none;
+  color:white;
+  padding:0;
+}
+#panel[open]:is([data-view="图鉴"],[data-view="相册"]) .artEntry button.favoriteMark::before {
+  content:"";
+  grid-area:1/1;
+  width:31px;
+  height:31px;
+  border-radius:50%;
+  background:#251d2180;
+  backdrop-filter:blur(6px);
+  box-shadow:0 1px 6px #1c0f101a;
+}
+#panel[open]:is([data-view="图鉴"],[data-view="相册"]) .artEntry button.favoriteMark svg {
+  grid-area:1/1;
+  position:relative;
+  width:18px;
+  height:18px;
+  stroke-width:1.6;
+}
+#panel[open]:is([data-view="图鉴"],[data-view="相册"]) .artEntry button.favoriteMark[aria-pressed=true] {color:var(--accent)}
+#panel[open]:is([data-view="图鉴"],[data-view="相册"]) .artEntry button.favoriteMark[aria-pressed=true]::before {background:#fff8f2}
+#panel[open][data-view="图鉴"] .quietNote {
+  align-self:center;
+  margin:0 auto;
+  text-align:center;
+  color:var(--muted);
+  font:14px/1.8 var(--copy);
+  max-width:17em;
+}
+#panel[open][data-view="图鉴"] .quietNote::before {
+  display:block;
+  content:"☆";
+  font:36px/1.8 Georgia,serif;
+  color:var(--accent);
+}
+#panel[open][data-view="图鉴"] :is(.memoryCards,.memoryPhotos):empty,
+#panel[open][data-view="图鉴"] .keepsakePages[hidden] {display:none}
+#panel[open][data-view="图鉴"] .keepsakePages {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  margin:0;
+  min-height:0;
+  height:100%;
+  grid-row:4;
+}
+#panel[open][data-view="图鉴"] .keepsakePages button {
+  width:min(12cqw,42px);
+  height:40px;
+  min-height:0;
+  padding:0;
+  color:var(--muted);
+  background:transparent;
+  border:0;
+  font:14px/1 var(--copy);
+  font-variant-numeric:tabular-nums;
+}
+#panel[open][data-view="图鉴"] .keepsakePages svg {width:18px;height:18px}
+#panel[open][data-view="图鉴"] .keepsakePages .currPage::after {display:none}
+#panel[open][data-view="图鉴"] .keepsakePages .currPage[aria-current=page] {
+  color:var(--accent);
+  font-weight:600;
+  background:radial-gradient(circle at center,#a45e391a 15px,transparent 16px);
+}
+@media(max-width:600px),(max-height:559px){
+  #panel[open][data-view="图鉴"] {
+    width:100vw;
+    height:100dvh;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    border-radius:0;
+  }
+}
+@media(min-width:870px) and (min-height:560px){
+  #panel[open][data-view="图鉴"] {width:min(94vw,116dvh,1080px);height:min(95dvh,980px)}
+  #panel[open][data-view="图鉴"] .keepsakeShell {--cols:4;--gap:clamp(10px,1.6cqw,18px)}
+  #panel[open][data-view="图鉴"] .memoryPhotos {--cols:4;--rows:2}
+}
+@media(max-height:559px) and (orientation:landscape){
+  #panel[open][data-view="图鉴"] .bar {height:42px}
+  #panel[open][data-view="图鉴"] .keepsakeShell {
+    --cols:4;--rows:1;--gap:10px;--tabs:38px;--filter:44px;--pages:40px;--caption:28px;
+    width:min(100%,170dvh);
+    min-height:266px;
+    margin:auto;
+    padding:0 10px;
+  }
+  #panel[open][data-view="图鉴"] .memoryCards .tileTitle {font-size:13px}
+  #panel[open][data-view="图鉴"] .memoryPhotos {--cols:4;--rows:2}
+}
+#panel[open][data-view="相册"] #content {padding:0 4cqw 24px}
+#panel[open][data-view="相册"] #content h3 {
+  margin:12px 0 16px;
+  color:var(--muted);
+  font:14px/1.5 var(--copy);
+  letter-spacing:.02em;
+}
+#panel[open][data-view="相册"] #content h3::after {display:none}
+#panel[open][data-view="相册"] #content .photos {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:6px;
+}
+#panel[open][data-view="相册"] #content .photos .tile {
+  display:block;
+  position:relative;
+  padding:0;
+  border:0;
+  width:100%;
+  background:none;
+  border-radius:6px;
+  box-shadow:none;
+  overflow:hidden;
+  rotate:none;
+}
+#panel[open][data-view="相册"] #content .photos img {
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:1;
+  object-fit:cover;
+}
+#panel[open][data-view="相册"] .photos .tile>.k-star {
+  width:25px;
+  height:25px;
+  padding:4px;
+  background:#fff8f2;
+  color:var(--accent);
+  fill:currentColor;
+  border-radius:50%;
+}
+
+/* Use the remaining height for the art. A fixed text area keeps the image still while paging. */
+#viewer[open],
+#viewer[open].cardView:not(.zoomed) {
+  --top:clamp(46px,6.8dvh,62px);
+  --bottom:clamp(165px,22dvh,207px);
+  --side:clamp(41px,7vw,82px);
+  --vh:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  --art-height:calc(var(--vh) - var(--top) - var(--bottom));
+  --arrows:calc((var(--vh) + var(--top) - var(--bottom)) * .5 + env(safe-area-inset-top));
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:var(--top) minmax(0,1fr) var(--bottom);
+  align-items:center;
+  justify-items:center;
+  gap:0;
+  padding:env(safe-area-inset-top) var(--side) env(safe-area-inset-bottom);
+  background:var(--ivory);
+  color:var(--ink);
+  overflow:clip;
+}
+#viewer[open]:not(.cardView) {--bottom:clamp(145px,19dvh,188px)}
+#viewer[open] .viewerHead {
+  grid-area:1 / 1 / 2 / -1;
+  display:grid;
+  align-items:center;
+  grid-template-columns:62px minmax(0,1fr) 62px;
+  width:calc(100% + 2 * var(--side) - 20px);
+  max-width:1320px;
+  height:100%;
+  gap:0;
+  color:var(--ink);
+  text-align:center;
+  text-shadow:none;
+}
+#viewer[open].cardView:not(.zoomed) .viewerHead {width:calc(100% + 2 * var(--side) - 20px)}
+#viewer[open] .viewerHead>span:nth-child(2) {
+  font:600 clamp(16px,4vw,19px)/1.3 var(--title);
+  color:var(--ink);
+  letter-spacing:.08em;
+}
+#viewer[open] .viewerHead>span:last-child {
+  font:14px/1.5 var(--copy);
+  font-variant-numeric:tabular-nums;
+  letter-spacing:.04em;
+  color:var(--muted);
+}
+#viewer[open] :is(.dismiss,.before,.after){
+  display:grid;
+  place-items:center;
+  width:42px;
+  height:44px;
+  padding:10px;
+  border:0;
+  border-radius:50%;
+  box-shadow:none;
+  background:none;
+  color:var(--ink);
+}
+#viewer[open] :is(.before,.after) {
+  top:var(--arrows);
+  translate:0 -50%;
+  color:var(--accent);
+}
+#viewer[open] .before {left:max(0px,calc((var(--side) - 42px) * .5))}
+#viewer[open] .after {left:auto;right:max(0px,calc((var(--side) - 42px) * .5))}
+#viewer[open] .fullPic,
+#viewer[open].cardView:not(.zoomed) .framed {
+  grid-area:2 / 1;
+  min-height:0;
+  min-width:0;
+  height:auto;
+  width:min(100%,calc(var(--art-height) * .66666));
+  max-width:100%;
+  max-height:100%;
+  object-fit:contain;
+  border:0;
+  border-radius:9px;
+  box-shadow:0 7px 26px #40242626;
+  animation:none;
+}
+#viewer[open] .fullPic {width:auto}
+#viewer[open] .framed .engraved {
+  background:linear-gradient(transparent 70%,#2518201c 76%,#251820a1);
+  color:#fffaf7;
+  text-shadow:0 1px 4px #281d21;
+  padding-bottom:6%;
+}
+#viewer[open] .engraved strong {color:#fffaf7;letter-spacing:.12em;font-size:6.6cqw;font-family:var(--title)}
+#viewer[open] .engraved small {display:none}
+#viewer[open] .framed .filigree {opacity:.28;filter:grayscale(1)}
+#viewer[open] .framed .foil {opacity:.12}
+#viewer[open] .framed.moving .foil {opacity:.34}
+#viewer[open] .framed:not(.plain)::before {display:none}
+#viewer[open] .viewerFoot,
+#viewer[open].cardView:not(.zoomed) .viewerFoot {
+  display:flex;
+  flex-flow:row wrap;
+  align-content:center;
+  justify-content:center;
+  align-items:center;
+  grid-area:3 / 1;
+  width:min(660px,calc(100vw - 20px));
+  height:100%;
+  min-height:0;
+  max-height:100%;
+  gap:clamp(4px,1.7vw,10px);
+  padding:6px 0;
+  overflow:auto;
+  box-shadow:none;
+  border:0;
+  background:none;
+  border-radius:0;
+  outline:none;
+  color:var(--ink);
+}
+#viewer[open] .viewerFoot .artText,
+#viewer[open].cardView:not(.zoomed) .artText {
+  display:flex;
+  flex:0 0 100%;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+  grid-column:1/-1;
+  padding:0 5px;
+  text-align:center;
+  min-width:0;
+}
+#viewer[open].cardView:not(.zoomed) .artText .origin {
+  color:var(--accent);
+  font:12px/1.4 var(--copy);
+  margin:0;
+  letter-spacing:.06em;
+}
+#viewer[open] .viewerFoot .artText strong,
+#viewer[open].cardView:not(.zoomed) .artText strong {
+  color:var(--ink);
+  font:600 clamp(18px,4.8vw,22px)/1.3 var(--title);
+  letter-spacing:.08em;
+}
+#viewer[open] .viewerFoot .artText p,
+#viewer[open].cardView:not(.zoomed) .artText p {
+  max-width:min(100%,32em);
+  color:#625251;
+  margin:0;
+  font:400 clamp(13px,3.6vw,16px)/1.6 var(--copy);
+  text-wrap:pretty;
+}
+#viewer[open] .viewerFoot button,
+#viewer[open].cardView:not(.zoomed) .viewerFoot button:not(.storyLink) {
+  min-height:41px;
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  white-space:nowrap;
+  border-radius:9px;
+  padding:0 clamp(10px,3.5vw,19px);
+  border:1px solid #d6c6bc;
+  color:var(--ink);
+  font:500 14px/1 var(--copy);
+  background:transparent;
+  box-shadow:none;
+  text-shadow:none;
+}
+#viewer[open] .viewerFoot button[aria-pressed],
+#viewer[open].cardView:not(.zoomed) .viewerFoot button[aria-pressed] {
+  border-color:var(--accent);
+  color:var(--accent);
+}
+#viewer[open] .viewerFoot button[aria-pressed=true],
+#viewer[open].cardView:not(.zoomed) .viewerFoot button[aria-pressed=true] {
+  color:#fff;
+  background:var(--accent);
+}
+#viewer[open] .viewerFoot button svg {flex:none}
+#viewer[open].cardView:not(.zoomed) .film {display:none}
+@media(max-width:365px) {
+  #viewer[open] .viewerFoot button,
+  #viewer[open].cardView:not(.zoomed) .viewerFoot button:not(.storyLink) {
+    padding:0 8px;
+    font-size:13px;
+  }
+}
+@media(min-aspect-ratio:1/1) and (min-width:520px) {
+  #viewer[open]:not(.zoomed),
+  #viewer[open].cardView:not(.zoomed) {
+    --side:clamp(44px,6.5vw,100px);
+    --top:clamp(44px,8dvh,72px);
+    --bottom:clamp(10px,4dvh,46px);
+    grid-template-columns:minmax(0,1.2fr) minmax(208px,1fr);
+    grid-template-rows:var(--top) minmax(0,1fr);
+    gap:0 clamp(12px,2.4vw,42px);
+    padding:env(safe-area-inset-top) max(var(--side),env(safe-area-inset-right)) calc(var(--bottom) + env(safe-area-inset-bottom)) max(var(--side),env(safe-area-inset-left));
+  }
+  #viewer[open]:not(.zoomed) .viewerFoot,
+  #viewer[open].cardView:not(.zoomed) .viewerFoot {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:clamp(6px,1.5dvh,16px);
+    grid-area:2 / -2 / 3 / -1;
+    align-self:center;
+    height:auto;
+    width:100%;
+    max-width:400px;
+    padding:4px;
+    overflow:auto;
+  }
+  #viewer[open]:not(.zoomed) .viewerFoot .artText,
+  #viewer[open].cardView:not(.zoomed) .viewerFoot .artText {
+    align-items:start;
+    text-align:left;
+    padding:0 1px clamp(6px,2.8dvh,34px);
+    gap:clamp(5px,1.7dvh,18px);
+  }
+  #viewer[open]:not(.zoomed) .viewerFoot .artText strong {font-size:clamp(19px,3.6dvh,32px)}
+  #viewer[open]:not(.zoomed) .viewerFoot .artText p {font-size:clamp(13px,2.2dvh,17px);line-height:1.8}
+  #viewer[open]:not(.zoomed) .viewerFoot button,
+  #viewer[open].cardView:not(.zoomed) .viewerFoot button:not(.storyLink) {
+    padding:0 5px;
+    width:100%;
+  }
+}
+@media (min-width:960px) and (min-height:580px) and (min-aspect-ratio:1/1) {
+  #viewer[open].cardView:not(.zoomed):has(.film) {
+    grid-template-columns:clamp(78px,10vw,142px) minmax(0,1fr) clamp(270px,29vw,420px);
+    padding-inline:max(var(--side),calc((100vw - 1320px) * .5));
+  }
+  #viewer[open].cardView:not(.zoomed):has(.film) .framed {grid-column:2}
+  #viewer[open].cardView:not(.zoomed) .film {
+    display:flex;
+    flex-flow:column;
+    gap:12px;
+    grid-area:2 / 1;
+    max-height:100%;
+    width:100%;
+    padding:6px;
+    scrollbar-width:thin;
+    scrollbar-color:#dfd1ca transparent;
+    overflow:auto;
+  }
+  #viewer[open] .film button {
+    background:transparent;
+    border:0;
+    box-shadow:none;
+    padding:0;
+    border-radius:6px;
+    opacity:.7;
+  }
+  #viewer[open] .film button[aria-current=true] {
+    opacity:1;
+    outline:2px solid var(--accent);
+    outline-offset:2px;
+  }
+  #viewer[open] .film img {aspect-ratio:1.3;object-position:50% 28%;border-radius:6px}
+}
+#viewer[open].cardView.zoomed {
+  --bottom:62px;
+  padding-inline:0;
+}
+#viewer[open].cardView.zoomed .framed {
+  width:min(100%,calc(var(--art-height) * .66666));
+  max-height:100%;
+  height:auto;
+  grid-area:2 / 1;
+  border-radius:4px;
+  box-shadow:none;
+  animation:none;
+  transition:none;
+}
+#viewer[open].cardView.zoomed .viewerHead,
+#viewer[open].cardView.zoomed .viewerFoot {
+  background:#faf7f3f2;
+  width:100%;
+  max-width:none;
+  padding-inline:5px;
+}
+#viewer[open].cardView.zoomed :is(.before,.after,.artText,.film) {display:none}
+@media(hover:hover) {
+  #panel[open][data-view="图鉴"] .artEntry .tile:hover img {filter:brightness(1.06)}
+  #panel[open][data-view="图鉴"] .keepsakeShell :is(.keepsakeTabs,.keepsakeShelf,.keepsakePages) button:hover,
+  #viewer[open] .viewerFoot button:hover {border-color:var(--accent);color:var(--accent)}
+  #viewer[open] :is(.before,.after,.dismiss):hover,
+  #panel[open]:is([data-view="图鉴"],[data-view="相册"]) .bar :is(#close,#returnHome):hover {background:#97624b10}
+  #viewer[open] .viewerFoot button[aria-pressed=true]:hover {color:#fff;background:#84543e}
+}

@@ -1,12 +1,10 @@
-import { ribbon, labeled, decorate, saveAppearance, pagination, albumStrip, toggleRow, reviewBook, glyph } from './collection.js?v=85e01d1930'
-import {icon} from './icons.js?v=85e01d1930'
-import { afterHours } from './call.js?v=85e01d1930'
-import { inspectCard } from './foil.js?v=85e01d1930'
-import { adjust } from './core.js?v=85e01d1930'
-import { startSunset } from './sunset.js?v=85e01d1930'
-import { pauseReply } from './intent.js?v=85e01d1930'
-import { privateTopic } from './core.js?v=85e01d1930'
-import { respond } from './persona.js?v=85e01d1930'
+import { ribbon, labeled, decorate, saveAppearance, pagination, albumStrip, toggleRow, glyph } from './collection.js?v=9e547e526f'
+import {icon} from './icons.js?v=9e547e526f'
+import { effects } from './sound.js?v=9e547e526f'
+import { inspectCard } from './foil.js?v=9e547e526f'
+import { pauseReply } from './intent.js?v=9e547e526f'
+import { privateTopic } from './core.js?v=9e547e526f'
+import { respond } from './persona.js?v=9e547e526f'
 const photographs = [
   [
     'park',
@@ -132,7 +130,7 @@ export function momentAnswer(s, p, t, previous) {
   if (p.id === 'park') {
     if (/哪|地点/.test(t)) return '海边那座游乐园。看见白色的摩天轮了吗？'
     if (/票|为什么|后来|上去|坐了/.test(t))
-      return y ? '票上有个小小的摩天轮，你找到它了吗？' : '票是从熊外套里翻出来的。后来的事，我留在照片下面的故事里了。'
+      return y ? '票上有个小小的摩天轮，你找到它了吗？' : '嗯，在熊外套的左口袋里。折痕正好压在日期上。'
     if (/一起|下次|去/.test(t)) return '好，下一次早点出发，留一整圈的时间看海。'
   }
   if (/下次|一起|我也想|带我|等我|明天/.test(t))
@@ -181,6 +179,7 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote 
   const content = $('content')
   const saved = (id) => s.savedArt.includes(id)
   const toggle = (id) => {
+    effects.play(saved(id)?'tap':'star')
     s.savedArt = saved(id) ? s.savedArt.filter((x) => x !== id) : [...s.savedArt, id]
     persist()
   }
@@ -192,6 +191,8 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote 
     const count = unread().length
     $('badge').textContent = String(count)
     $('badge').hidden = !count
+    $('history').classList.toggle('unread',!!count)
+    $('messageNav').querySelector('[data-target=朋友圈]')?.classList.toggle('unread',!!count)
     $('inbox').classList.toggle('red', !!count)
   }
   const still = () => s.still || matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -211,90 +212,6 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote 
     '旧屋 · 在镜前重温儿时的愿望',
     '花园 · 花童入场前的合影',
   ]
-  const story = $('story'),
-    ticket = $('ticket')
-  function markStory() {
-    ticket.querySelector('small').textContent =
-      s.sunsetDraft?.version === 19 && s.sunsetDraft.index
-        ? '继续阅读'
-        : s.sunset
-          ? '重温故事'
-          : '卡面故事'
-    ticket.title = s.sunset ? '已读 · 再选一次' : '闭园之前'
-  }
-  markStory()
-  function storyButton(cls) {
-    return button(s.sunset ? '重温故事  ·  牵住落日  ›' : '走进故事  ·  牵住落日  ›', play, cls)
-  }
-  function adultOnly() {
-    if (!s.young) return true
-    if (viewer.open) viewer.close()
-    if ($('panel').open) $('panel').close()
-    if ($('phone').open) $('phone').close()
-    toast('这是成年树年的约会回忆。请在左上角切换为成年形态。')
-    return false
-  }
-  function play() {
-    if (!adultOnly()) return
-    if (viewer.open) viewer.close()
-    if (!$('panel').open) {
-      $('phoneInput').blur()
-    }
-    startSunset({
-      story,
-      s,
-      persist,
-      finish: (route) =>
-        afterHours({ story, s, stage, route, make, button, done: (call) => finish(route, call) }),
-      markStory,
-      make,
-      button,
-      pic,
-    })
-    function finish(route, call) {
-      const first = !(s.routes || [s.sunset]).includes(route)
-      if (s.lastReading?.route === route) s.lastReading.call = call
-      s.sunset = route
-      s.routes = [...new Set([...(s.routes || []), route])]
-
-      if (first) {
-        adjust(s, [4, 6, -3], route === 1 ? '摩天轮约会' : '栈桥约会')
-        s.emotion = 1
-        s.changed = Date.now()
-      }
-      const memory =
-        '牵住落日 · ' + (route === 1 ? '一起坐上最后一班摩天轮。' : '在桥上把一张票折成了星星。')
-      if (!s.diary.some((e) => e.text === memory))
-        s.diary = [
-          { at: Date.now(), young: false, emotion: '开心', text: memory },
-          ...s.diary,
-        ].slice(0, 50)
-      persist()
-      markStory()
-      story.close()
-      if (isPage('图鉴')) gallery()
-      if (isPage('相册')) photos()
-      if (isPage('朋友圈')) {
-        const y = content.scrollTop
-        content.replaceChildren()
-        feed()
-        content.scrollTop = y
-      }
-      display(cards, 0)
-      if (first) {
-        const origin = viewer.querySelector('.origin')
-        if (origin) {
-          origin.classList.add('earned')
-          origin.textContent =
-            route === 1 ? '下回坐的时候，咱们换个位置。' : '纸星放哪儿了？别让它压扁了。'
-        }
-      }
-    }
-  }
-  story.onclose = () => {
-    if (!story.open) story.replaceChildren()
-  }
-  ticket.onclick = play
   function display(list, index) {
     series = list
     current = (index + list.length) % list.length
@@ -344,33 +261,6 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote 
     const desc = make('div', 'artText')
     desc.append(make('strong', '', p.title), make('p', '', p.text))
     if (i >= 0) desc.prepend(make('small', 'origin', origin[i]))
-    if (!i && !s.young) {
-      desc.append(storyButton('storyLink'))
-      if (s.sunset)
-        desc.append(
-          button(
-            '彩蛋 · 视频通话',
-            () => {
-              viewer.close()
-              afterHours({
-                story,
-                s,
-                stage,
-                route: s.sunset,
-                make,
-                button,
-                done: () => {
-                  story.close()
-                  story.onkeydown = null
-                  display(list, index)
-                },
-              })
-            },
-            'storyLink replayCall',
-          ),
-        )
-    }
-    if (p.id === 'park' && !s.young) desc.append(storyButton('storyLink'))
     foot.append(desc, save)
     if (i >= 0) {
       const { magnify, reset } = inspectCard(viewer, art, button, still)
@@ -487,11 +377,6 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote 
     const shell=make('section','keepsakeShell')
     shell.append(ribbon(tab,chooseSection))
     content.append(shell)
-    if(tab==='剧情回顾'){
-      shell.append(reviewBook(s,avatar,play),pagination(0))
-      content.scrollTop=old
-      return
-    }
     const fav=tab==='收藏',photosOn=tab==='照片'
     let show
     const pool=[...cards,...photographs]
@@ -564,83 +449,78 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote 
     }
     badge()
   }
-  async function answer(p, c) {
-    const parents = s.discussion.find(
-      (x) => x.at === c.target && x.form === c.form && x.id === c.id,
-    )
-    const prev = parents
-      ? ['我　' + parents.t, '树年　' + parents.answer]
-      : s.discussion
-          .filter((x) => x.form === c.form && x.id === c.id && x.answer && x.at < c.at)
-          .slice(-2)
-          .flatMap((x) => ['我　' + x.t, '树年　' + x.answer])
-    const actor = { young: c.form || p.young }
-    let text = momentAnswer(actor, p, c.t, prev)
-    if (remote() && !actor.young && !publicBoundary(c.t)) {
-      const r = await respond(
-        {
-          young: !!actor.young, channel:actor.young?'daily':'public',
-          post: p.text,
-          text: c.t,
-          publicRecent: prev,
-          memories: [],
-          activity: '回复一条朋友圈评论',
-          remote: true,
-        },
-        text,
-        true,
-      )
-      if(!r.text){
-        c.failed=true
-        persist()
-        toast(r.source)
-        const row=$('r'+c.at)
-        if(row)row.replaceWith(replyRow(p,c))
-        return
-      }
-      c.source=r.source
-      text = r.text
-    }
-    if (!s.discussion.includes(c)) return
-    c.answer = text
-    c.seen = false
-    persist()
-    notice()
-    if (!owns(c)) return
-    if (isPage('朋友圈')) {
-      const row = $('r' + c.at)
-      if (row) row.replaceWith(replyRow(p, c))
-    } else if (isPage('互动消息')) notifications()
-    else if(s.notify!==false) toast('树年回复了你的评论  ·  朋友圈')
+  // Keep partial text in memory only. Each visible row owns one cancellable request.
+  const pending=new Map()
+  const drafts=new Map()
+  function refreshReply(p,c){
+    const row=$('r'+c.at)
+    if(row)row.replaceWith(replyRow(p,c))
   }
-  function replyRow(p, c) {
-    const b = button(
-      '',
-      () => {
-        if(c.failed&&remote()){
-          delete c.failed
-          b.replaceWith(replyRow(p,c))
-          answer(p,c)
-          return
-        }
-        if (!c.answer) return
-        c.seen = true
-        notice()
-        persist()
-        compose(p, c)
-      },
-      'threadReply',
-    )
-    b.id = 'r' + c.at
-    if (c.answer)
-      b.append(make('b', '', '树年'), ' 回复 ', make('b', '', s.nickname), '：' + c.answer+(c.source?' · '+c.source:''))
-    else b.textContent = c.failed?'回复失败 · 配置好 AI 后点此重试':'树年正在回复…'
+  async function answer(p,c) {
+    if(pending.has(c)||!s.discussion.includes(c))return
+    const history=s.discussion.filter(x=>x.form===c.form&&x.id===c.id&&x.answer&&x.at<c.at)
+    const parent=history.find(x=>x.at===c.target)
+    const prev=(parent?[...history.filter(x=>x!==parent).slice(-2),parent]:history.slice(-3))
+      .flatMap(x=>['我　'+x.t,'树年　'+x.answer])
+    const actor={young:!!(c.form||p.young)}
+    const cloud=!actor.young&&!publicBoundary(c.t)
+    if(cloud&&!remote()){open('AI 与语音');return}
+    delete c.failed;delete c.error
+    const task={ctrl:new AbortController(),text:''}
+    pending.set(c,task);refreshReply(p,c)
+    try{
+      if(cloud){
+        const r=await respond({young:false,channel:'public',post:p.text,postId:p.id,
+          text:c.t,publicRecent:prev,remote:true},'',true,task.ctrl.signal,(line)=>{
+          if(task.ctrl.signal.aborted)return
+          task.text=line
+          const el=$('r'+c.at)?.querySelector('.liveReply')
+          if(el)el.textContent=line||'正在回复…'
+        })
+        if(!s.discussion.includes(c)||task.ctrl.signal.aborted)return
+        if(!r.text){c.failed=true;c.error=r.source||'没有收到回复';return}
+        c.answer=r.text;c.source=r.source
+      }else c.answer=momentAnswer(actor,p,c.t,prev)
+      c.seen=owns(c)&&isPage('朋友圈')&&!!$('r'+c.at)?.getClientRects().length
+      if(owns(c)){
+        if(s.notify!==false)effects.play('receive')
+        if(!isPage('朋友圈')&&!isPage('互动消息')&&s.notify!==false)toast('树年回复了你的评论')
+      }
+    }catch{
+      if(!task.ctrl.signal.aborted){c.failed=true;c.error='连接中断，评论已保留'}
+    }finally{
+      pending.delete(c)
+      if(s.discussion.includes(c)){
+        persist();notice();refreshReply(p,c)
+        if(owns(c)&&isPage('互动消息'))notifications()
+      }
+    }
+  }
+  function replyRow(p,c){
+    const b=button('',()=>{
+      if(c.failed){answer(p,c);return}
+      if(!c.answer)return
+      c.seen=true;notice();persist();compose(p,c)
+    },'threadReply')
+    b.id='r'+c.at
+    if(c.answer){
+      b.append(make('b','','树年'),' 回复 ',make('b','',(s.nickname==='user'?'我':s.nickname)),'：'+c.answer)
+      b.title='回复树年'+(c.source?' · '+c.source:'')
+    }else if(c.failed){
+      b.classList.add('sendError')
+      const advice=remote()?'重试':'设置 AI'
+      b.append(make('span','',c.error||'上次回复未完成'),make('strong','',advice))
+    }else{
+      b.disabled=true
+      b.append(make('b','','树年'),'　',make('span','liveReply',pending.get(c)?.text||'正在回复…'))
+    }
     return b
   }
   function compose(p, parent) {
     const box = $('form' + p.id)
     box.hidden = false
     box.dataset.target = parent?.at || ''
+    box.elements.words.setCustomValidity('')
     box.elements.words.placeholder = parent
       ? '回复树年：' + parent.answer.slice(0, 14)
       : '评论这条动态…'
@@ -650,16 +530,17 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote 
   function drawComments(box, p) {
     box.replaceChildren()
     const liked = s.likes.includes(p.id)
-    if (liked) box.append(decorate(make('div', 'likes', s.nickname),'heart'))
+    if (liked) box.append(decorate(make('div', 'likes', (s.nickname==='user'?'我':s.nickname)),'heart'))
     for (const c of s.discussion.filter((c) => owns(c) && c.id === p.id)) {
       const row = make('div', 'threadReply')
-      row.append(make('b', '', s.nickname))
+      row.append(make('b', '', (s.nickname==='user'?'我':s.nickname)))
       if (c.target) row.append(' 回复 ', make('b', '', '树年'))
       row.append('：' + c.t)
       const del = button(
         '删除',
         () => {
           if (confirm('删除这条评论和对应回复？')) {
+            pending.get(c)?.ctrl.abort()
             s.discussion = s.discussion.filter((x) => x !== c)
             notice()
             persist()
@@ -697,7 +578,7 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote 
         'event',
       )
       const info=make('div','noticeBody')
-      info.append(make('strong','',c.like?s.nickname:'树年'),c.like?'　赞了这条动态':'　回复了你的评论',make('div','',c.like?p.title:c.answer))
+      info.append(make('strong','',c.like?(s.nickname==='user'?'我':s.nickname):'树年'),c.like?'　赞了这条动态':'　回复了你的评论',make('div','',c.like?p.title:c.answer))
       if(c.at)info.append(make('time','',new Date(c.at).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})))
       b.append(avatar(p.young,c.like),info,pic(p))
       content.append(b)
@@ -740,8 +621,8 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote 
         'shot',
       )
       picture.append(pic(p))
-      main.append(make('strong', '', '树年'), make('p', '', p.text), picture)
-      if (p.id === 'park' && !s.young) main.append(storyButton('storyLink'))
+      main.append(make('strong', '', p.young?'树年 · 少年日常':'树年'), make('p', '', p.text), picture)
+
       const bar = make('div', 'postBar')
       const at =
         p.at ||
@@ -816,6 +697,17 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote 
       form.hidden = true
       const input = make('input')
       input.name = 'words'
+      const key=Number(s.young)+p.id
+      const savedDraft=drafts.get(key)
+      if(savedDraft){
+        form.hidden=false
+        input.value=savedDraft.text
+        form.dataset.target=savedDraft.target
+      }
+      input.addEventListener('input',()=>{
+        if(input.value&&!/sk-|ghp_|github_pat_/i.test(input.value))drafts.set(key,{text:input.value,target:form.dataset.target||''})
+        else drafts.delete(key)
+      })
       input.maxLength = 120
       input.required = true
       input.autocomplete = 'off'
@@ -836,16 +728,18 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote 
           form: s.young,
           id: p.id,
           t,
-          at: Date.now(),
+          at: Math.max(Date.now(),(s.discussion.at(-1)?.at||0)+1),
           target: Number(form.dataset.target) || 0,
         }
         s.discussion = [...s.discussion, c].slice(-100)
         persist()
+        drafts.delete(key)
         input.value = ''
         form.hidden = true
         drawComments(box, p)
         box.lastChild.scrollIntoView({ block: 'nearest' })
-        setTimeout(() => answer(p, c), 850)
+        effects.play('send')
+        answer(p,c)
       }
       drawComments(box, p)
       main.append(bar, box, form)
@@ -853,13 +747,10 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote 
     }
   }
   $('inbox').onclick = () => open('互动消息')
-  for(const c of s.discussion) if(!c.answer)c.failed=true
-  badge()
-  function replay(){
-    if (!s.sunset||!adultOnly())return
-    story.replaceChildren()
-    story.showModal()
-    afterHours({story,s,stage,route:s.sunset,make,button,done:()=>story.close()})
+  for(const c of s.discussion) if(!c.answer){
+    c.failed=true
+    c.error ||= '上次回复未完成，评论已保留'
   }
-  return { feed, photos, gallery, notifications, badge, play,replay }
+  badge()
+  return {feed,photos,gallery,notifications,badge}
 }

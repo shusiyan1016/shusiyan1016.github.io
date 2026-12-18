@@ -1,20 +1,22 @@
-import {makeRoom} from './room.js?v=85e01d1930'
-import { connectPanel } from './connect.js?v=85e01d1930'
-import { roomSettings,paperSettings,profilePage,paperNotes,callLog } from './letter.js?v=85e01d1930'
-import { soundtrack } from './music.js?v=85e01d1930'
-import { answerBear } from './bears.js?v=85e01d1930'
-import { links, readLine } from './links.js?v=85e01d1930'
-import { wrapGifts } from './gifting.js?v=85e01d1930'
-import { createAlbum } from './album.js?v=85e01d1930'
-import { createStage } from './stage.js?v=85e01d1930'
-import { makeChat, profile } from './chat.js?v=85e01d1930'
-import { createVoice } from './voice.js?v=85e01d1930'
-import { activityFor, tick, conversation } from './life.js?v=85e01d1930'
-import { icon } from './icons.js?v=85e01d1930'
-import { fresh, adjust, emotions, visible, prepare } from './core.js?v=85e01d1930'
-import { save, restore, clear } from './storage.js?v=85e01d1930'
-import { respond } from './persona.js?v=85e01d1930'
-import { createDaily } from './daily.js?v=85e01d1930'
+import {makeRoom} from './room.js?v=9e547e526f'
+import { connectPanel } from './connect.js?v=9e547e526f'
+import { roomSettings,paperSettings,profilePage,paperNotes,callLog } from './letter.js?v=9e547e526f'
+import { soundtrack } from './music.js?v=9e547e526f'
+import { answerBear } from './bears.js?v=9e547e526f'
+import { links } from './links.js?v=9e547e526f'
+import { effects } from './sound.js?v=9e547e526f'
+import { incoming } from './call.js?v=9e547e526f'
+import { wrapGifts } from './gifting.js?v=9e547e526f'
+import { createAlbum } from './album.js?v=9e547e526f'
+import { createStage } from './stage.js?v=9e547e526f'
+import { makeChat, profile } from './chat.js?v=9e547e526f'
+import { createVoice } from './voice.js?v=9e547e526f'
+import { activityFor, tick, conversation } from './life.js?v=9e547e526f'
+import { icon } from './icons.js?v=9e547e526f'
+import { fresh, adjust, emotions, visible, prepare } from './core.js?v=9e547e526f'
+import { save, restore, clear } from './storage.js?v=9e547e526f'
+import { respond } from './persona.js?v=9e547e526f'
+import { createDaily } from './daily.js?v=9e547e526f'
 const $ = (id) => document.getElementById(id)
 const stats = [
   ['好感', 'heart', '#d88487'],
@@ -35,11 +37,10 @@ function updateChat() {
     s.young && !remote()
       ? '日常陪伴'
       : remote()
-        ? source === 'DeepSeek'
-          ? 'DeepSeek'
-          : 'AI 已配置'
+        ? links.chatVerified===true ? '在线' : links.chatVerified===false?'检查连接':'对话设置'
         : '点此配置 AI',
   )
+  if(busy && partial)chat?.stream(partial)
 }
 let s = fresh(),
   logs = [],
@@ -67,6 +68,7 @@ async function persist() {
 }
 let bubbleTimer
 function say(text) {
+  $('speech').classList.remove('roomError')
   $('line').textContent = text
   $('line').scrollTop = 0
 
@@ -74,7 +76,7 @@ function say(text) {
   clearTimeout(bubbleTimer)
   $('speech').classList.add('shown')
   bubbleTimer=setTimeout(()=>$('speech').classList.remove('shown'),Math.min(8500,3500+text.length*80))
-  if (links.output && !voice?.active) readLine(text, toast)
+  if(s.notify!==false)effects.play('receive')
   updateChat()
 }
 function activity() {
@@ -92,14 +94,18 @@ function expression(index) {
   $('mood').textContent = emotions[index]
 }
 function render() {
+  document.body.classList.toggle('reduceUI',!!s.still)
   $('game').classList.toggle('young', s.young)
   $('game').classList.toggle('adult', !s.young)
   $('formName').textContent = s.young ? '少年' : '成年'
   expression(s.emotion)
   $('activity').textContent = activity()
-  $('stats').innerHTML = icon('heart') + '<span>相处手记</span>'
+  $('stats').innerHTML = icon('heart')+'<span>'+s.values[0]+'</span>'
+  $('stats').ariaLabel='好感 '+s.values[0]+'，查看相处手记'
+  $('invite').hidden=!!s.young
+  $('dock').classList.toggle('noCall',!!s.young)
   for (const el of document.querySelectorAll(
-    '#modeLabel,#switch,#ticket,#phoneSend,.hot,nav button:not(#history),#gear,#config',
+    '#switch,#invite,#phoneSend,#giftButton',
   ))
     el.disabled = busy
 }
@@ -130,13 +136,14 @@ setInterval(() => {
 const room=makeRoom()
 let nextSpeech=Date.now()+8000,roomRequest
 function silence(){
+  if(roomRequest)$('speech').classList.remove('shown')
   roomRequest?.abort()
   roomRequest=null
   $('cast').removeAttribute('aria-busy')
   nextSpeech=Date.now()+25000+Math.random()*18000
 }
 function freeRoom(){
-  return !busy&&!document.hidden&&!document.querySelector('dialog[open]')&&$('giftTray').hidden&&!voice?.active
+  return !busy&&!$('game').classList.contains('focusOnly')&&!document.hidden&&!document.querySelector('dialog[open]')&&$('giftTray').hidden&&!voice?.active
 }
 async function roomTalk(idle=false){
   if(!freeRoom()||roomRequest)return
@@ -144,13 +151,15 @@ async function roomTalk(idle=false){
   const request=roomRequest=new AbortController()
   $('cast').setAttribute('aria-busy','true')
   if(!idle){s.pauseTalk=false;links.stop()}
+  const stream=text=>{if(roomRequest!==request || !freeRoom())return;clearTimeout(bubbleTimer);$('speech').classList.add('shown');$('line').textContent=text||'…'}
+  if(!s.young && remote() && (!idle||links.autoAI))stream('')
   try{
-    const line=await room.line(stage,s,idle,request.signal)
+    const line=await room.line(stage,s,idle,request.signal,stream)
     if(roomRequest===request && freeRoom())say(line)
   }catch(e){
-    if(roomRequest===request){toast(e.message);if(idle)links.autoAI=false}
+    if(roomRequest===request){stream(e.message+' · 点击查看设置');$('speech').classList.add('roomError');if(idle)links.autoAI=false}
   }finally{
-    if(roomRequest===request)silence()
+    if(roomRequest===request){roomRequest=null;silence()}
   }
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()})
@@ -185,7 +194,7 @@ setInterval(()=>{
   if(!stage||!freeRoom()||roomRequest||$('cast').matches(':active')||$('speech').classList.contains('shown')||links.reading)return
   if(!s.quiet&&!s.pauseTalk && Date.now()>=nextSpeech){roomTalk(true);return}
   if(!s.manualOnly&&!s.pauseTalk&&Date.now()>=nextForm){switchForm();return}
-  if(Date.now()>=nextPose){stage.next();nextPose=Date.now()+14000+Math.random()*14000}
+  if(!$('game').classList.contains('focusOnly')&&!s.fixedPose&&Date.now()>=nextPose){stage.next();nextPose=Date.now()+14000+Math.random()*14000}
 },1000)
 
 let serial = 0
@@ -213,7 +222,13 @@ $('phoneChat').onsubmit = (e) => {
     input.value = ''
   }
 }
-async function send(t, blob, pat = false, bear) {
+let partial=''
+function retry(m){
+  if(!remote())return open('AI 与语音')
+  if(busy || voice.active || !logs.includes(m))return
+  send(m.text,m.blob,false,undefined,m)
+}
+async function send(t, blob, pat = false, bear, again) {
   if (/\b(?:sk-|ghp_|github_pat_)[\w-]{10,}/i.test(t))
     return chat.hint('请勿把密钥发进聊天。请在「我 → AI 与语音」配置。')
   if (busy || voice.active) return chat.hint(voice.active ? '请先结束录音' : '正在回复，请稍后发送')
@@ -240,9 +255,9 @@ async function send(t, blob, pat = false, bear) {
     }
   else plan = prepare(s, t, recent, activity())
   if(!pat && bear===undefined)s.pauseTalk=plan.tone==='space'||/安静|别说话|别回了|自己待/.test(t)
-  conversation(s, t, plan)
+  if(!again)conversation(s,t,plan)
   s.values = old
-  if (!plan.blocked && plan.tone !== 'space') {
+  if (!again && !plan.blocked && plan.tone !== 'space') {
     const warm = plan.tone === 'warm'
     const gain =
       bear === undefined &&
@@ -260,7 +275,11 @@ async function send(t, blob, pat = false, bear) {
       '手机 · ' + (pat ? '拍一拍' : blob ? '语音' : '消息'),
     )
   }
-  busy = true
+  busy=true
+  partial=''
+  effects.play('send')
+  $('voiceNote').hidden=true
+  if(again)logs.splice(logs.indexOf(again),1)
   links.stop()
   logs.push({
     id: ++serial,
@@ -295,6 +314,7 @@ async function send(t, blob, pat = false, bear) {
       {
         text: t,
         nickname: s.nickname,
+        activity:plan.activity,
         young: !!s.young, channel:s.young ? "daily" : "private",
         remote: true,
         recent: recent.slice(-8),
@@ -303,15 +323,15 @@ async function send(t, blob, pat = false, bear) {
         emotion: emotions[s.emotion],
       },
       local,
-      true,
+      true,undefined,line=>{partial=line;chat.stream(line)}
     )
-  } else await new Promise((r) => setTimeout(r, 380))
+  }
   if(!reply.text){
     busy=false
     source=reply.source
     logs.at(-1).hidden=true
     logs.at(-1).failed=true
-    if(!$('phoneInput').value) $('phoneInput').value=t
+    logs.at(-1).error=source
     render(); updateChat(); chat.hint(source); return
   }
   if (reply.emotion >= 0) {
@@ -319,13 +339,13 @@ async function send(t, blob, pat = false, bear) {
     s.changed = Date.now()
   }
   source = reply.source
-  if((links.output||blob) && links.audio && $("phone").open) readLine(reply.text,chat.hint)
+  if(s.notify!==false)effects.play('receive')
   logs.push({
     id: ++serial,
     at: Date.now(),
     text: reply.text,
     bear: plan.bear,
-    source: source.includes('不可用') ? '已转本地' : source,
+    source,
     hidden: !!plan.blocked,
   })
   logs = logs.slice(-50)
@@ -367,6 +387,12 @@ function backPage(){
 function open(name,returning=false) {
   const panel=$('panel'),prev=panel.dataset.view
   const scroll=$('content').scrollTop
+  const section=['通话','朋友圈','相册','手机设置']
+  if(!returning&&$('phone').open&&section.includes(name)&&section.includes(prev)){
+    if(name===prev&&panel.open){$('content').scrollTop=0;return}
+    trail.length=0
+    returning=true
+  }
   if(!panel.open)trail.length=0
   else if(!returning && prev!==name){
     const index=trail.findLastIndex(x=>x.name===name)
@@ -375,8 +401,8 @@ function open(name,returning=false) {
   }
   if(prev==='AI 与语音' && prev!==name)links.stop()
   const backLabel=trail.at(-1)?.name||($('phone').open?'消息':$('intro').open?'开场':'书房')
-  $('close').ariaLabel='返回'+backLabel
-  $('close').title='返回'+backLabel
+  $('close').ariaLabel=$('story').open?'返回通话':'返回'+backLabel
+  $('close').title=$('close').ariaLabel
   $('returnHome').ariaLabel=$('intro').open?'回到开场':'回到书房'
   $('returnHome').title=$('returnHome').ariaLabel
   silence()
@@ -386,8 +412,8 @@ function open(name,returning=false) {
   if ($('panel').open && $('panel').dataset.view === '手机设置') links.stop()
   $('panel').dataset.view = name
   $('title').textContent = ({今日状态:'相处手记',设置:'个人设置',互动消息:'朋友圈回复',树年的档案:'人物档案',手机设置:$('phone').open?'我':'头像与拍一拍',图鉴:'回忆图鉴',修改称呼:'修改称呼'})[name]||name
-  $('returnHome').hidden=name==='朋友圈'
-  $('socialNav').hidden=!$('phone').open || !['朋友圈','互动消息','手机设置','相册','通话'].includes(name)
+  $('returnHome').hidden=name==='朋友圈'||$('story').open
+  $('socialNav').hidden=$('story').open||!$('phone').open || !['朋友圈','互动消息','手机设置','相册','通话'].includes(name)
   for(const b of $('socialNav').children)b.ariaPressed=String(b.dataset.target===(name==='互动消息'?'朋友圈':name))
   $('inbox').hidden = name !== '朋友圈'
   $('content').replaceChildren()
@@ -411,12 +437,12 @@ function open(name,returning=false) {
   } else if (name === '树年的档案') {
     profilePage(s,open)
   } else if(name==='通话'){
-    callLog(s,open,album)
+    callLog(s,open,invite)
   } else if(name==='音乐与互动'){
     roomSettings(s,open,music,persist)
   } else if(name==='关于游戏'){
     item('今天也很黏人　·　A Little Closer')
-    item('在窗边与树年相遇。初见以后，试试桌上的信笺，或赴一场落日之约。')
+    item('在书房与树年相遇。轻触他听一句话，也可以打开手机聊一会儿。')
     item(storageOK?'本机加密存档。私聊只在这次打开期间保留，评论会存到本机。':'本次使用临时存档。')
     item('清除本机存档',async()=>{if(confirm('清除状态、日记、记忆、收藏及评论？此操作无法撤销。')){await clear();location.reload()}})
 
@@ -445,7 +471,7 @@ function open(name,returning=false) {
       '聊天每 30 秒可增加 1 好感和 1 心情，表达喜欢时心情增至 +3。拒绝不加好感，明确伤害会减 6 心情。每条有效文字或语音消耗 1 精力，贴纸、表情和拍一拍不计分，也不占用聊天间隔。',
     )
     item(
-      '每种礼物按形态每日首次计分。书签增加 2 好感、3 心情，雏菊增加 2 好感、4 心情，饼干增加 1 好感、3 心情和 5 精力。每条约会路线首次完成时好感 +4、心情 +6、精力 −3。重温不重复计分。',
+      '每种礼物按形态每日首次计分。书签增加 2 好感、3 心情，雏菊增加 2 好感、4 心情，饼干增加 1 好感、3 心情和 5 精力。',
     )
     for (const e of (s.ledger || []).slice(0, 8))
       item(date(e.at) + '　' + e.reason + '\n' + e.change)
@@ -462,14 +488,14 @@ function open(name,returning=false) {
     }
   } else if (name === '玩法提示') {
     item('在书房点「送礼」，点选礼物或拖给树年。每天首次送出同一种礼物，树年会在朋友圈留下记录。')
-    item('图鉴和照片上的星星可以收藏或取消收藏。通关解锁剧情来电，不会自动收藏。右上角的铃铛可以设置提醒。')
+    item('图鉴和照片上的星星可以收藏或取消收藏。照片和卡面需要分别收藏。右上角的铃铛可以设置提醒。')
     item('左上角可以切换形态。少年只聊日常。想关掉自动切换或主动搭话，请打开「个人设置 → 音乐与互动」。')
     item(
       '轻点树年就能看到他现在想说的话。点心形图标查看相处手记，手机里可以看朋友圈。',
     )
     item('试着说「我喜欢茉莉茶」，再切换形态或刷新。想让树年忘记这件事，在记忆里点选即可。')
     item(
-      '右上的票根通往《牵住落日》。读完故事可以重播来电，重温时可以换一个选择。手机里点麦克风开始录音，再点结束，可发语音或转文字。',
+      '成年形态下点「来电」，接通后可打字或用麦克风听写。手机里点麦克风开始录音，再点结束，可发语音或转文字。',
     )
 
   } else if (name === '表情册') {
@@ -541,9 +567,13 @@ $('history').onclick = () => {
   chat.show(true)
   updateChat()
 }
-$('speech').onclick = () => $('speech').classList.remove('shown')
+$('speech').onclick=()=>{
+  const problem=$('speech').classList.contains('roomError')
+  $('speech').classList.remove('shown','roomError')
+  if(problem)open('AI 与语音')
+}
 $('back').onclick = () => chat.show(false)
-$('phone').onclose = () => voice.cancel()
+$('phone').onclose=()=>{voice.cancel();$('tools').hidden=true}
 $('close').onclick=backPage
 $('panel').oncancel=e=>{e.preventDefault();backPage()}
 $('returnHome').onclick=()=>{$('panel').close();if($('phone').open)chat.show(false)}
@@ -560,6 +590,9 @@ for(const [target,label,art] of [['消息','消息','chat'],['通话','通话','
  b.dataset.target=target;b.innerHTML=icon(art);b.append(label)
  b.onclick=()=>target==='消息'?$('panel').close():open(target)
  $('socialNav').append(b)
+ const twin=b.cloneNode(true)
+ twin.onclick=b.onclick;twin.ariaPressed=String(target==='消息')
+ $('messageNav').append(twin)
 }
 $('panel').onclose = () => {
   if (['手机设置','AI 与语音'].includes($('panel').dataset.view)) links.stop()
@@ -585,10 +618,22 @@ try {
 }
 s.useRemote = false
 s.nickname ||= 'user'
-links.volume = (s.voiceVolume ?? 85) / 100
+effects.setVolume((s.fxVolume??55)/100)
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button')
+  if(b && !b.closest('#story') && !b.matches('#phoneSend,.favoriteMark,.askCall,#invite,#speech,#mic,#sendAudio'))effects.play('tap')
+},true)
+document.addEventListener('pointerdown',effects.unlock,{once:true})
+document.addEventListener('keydown',effects.unlock,{once:true})
 s.ai = true
 const music = soundtrack(s, persist, toast)
-links.probe().then(()=>{updateChat(); if(location.hash==='#api') open('AI 与语音')})
+links.probe().then(()=>{
+  updateChat()
+  if(location.hash==='#api'){
+    open('AI 与语音')
+    history.replaceState(history.state,'',location.pathname+location.search)
+  }
+})
 tick(s)
 stage = createStage($('scene'), (pose) => {
   $('activity').textContent = pose === 'read' ? '在读书' : activity()
@@ -610,21 +655,37 @@ parcel = wrapGifts(s, {
   persist,
   stage,
   receive(line, gift) {
-
     source = '送礼反馈'
     say(line)
+    effects.play('gift')
   },
 })
-chat = makeChat($, daily.avatar, s, send, toast)
+chat = makeChat($, daily.avatar, s, send, toast,retry)
 album = createAlbum(s, { stage, $, open, persist, toast, avatar: daily.avatar, remote })
-$('ticket').onclick = () => {
-  if (!busy) {
-    voice.cancel()
-    parcel.close()
-    silence()
-    album.play()
-  }
+function invite(){
+  if(busy||s.young)return toast('请先等树年回完消息')
+  const fromPhone=$('panel').open&&$('panel').dataset.view==='通话'
+  if(fromPhone)$('panel').close()
+  voice.cancel();parcel.close();silence();links.stop()
+  incoming({s,dialog:$('story'),persist,open,done:()=>{
+    if(fromPhone)open('通话',true)
+  }})
 }
+$('invite').onclick=invite
+$('focusMode').onclick=()=>{
+  const pure=$('game').classList.toggle('focusOnly')
+  $('focusMode').ariaPressed=String(pure)
+  $('focusMode').ariaLabel=pure?'显示菜单':'纯享立绘'
+  $('focusMode').title=$('focusMode').ariaLabel
+  parcel.close();silence()
+  $('speech').classList.remove('shown')
+}
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||document.querySelector('dialog[open]'))return
+  if(!$('giftTray').hidden)parcel.close()
+  else if($('game').classList.contains('focusOnly'))$('focusMode').click()
+})
+$('phoneInput').addEventListener('focus',()=>{$('tools').hidden=true})
 $('story').addEventListener('close', () => render())
 render()
 document.querySelectorAll('[data-page]').forEach((b) => (b.onclick = () => open(b.dataset.page)))
@@ -632,6 +693,7 @@ document.querySelectorAll('[data-page]').forEach((b) => (b.onclick = () => open(
 function introduction(rename = false) {
   $('enter').textContent = rename ? '保存称呼' : s.introduced ? '继续游戏' : '确定称呼'
   $('intro').classList.toggle('rename', rename)
+  $('intro').classList.toggle('returning',!!s.introduced&&!rename)
   $('intro').oncancel = (e) => {
     if (!rename) e.preventDefault()
   }
@@ -677,7 +739,7 @@ $('meet').onsubmit = async (e) => {
       }
     })
     await Promise.all([
-      wait(s.still || matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1450),
+      wait(s.still || matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180),
       Promise.race([Promise.all(preload), wait(5500)]),
     ])
     $('passage').hidden = true

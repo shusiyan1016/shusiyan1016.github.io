@@ -1,5 +1,5 @@
 // The two forms share the room but keep separate histories.
-import {links,deepReply} from './links.js?v=85e01d1930'
+import {links,deepReply} from './links.js?v=9e547e526f'
 const scenes=[
  [
  ['杯沿有一点甜。你是不是把糖放到我这杯了？','我试了三回，终于泡出上次那种味道了。','先别端，杯底还在滴水。纸巾给我一下。','你看，最后一片茶叶也沉下去了。'],
@@ -50,7 +50,7 @@ export function makeRoom(){
   function remember(y,line){recent[y].push(line);if(recent[y].length>20)recent[y].shift();return line}
   return {
     change(young){const y=Number(!!young);return remember(y,draw(y,changed[y]))},
-    async line(stage,s,idle,signal){
+    async line(stage,s,idle,signal,stream){
       const y=Number(!!s.young)
       if(!y && links.active && (!idle||links.autoAI)){
         const result=await deepReply({
@@ -58,7 +58,7 @@ export function makeRoom(){
           recent:recent[y].slice(-5).map(t=>'树年　'+t),
           text:'书房场景。你正在'+stage.pose+'，'+(idle?'你想主动开口。':'我朝你看过来，没有说话。')+
             '这次请'+themes[turn++%themes.length]+'。只说一句自然的短话，30字以内。避开之前用过的主题、开头、语气与句式，不说动作旁白，不猜我在做什么。'
-        },signal)
+        },signal,stream)
         if(!result.text)throw Error(result.source)
         return remember(y,result.text)
       }

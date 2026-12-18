@@ -1,4 +1,5 @@
-import {message,moods} from './writing.js?v=85e01d1930'
+import {message,moods} from './writing.js?v=9e547e526f'
+import {readReply, responseError, safeError, ServiceError} from './stream.js?v=9e547e526f'
 // Set only the public origin of the deployed relay here. Never put credentials in public/.
 const relayOrigin = ''
 const hosted = globalThis.location?.origin === 'https://shusiyan1016.github.io'
@@ -16,22 +17,16 @@ export function configurePage(config) {
 async function directRequest(type,body,signal){
   const chat=type==='chat',tts=type==='speech'
   const key=chat?directChat:directAudio
-  if(!key)throw Error('请先配置相应的 API 密钥')
+  if(!key)throw new ServiceError('missing')
   const url=chat?'https://api.deepseek.com/chat/completions':'https://api.siliconflow.cn/v1/audio/'+(tts?'speech':'transcriptions')
   const payload=chat?message(body):body
-  if(!payload)throw Error('不支持的消息类型')
+  if(!payload)throw new ServiceError('invalid')
   const multi=payload instanceof FormData
-  const response=await fetch(url,{
+  return fetch(url,{
     method:'POST',redirect:'error',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal,
     headers:{Authorization:'Bearer '+key,...(multi?{}:{'Content-Type':'application/json'})},
     body:multi?payload:JSON.stringify(payload)
   })
-  if(!response.ok || !chat)return response
-  try{
-    const result=JSON.parse((await response.json()).choices[0].message.content)
-    if(!result || Object.keys(result).length!==2 || typeof result.text!=='string'||!result.text.trim()||result.text.length>200||!moods.includes(result.emotion)||/[\r\n]|^\s*(?:树年|玩家|旁白|user)[：:]/i.test(result.text))throw Error()
-    return Response.json(result)
-  }catch{throw Error('模型返回格式异常，请重试')}
 }
 const endpoint = hosted ? relayOrigin : ''
 let player,
@@ -45,6 +40,8 @@ export const links = {
   input: false,
   output: false,
   audio: false,
+  chatVerified: undefined,
+  inputVerified: undefined,
   get reading() {
     return !!playing
   },
@@ -52,16 +49,15 @@ export const links = {
     return !!player
   },
   async probe() {
+    links.chatVerified = links.inputVerified = undefined
+    verificationId++
     links.active = links.input = links.audio = false
     if(hosted){links.active=!!directChat;links.input=links.audio=!!directAudio;return}
     if(location.protocol==='file:')return
     try {
-      const d = await (
-        await fetch(endpoint + '/api/status', {
-          cache: 'no-store',
-          signal: AbortSignal.timeout(hosted ? 60000 : 4500),
-        })
-      ).json()
+      const res=await fetch(endpoint+'/api/status',{cache:'no-store',signal:AbortSignal.timeout(4500)})
+      const d=await res.json()
+      links.oldServer=location.hostname==='127.0.0.1'&&res.headers.get('X-Shunian-Version')!=='2'
       links.waiting = !!d.waiting
       links.active = !!d.chat
       links.localVoice = !!d.localVoice
@@ -90,22 +86,45 @@ export const links = {
     meter = null
   },
 }
-export async function requestAPI(type, secret, body, signal) {
+let verificationId=0
+export async function requestAPI(type, secret, body, signal, onDelta) {
   const multi = body instanceof FormData
   const deadline = AbortSignal.timeout(links.localVoice && type !== 'chat' ? 125000 : 47000)
-  const res = hosted?await directRequest(type,body,signal?AbortSignal.any([signal,deadline]):deadline):await fetch(endpoint + '/api/' + type, {
-    method: 'POST',
-    headers: { 'X-Shunian': 'portfolio', ...(multi ? {} : { 'Content-Type': 'application/json' }) },
-    body: multi ? body : JSON.stringify(body),
-    signal: signal ? AbortSignal.any([signal, deadline]) : deadline,
-  })
-  if (!res.ok)
-    throw Error(
-      { 400:'请求格式或模型不支持',403:'权限不足，请检查服务权限',502:'服务连接或响应异常',401: '密钥无效或已过期', 402: '服务额度不足', 429: '消息太快，请稍后重试', 503: '服务未配置' }[
-        res.status
-      ] || '服务连接失败',
-    )
-  return type === 'speech' ? res.arrayBuffer() : res.json()
+  const active = signal ? AbortSignal.any([signal,deadline]) : deadline
+  const id=verificationId
+  const flag=type==='chat'?'chatVerified':type==='transcribe'?'inputVerified':null
+  if(type==='chat'){
+    body={...body,stream:typeof onDelta==='function'}
+    // 1.9 loopback accepts only plain arrays. Give that process the same assistant
+    // examples as 2.0 without restarting it or clearing its in-memory credentials.
+    if(links.oldServer && !hosted){
+      const field=body.post?'publicRecent':'recent'
+      if(Array.isArray(body[field]))body[field]=body[field].map(row=>
+        row.startsWith('树年　')?'树年　'+JSON.stringify({text:row.slice(3,146),emotion:'日常'}):row)
+    }
+  }
+  try {
+    active.throwIfAborted()
+    const res = hosted?await directRequest(type,body,active):await fetch(endpoint + '/api/' + type, {
+      method: 'POST', redirect:'error',
+      headers: { 'X-Shunian': 'portfolio', ...(multi ? {} : { 'Content-Type': 'application/json' }) },
+      body: multi ? body : JSON.stringify(body),
+      signal: active,
+    })
+    if(!res.ok) {
+      res.body?.cancel().catch(()=>{})
+      throw responseError(res)
+    }
+    const result=type==='chat' ? await readReply(res,onDelta,active) :
+      type==='speech' ? await res.arrayBuffer() : await res.json()
+    active.throwIfAborted()
+    if (flag && id===verificationId) links[flag]=true
+    return result
+  } catch(err) {
+    const failure=safeError(active.aborted?active.reason:err)
+    if(flag && id===verificationId && failure.code!=='cancelled') links[flag]=false
+    throw failure
+  }
 }
 const replies=new Map()
 export function similar(a,b){
@@ -118,30 +137,58 @@ export function similar(a,b){
   const x=pairs(a),y=pairs(b)
   return 2*[...x].filter(pair=>y.has(pair)).length/(x.size+y.size)>.63
 }
-export async function deepReply(c,signal) {
+export async function deepReply(c,signal,onDelta) {
+  let shown=''
+  const display=text=>{
+    if (shown===text || !onDelta)return
+    shown=text
+    onDelta(text)
+  }
   try {
-    const key=String(!!c.young)+(c.post?'public':c.channel==='room'||c.room?'room':'chat')
-    const prior=replies.get(key)||[]
-    let {text,emotion}=await requestAPI('chat',null,c,signal)
-    const repeated=t=>prior.some(v=>similar(v,t))
-    if(repeated(text)){
-      const field=c.post?'publicRecent':'recent'
-      const retry={...c,[field]:[...(c[field]||[]),'树年　'+text],variation:true}
-      ;({text,emotion}=await requestAPI('chat',null,retry,signal))
+    const channel=c.post?'public:'+String(c.postId||c.post):c.channel==='call'?'call':c.channel==='room'||c.room?'room':'chat'
+    const key=String(!!c.young)+':'+channel
+    const prior=()=>replies.get(key)||[]
+    const repeated=t=>prior().some(v=>similar(v,t))
+    const progress=onDelta ? t=>{
+      if(!shown && prior().some(v=>v.startsWith(t)||similar(v,t)))return
+      display(t)
+    } : undefined
+    const deadline=AbortSignal.timeout(47000)
+    const active=signal?AbortSignal.any([signal,deadline]):deadline
+    let body=c
+    for(let attempt=0;attempt<2;attempt++){
+      let result
+      try {
+        result=await requestAPI('chat',null,body,active,progress)
+      } catch(err) {
+        const legacyFailure=links.oldServer&&err.code==='overload'
+        if(!onDelta || attempt || (!legacyFailure&&err.code!=='format'))throw err
+        display('')
+        body={...c,formatFix:true}
+        if(legacyFailure){
+          const field=c.post?'publicRecent':'recent'
+          const sample=(c[field]||[]).slice(-2).join(' / ')
+          body[field]=[]
+          if(sample)body.text=('上文：'+sample.slice(0,Math.max(0,180-c.text.length))+'。现在：'+c.text).slice(-200)
+        }
+        continue
+      }
+      active.throwIfAborted()
+      const {text,emotion}=result
+      if(!repeated(text)){
+        display(text)
+        replies.set(key,[...prior(),text].slice(-40))
+        return {text,source:'DeepSeek',emotion:moods.indexOf(emotion)}
+      }
+      display('')
+      body={...c,avoid:text,variation:true}
     }
-    if (!text||repeated(text)) throw Error('回复过于相似，请再试一次')
-    replies.set(key,[...prior,text].slice(-40))
-    return {
-      text,
-      source: 'DeepSeek',
-      emotion: ['日常', '开心', '撒娇', '委屈', '哭泣', '吃醋', '惊讶', '困倦', '得意'].indexOf(
-        emotion,
-      ),
-    }
+    throw new ServiceError('repeated')
   } catch (e) {
+    display('')
     return {
       text: '',
-      source: 'AI 不可用 · ' + (e.name === 'Error' ? e.message : '网络异常'),
+      source: 'AI 不可用 · ' + safeError(e).message,
     }
   }
 }

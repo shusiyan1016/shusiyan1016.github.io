@@ -150,6 +150,7 @@ export function socialUI($) {
  const navIcons=['chat','call','leaf','album','user']
  Array.from($('socialNav').children).forEach((b,i)=>{
    b.querySelector('svg').outerHTML=socialIcon(navIcons[i])
+   $('messageNav').children[i].querySelector('svg').outerHTML=socialIcon(navIcons[i])
  })
  stickerShelf($)
  $('expandTools').ariaExpanded=String(!$('tools').hidden)

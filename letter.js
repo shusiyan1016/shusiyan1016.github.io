@@ -1,5 +1,5 @@
-import { icon } from './icons.js?v=85e01d1930'
-import { links } from './links.js?v=85e01d1930'
+import { icon } from './icons.js?v=9e547e526f'
+import { effects } from './sound.js?v=9e547e526f'
 const node=(tag,cls='',text='')=>{
  const el=document.createElement(tag);el.className=cls;el.textContent=text;return el
 }
@@ -103,7 +103,7 @@ export function paperSettings({s,music,open,stage,persist,item,avatar,rename}){
  portrait.append(avatar(false,true))
  portrait.append(lineIcon('camera'))
  const edit=button('renameLine','',rename)
- edit.append(node('span','',s.nickname))
+ edit.append(node('span','',s.nickname==='user'?'未设置':s.nickname))
  edit.ariaLabel='修改称呼，当前是'+s.nickname
  edit.append(lineIcon('pen'))
  const who=node('div','','我的称呼')
@@ -139,14 +139,9 @@ export function paperSettings({s,music,open,stage,persist,item,avatar,rename}){
     bar.append(quiet,input,loud)
  }
  slider('volume','背景音乐','music',40,()=>{if(!s.music&&s.volume)music.switchMusic();else music.play()})
- slider('voiceVolume','语音音量','voice',85,()=>links.volume=s.voiceVolume/100)
- const speed=row(group,'type','文字速度')
- const keys=node('div','pace')
- ;['慢','适中','快'].forEach((txt,i)=>{
-   const b=button('',txt,()=>{s.readSpeed=i;persist();for(const v of keys.children)v.ariaPressed=String(v===b)})
-   b.ariaPressed=String((s.readSpeed??1)===i);keys.append(b)
- })
- speed.append(keys)
+ slider('fxVolume','互动音效','voice',55,()=>effects.setVolume(s.fxVolume/100))
+ const fx=group.querySelector('input[aria-label="互动音效音量"]')
+ fx.addEventListener('change',()=>effects.play('receive'))
  for(const [key,title,next] of [['voice','AI 与语音','AI 与语音'],['music','音乐与互动','音乐与互动'],['memory','人物档案','树年的档案'],['book','帮助与玩法','玩法提示'],['info','关于游戏','关于游戏']]){
     row(group2,key,title,()=>open(next)).append(lineIcon('chevron'))
  }
@@ -218,15 +213,24 @@ export function paperNotes(s,open,filter,choose){
  for(const [key,label] of [['树年的档案','树年的档案'],['记忆','共同记忆'],['表情册','表情册'],['相处规则','数值与相处规则']])page.append(tag(label,()=>open(key)))
  frame().append(page)
 }
-export function callLog(s,open,album){
- const paper=node('article','callsList')
- paper.append(node('h3','','与树年的视频通话'))
- if(s.sunset&&!s.young)paper.append(button('moreNote','到家以后　·　重播剧情来电　›',album.replay))
- else paper.append(node('p','',s.young?'当前是少年形态，日常消息可以在手机里查看。':'读完《牵住落日》，这里会留下他的来电。'))
- paper.append(button('moreNote','回到消息',()=>document.getElementById('panel').close()))
- frame().append(paper)
+export function callLog(s,open,call){
+ const sheet=node('section','callHistory')
+ const head=node('div','contactHero')
+ head.append(node('strong','','树年'),node('span','',s.young?'少年 · 日常陪伴':'成年 · 窗边'))
+ const dial=button('askCall',s.young?'回到消息':'请他打来',()=>s.young?document.getElementById('panel').close():call())
+ dial.prepend(lineIcon(s.young?'chat':'call'))
+ head.append(dial)
+ sheet.append(head,node('h3','','最近通话'))
+ const rec=(s.callHistory||[]).filter(r=>!!r.young===!!s.young)
+ if(!rec.length)sheet.append(node('p','emptyCalls',s.young?'切换至成年形态后，可请树年打来。':'还没有通话记录'))
+ for(const r of rec){
+   const row=node('div','callEvent')
+   row.append(lineIcon('call'),node('span','',r.taken?'已接听　'+r.duration:'已婉拒'),node('time','',new Date(r.time).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})))
+   sheet.append(row)
+ }
+ sheet.append(node('p','emptyCalls','对话以字幕显示，摄像头不会开启。'))
+ frame().append(sheet)
 }
-
 export function roomSettings(s,open,music,persist){
   const page=node('div','preferences playSettings')
   const section=title=>{
@@ -253,12 +257,13 @@ export function roomSettings(s,open,music,persist){
   track.append(row)
   const interaction=section('书房')
   toggle(interaction,'voice','树年主动搭话',()=>!s.quiet,v=>{s.quiet=!v;if(v)s.pauseTalk=false})
+  toggle(interaction,'image','定时更换姿势',()=>!s.fixedPose,v=>s.fixedPose=!v)
   toggle(interaction,'image','树年自主切换形态',()=>!s.manualOnly,v=>s.manualOnly=!v)
-  toggle(interaction,'book','减少页面动效',()=>!!s.still,v=>s.still=v)
-  page.append(node('p','prefHint','点击树年只显示气泡。姿势会定时切换，打开手机或阅读剧情时暂停。'))
+  toggle(interaction,'book','减少页面动效',()=>!!s.still,v=>{s.still=v;document.body.classList.toggle('reduceUI',v)})
+  page.append(node('p','prefHint','点击树年只显示气泡。姿势会定时切换，打开手机或接通来电时暂停。'))
   const speech=section('对话与声音')
   const api=button('settingLine','',()=>open('AI 与语音'))
-  api.append(lineIcon('voice'),node('span','settingName','接口与自动朗读'),lineIcon('chevron'))
+  api.append(lineIcon('voice'),node('span','settingName','AI 对话与听写'),lineIcon('chevron'))
   speech.append(api)
   frame().append(page)
 }

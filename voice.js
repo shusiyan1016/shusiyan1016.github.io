@@ -1,4 +1,4 @@
-import { wave, links, transcribePCM } from './links.js?v=85e01d1930'
+import { wave, links, transcribePCM } from './links.js?v=9e547e526f'
 export function createVoice($, adult, send) {
   const mic = $('mic'),
     note = $('voiceNote'),
@@ -137,12 +137,17 @@ export function createVoice($, adult, send) {
       }
     }
   }
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) cancel()
-  })
+  const hide=()=>{if(document.hidden)cancel()}
+  document.addEventListener('visibilitychange',hide)
   window.addEventListener('pagehide', cancel)
   return {
     cancel,
+    dispose(){
+      cancel()
+      clearTimeout(timeout)
+      document.removeEventListener('visibilitychange',hide)
+      window.removeEventListener('pagehide',cancel)
+    },
     get active() {
       return !!(r || controller || clip)
     },

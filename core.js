@@ -1,4 +1,4 @@
-import { directAnswer, pauseReply } from './intent.js?v=85e01d1930'
+import { directAnswer, pauseReply } from './intent.js?v=9e547e526f'
 export const emotions = ['日常', '开心', '撒娇', '委屈', '哭泣', '吃醋', '惊讶', '困倦', '得意']
 export const balance = { start: [12, 72, 86], max: [100, 100, 100], chat: [1, 1, -1] }
 export function fresh() {
@@ -99,7 +99,7 @@ export function prepare(s, t, recent, activity) {
       fixed: '这些就不在这里说了。',
     }
   if (/^(?:树年[，, ]*)?(?:你)?(?:现在)?在(?:干嘛|做什么|干什么|忙什么|做啥)[呀呢啊？?。！!]*$/.test(t))
-    return { fixed: /^(?:在)?(?:阅读|读书|看书)$/.test(activity) ? '看书呢。' : activity ? activity.replace(/^在/, '')+'呢。' : '在呢。', canon: true, priority: true }
+    return { fixed: /^(?:在)?(?:阅读|读书|看书)$/.test(activity) ? '看书呢。' : activity ? activity.replace(/^在/, '')+'呢。' : '在呢。', activity, priority: true }
   const direct = directAnswer(s, t, recent)
   if (direct) {
     if (direct.tone !== 'space') adjust(s, balance.chat)

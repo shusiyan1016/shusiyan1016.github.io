@@ -1,0 +1,179 @@
+#panel[open]:has(.apiSettings) {
+  --api-ink: #3b3031;
+  --api-accent: #97624b;
+  --api-secondary: #74635f;
+  --api-line: #e5d9d1;
+  --api-bg: #faf7f3;
+  --api-font: "PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  background: var(--api-bg)!important;
+  color: var(--api-ink);
+}
+#panel[open]:has(.apiSettings) .bar,
+#panel[open]:has(.apiSettings) #content {
+  background: var(--api-bg)!important;
+}
+#panel[open]:has(.apiSettings) #content { padding: 0; }
+#panel[open]:has(.apiSettings) .bar::after { width: 90%; left: 5%; background: var(--api-line); }
+#panel[open]:has(.apiSettings) .bar #title {
+  color: var(--api-ink);
+  font-size: clamp(18px,5cqw,22px);
+  text-shadow: none;
+  letter-spacing: .06em;
+}
+#panel[open]:has(.apiSettings) .bar #title::before,
+#panel[open]:has(.apiSettings) .bar #title::after { content: none; }
+#panel[open]:has(.apiSettings) .bar :is(#close,#returnHome) { color: var(--api-accent); }
+#panel[open] #content > .apiBox.apiSettings {
+  display: block;
+  padding: 14px 5cqw max(28px, env(safe-area-inset-bottom));
+  color: var(--api-ink);
+  text-shadow: none;
+  font: 14px/1.55 var(--api-font);
+  letter-spacing: 0;
+}
+.apiSettings .whereKeys,
+.apiSettings .idleHint,
+.apiSettings details,
+.apiSettings .apiAction span {
+  color: var(--api-secondary);
+  font-size: 13px;
+  text-wrap: pretty;
+}
+.apiSettings .apiProvider {
+  padding: clamp(18px,5cqw,26px) 0;
+  border-bottom: 1px solid var(--api-line);
+}
+.apiSettings .apiHeading,
+.apiSettings .apiAction,
+.apiSettings .keyFields {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.apiSettings .apiHeading { flex-wrap: wrap; row-gap: 2px; }
+.apiSettings .apiHeading label {
+  font: 600 clamp(17px,4.8cqw,21px)/1.35 var(--api-font);
+}
+.apiSettings .apiHeading span { font-size: 13px; }
+.apiSettings .apiHeading .apiState {
+  margin-left: auto;
+  white-space: nowrap;
+  font-weight: 500;
+  color: var(--api-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.apiSettings .apiState::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+}
+.apiSettings .apiHeading .apiState[data-tone=good] { color: #346951; }
+.apiSettings .apiHeading .apiState[data-tone=bad],
+.apiSettings .checks.failed { color: #a23d33; }
+.apiSettings .keyFields { margin-top: 13px; }
+#panel[open] #content .apiBox.apiSettings input {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  height: 44px;
+  margin: 0;
+  border-radius: 9px;
+  border: 1px solid #dbcec6;
+  background: #fffdfa;
+  color: var(--api-ink);
+  box-shadow: none;
+  padding: 0 12px;
+  font: 16px/1.4 var(--api-font);
+}
+.apiSettings input::placeholder { color: #89766f; font-size: 13px; }
+.apiSettings .apiAction { margin-top: 8px; justify-content: space-between; }
+#panel[open] #content .apiBox.apiSettings button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  padding: 0 18px;
+  min-height: 42px;
+  width: auto;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: var(--api-accent);
+  color: #fff;
+  text-shadow: none;
+  box-shadow: none;
+  font: 500 14px/1.35 var(--api-font)!important;
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+#panel[open] #content .apiBox.apiSettings button.run {
+  color: #814c34;
+  border-color: #decbbe;
+  background: transparent;
+  padding: 0 13px;
+}
+#panel[open] #content .apiBox.apiSettings button:not(:disabled):active {
+  opacity: .76;
+  transform: none;
+}
+#panel[open] #content .apiBox.apiSettings button:disabled {
+  cursor: default;
+  opacity: .56;
+}
+#panel[open] #content .apiSettings :is(input,button,summary):focus-visible {
+  outline: 2px solid var(--api-accent);
+  outline-offset: 2px;
+}
+.apiSettings .checks:not(:empty) {
+  padding: 10px 12px;
+  margin-top: 9px;
+  white-space: pre-line;
+  line-height: 1.7;
+  border-left: 2px solid currentColor;
+  background: #f3ece6;
+}
+#panel[open] #content .apiBox.apiSettings button.idle {
+  width: 100%;
+  justify-content: space-between;
+  color: var(--api-ink);
+  background: none;
+  margin: 11px 0 0;
+  padding: 0;
+  font-size: 15px!important;
+}
+.apiSettings .idle i {
+  display: flex;
+  flex: none;
+  align-items: center;
+  width: 42px;
+  height: 24px;
+  padding: 3px;
+  border-radius: 14px;
+  background: #cfc3ba;
+}
+.apiSettings .idle i::after {
+  content: "";
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: white;
+}
+.apiSettings .idle[aria-checked=true] i { background: var(--api-accent); justify-content: flex-end; }
+.apiSettings details { margin: 15px 0 0; border-top: 1px solid var(--api-line); }
+.apiSettings summary { line-height: 44px; color: var(--api-ink); font-size: 14px; cursor: pointer; }
+#panel[open] #content .apiBox.apiSettings button.clear {
+  padding: 0;
+  background: none;
+  color: #955144;
+  text-underline-offset: 4px;
+}
+.apiSettings .clearNote { color: var(--api-secondary); }
+@container (max-width: 348px) {
+  #panel[open] #content .apiBox.apiSettings button.saveKey { padding-inline: 12px; }
+  #panel[open] #content .apiBox.apiSettings input { padding-inline: 8px; }
+  .apiSettings .apiHeading, .apiSettings .keyFields { gap: 6px; }
+}

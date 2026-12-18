@@ -1,0 +1,133 @@
+/* 2.0 • The room keeps only the portrait, shortcuts and an unobtrusive status line. */
+:root{--ink:#3b3031;--paper:#faf7f3;--copper:#97624b;--rule:#6e4f381c}
+#intro.returning .nameField,#intro.returning .welcomeLine label{display:none}
+#game #dock{width:min(95vw,552px);padding:0;margin:0;bottom:max(15px,env(safe-area-inset-bottom))}
+#game #dock nav{display:grid;grid-template-columns:repeat(5,1fr);align-items:center;gap:0;padding:3px 8px 1px;width:100%;background:linear-gradient(150deg,#52362966,#271b1c72);backdrop-filter:blur(18px);border:1px solid #fff4;border-radius:26px;box-shadow:0 6px 22px #301e1a24}
+#game #dock.noCall nav{grid-template-columns:repeat(4,1fr)}
+#game #dock nav button{position:relative;width:100%;display:flex;flex-flow:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:63px;border:0;border-radius:16px;color:#fffaf3;font:500 13px/1.3 system-ui;letter-spacing:.05em;text-shadow:0 1px 4px #32161688;padding:4px;background:none}
+#game #dock nav button span{display:grid;place-items:center;flex:none;width:25px;height:25px;margin:0;color:#fff9ee}
+#game #dock nav button svg{width:100%;height:100%}
+#game #dock nav button[hidden]{display:none}
+#game #dock #invite span{position:relative;width:38px;height:30px;margin-top:-5px}
+#game #dock #invite svg{width:24px;height:24px}
+#game #dock #invite span:before{content:'';position:absolute;inset:-2px 2px;border-radius:50%;border:1px solid #ffeece55;background:#fcca8b28}
+#game #dock #history.unread:after,#phone #messageNav .unread:after{content:'';width:7px;height:7px;background:#d5675f;border:1px solid #ffe9cf;border-radius:50%;position:absolute;top:8px;left:calc(50% + 9px)}
+#game:not(.gifting) #stats{display:flex;align-items:center;justify-content:center;height:32px;min-height:0;width:auto;min-width:58px;gap:5px;padding:0 10px;top:max(64px,calc(env(safe-area-inset-top) + 44px));left:max(15px,3.6vw);color:white;background:#371f1933;border:1px solid #fff4;border-radius:20px;box-shadow:none;outline:none;transform:none;rotate:0deg;backdrop-filter:blur(10px)}
+#game:not(.gifting) #stats:before,#game:not(.gifting) #stats:after{display:none}
+#game:not(.gifting) #stats span{display:inline;margin:0;padding:0;font:500 14px/1 system-ui;color:white}
+#game:not(.gifting) #stats svg{width:16px;height:16px;filter:none}
+#game:not(.gifting) #stats svg path{fill:#f8b2a2;stroke:#ffe9e3}
+#game #focusMode{position:absolute;z-index:4;right:max(16px,3.6vw);top:max(66px,calc(env(safe-area-inset-top) + 46px));height:39px;width:39px;border-radius:50%;padding:8px;border:1px solid #fff4;background:#271a1929;backdrop-filter:blur(10px);color:#fffaef;display:grid;place-items:center}
+#game #focusMode svg{width:100%;height:100%}
+#game.focusOnly>:not(#scene,#focusMode){visibility:hidden!important;pointer-events:none!important}
+#game.focusOnly #focusMode{opacity:.5}
+#game.focusOnly #cast{cursor:default}
+#game:not(.gifting) #speech.shown#speech{bottom:max(15dvh,106px);padding:14px 24px;max-width:min(86vw,430px);color:#fffaf0;background:linear-gradient(135deg,#34222ac9,#4d332dc2);border:1px solid #ffe9cd6e;border-radius:19px;backdrop-filter:blur(21px);box-shadow:0 4px 14px #26151726}
+#game:not(.gifting) #speech.shown#speech:after,#game:not(.gifting) #speech.shown#speech:before{display:none}
+#game:not(.gifting) #speech.shown#speech #line{text-wrap:pretty;letter-spacing:.03em;text-shadow:none;font-size:clamp(16px,2dvh,20px)}
+#game #speech.roomError #line{font-size:14px}
+#game #giftTray{border:1px solid #f2e3d5;border-radius:25px;background:linear-gradient(145deg,#faf7f3,#f3e8dc);box-shadow:0 8px 32px #281c1830;color:var(--ink)}
+#game #giftTray:before,#game #giftTray:after{display:none}
+/* Shared base for all secondary pages */
+#panel[open][data-view]:not(.peachPage),#panel[open].peachPage[data-view],#phone[open]{color:var(--ink);--peach-ink:var(--ink);--peach-line:var(--rule);background:linear-gradient(158deg,#f5eae2 0,#faf7f3 20%,#faf7f3 100%);isolation:isolate;text-shadow:none}
+#panel[open][data-view]>.bar,#panel.peachPage[open][data-view]>.bar,#phone[open] .chatTop{background:transparent;height:66px;min-height:66px;padding:0 12px;color:var(--ink);border-bottom:1px solid var(--rule);box-shadow:none}
+#panel[open][data-view] .bar:before,#panel[open][data-view] .bar:after,#panel[open][data-view] .bar>svg,#phone[open] .mistBranch,#phone[open] .breeze,#phone[open] .chatTop>svg,#panel[open][data-view] .bar .mistBranch,#panel[open][data-view] .bar .sunArc{display:none}
+#panel[open][data-view] .bar #title{font:600 19px/1.35 var(--title);letter-spacing:.06em;color:var(--ink);text-shadow:none}
+#panel[open][data-view] .bar button:not([hidden]),#phone[open] .chatTop button:not(#modeLabel){width:43px;height:43px;display:grid;place-items:center;padding:10px;border:none;background:transparent;color:#5b4642;box-shadow:none;transform:none;filter:none;min-width:0}
+#panel[open][data-view] .bar button:not([hidden]) svg,#phone[open] .chatTop button:not(#modeLabel) svg{width:23px;height:23px;filter:none;stroke-width:1.55}
+#panel[open][data-view] .bar button:active,#phone[open] .chatTop button:active{background:#8d61441a}
+#panel[open] #content>.entry{border:0;border-bottom:1px solid var(--rule);border-radius:0;margin:0;padding:18px 12px;text-align:left;box-shadow:none;background:none;line-height:1.85;color:var(--ink)}
+#panel[open] #content>button:not(.chapter,.alertBar,.event,.artEntry,.moreNote){background:#fffaf5;border:1px solid #79564024;border-radius:14px;min-height:46px;padding:12px 16px;line-height:1.5;box-shadow:none;color:#643e30}
+#panel[open] #content .preferences .settingLine{min-height:49px;color:var(--ink)}
+#panel[open] .preferences .lined{border-radius:19px;border:1px solid #77503c1f;background:#ffffffad;box-shadow:none}
+#panel[open] .preferences .settingLine[aria-pressed=true] .slideToggle{background:#97624b}
+#panel #content .preferences .prefHint{color:#78635c}
+#panel #content .preferences .settingName{font-family:system-ui}
+/* Phone sections share the same navigation order, heights, and selection marks. */
+#phone[open] .chatTop strong{font:600 19px/1.2 var(--title);top:12px;color:var(--ink)}
+#phone[open] .chatTop #modeLabel{top:36px;color:var(--copper);font:12px/1.5 system-ui;background:none;border:none;margin:0;padding:0 6px;white-space:nowrap}
+#phone[open] #thread{padding:13px 16px 8px}
+#phone[open] #thread .message .bubble,#phone[open] #thread .welcomeMessage>span:last-child{background:#fff;box-shadow:0 2px 8px #56382d09;color:#3e3532;border:1px solid #9e675517;border-radius:6px 18px 18px 18px;font:16px/1.63 system-ui;padding:11px 15px}
+#phone[open] #thread .message.mine .bubble{background:#eddcd0;border:none;border-radius:18px 6px 18px 18px}
+#phone[open] #thread .message .bubble.liveChat{color:#785443}
+#phone[open] #thread .message .bubble.liveChat:after{content:'';display:inline-block;height:13px;width:1px;background:currentColor;margin-left:3px}
+#phone[open] #thread time,#phone[open] #thread .chatDate{color:#8c7570;font-size:12px}
+#phone[open] #phoneChat{background:#fffefd;border-top:1px solid var(--rule);box-shadow:none;padding:10px 13px;gap:9px}
+#phone[open] #phoneChat #phoneInput{background:#f2eeeb;border:none;box-shadow:none;min-height:40px;border-radius:18px;font:16px/1.3 system-ui;color:var(--ink)}
+#phone[open] #phoneChat button{color:#684d44}
+#phone[open] #tools{order:5;background:#fff;padding:10px 5px}
+#phone[open] #messageNav,#panel[open].peachPage #socialNav:not([hidden]){display:flex;justify-content:space-around;position:relative;flex:none;width:100%;order:8;background:#fffcfa;border:0;border-top:1px solid var(--rule);padding:4px 6px max(env(safe-area-inset-bottom),5px);gap:2px;box-shadow:none}
+#phone[open] #messageNav button,#panel[open].peachPage #socialNav button{flex:1;display:grid;justify-items:center;align-content:center;gap:4px;background:none;position:relative;border:0;height:55px;min-width:0;box-shadow:none;padding:0;margin:0;font:500 12px/1.2 system-ui;color:#85736b}
+#phone[open] #messageNav button svg,#panel[open].peachPage #socialNav button svg{width:23px;height:23px;filter:none;transform:none}
+#phone[open] #messageNav button svg *,#panel[open].peachPage #socialNav button svg *{fill:none!important;stroke:currentColor!important;stroke-width:1.6;filter:none!important}
+#phone[open] #messageNav button[aria-pressed=true],#panel[open].peachPage #socialNav button[aria-pressed=true]{color:#8a4930;font-weight:650}
+#phone[open] #messageNav button[aria-pressed=true]:before,#panel[open].peachPage #socialNav button[aria-pressed=true]:before{content:'';position:absolute;top:-5px;left:32%;right:32%;height:3px;border-radius:3px;background:#a6674b}
+#panel.peachPage[open] #content .remarks{background:#efe9e47a;padding:7px 10px;line-height:1.7;border-radius:11px}
+#panel.peachPage[open] #content .remarks .threadReply{font:14px/1.6 system-ui;text-align:left;color:#463836;padding:3px 0;height:auto;overflow-wrap:anywhere}
+#panel.peachPage[open] #content .remarks .threadReply b{font-weight:600;color:#87523e}
+#panel.peachPage[open] #content .remarks button.remove{font-size:12px;color:#90766b;padding:4px 5px}
+#phone #thread button.sendError,#panel.peachPage[open] #content .remarks .sendError{color:#9b4237;display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;font:13px/1.6 system-ui;border:0;background:#fff7f1;border-radius:8px;text-align:left;padding:6px 9px;margin-top:4px;min-height:42px}
+#panel .remarks .sendError strong{white-space:nowrap;color:#984733;border-left:1px solid #d3af913e;padding-left:8px}
+#panel.peachPage[open] #content .postBody>p{font:16px/1.6 system-ui;color:var(--ink)}
+#panel.peachPage[open] #content .postBody>strong{color:#734d42}
+#panel.peachPage[open] #content .postBody .shot img{border-radius:15px}
+#panel .callHistory{margin:0 auto;max-width:530px;padding:16px}
+#panel .contactHero{height:clamp(175px,31dvh,284px);background:linear-gradient(0deg,#241519c9,#40201c00 90%),url(assets/launch.png) 90% 34%/cover;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;position:relative;padding:20px;color:white;border-radius:20px;isolation:isolate}
+#panel .contactHero strong{font:600 25px/1.5 var(--title);letter-spacing:.1em}
+#panel .contactHero span{font-size:13px}
+#panel .contactHero .askCall{background:#ffffffee;border:0;color:#603d31;font:600 14px system-ui;display:inline-flex;gap:6px;align-items:center;justify-content:center;box-shadow:none;padding:0 14px;height:41px;border-radius:24px;position:absolute;bottom:19px;right:16px}
+#panel .askCall .sigil,#panel .askCall svg{width:18px;height:18px}
+#panel .callHistory h3{font:600 17px var(--title);color:var(--ink);margin:25px 0 12px;letter-spacing:.06em;text-align:left}
+#panel .callEvent{color:var(--ink);display:flex;align-items:center;gap:10px;min-height:54px;border-top:1px solid var(--rule);font:14px system-ui}
+#panel .callEvent time{margin-left:auto;color:#7a6c68;font-size:12px}
+#panel .callEvent svg{width:18px;height:18px}
+#panel .callHistory .emptyCalls{font-size:13px;line-height:1.8;color:#806e66;text-align:left}
+@media(max-height:520px){
+ #game:not(.gifting) #stats{top:51px}
+ #game #focusMode{top:51px}
+ #game #dock{bottom:6px;width:min(66vw,405px)}
+ #game #dock nav button{min-height:48px;font-size:12px;gap:3px}
+ #game #dock nav button span{width:20px;height:20px}
+ #game:not(.gifting) #speech.shown#speech{bottom:72px;padding:9px 15px}
+ #phone[open] .chatTop,#panel[open].peachPage[data-view]>.bar,#panel[open][data-view]>.bar{min-height:55px;height:55px}
+ #phone[open] .chatTop strong{top:7px}
+ #phone[open] .chatTop #modeLabel{top:29px}
+ #phone[open] #messageNav button,#panel[open].peachPage #socialNav button{height:44px}
+}
+@media(max-width:355px){#game #dock nav{padding-inline:2px}#game #dock nav button{min-height:57px}}
+body.reduceUI *,body.reduceUI *:before,body.reduceUI *:after{animation-duration:0s!important;transition:none!important}
+
+#panel.peachPage[open] #content .remarks:empty{display:none}
+#panel[open][data-view],#phone[open]{animation:none!important;opacity:1!important}
+
+#phone[open] .chatTop #modeLabel{height:21px;min-height:0}
+#phone[open] #phoneChat :is(#mic,#smiley,#expandTools,#phoneSend){height:37px;width:37px;padding:4px}
+#phone[open] #phoneChat{gap:4px;min-height:56px;padding:8px 10px}
+#phone[open] #phoneChat #phoneInput{height:40px;padding:0 13px}
+#phone[open] #thread .avatar,#phone[open] #thread .welcomeMessage .avatar{width:clamp(38px,11cqw,54px);height:clamp(38px,11cqw,54px)}
+#phone[open] #thread .chatDate:first-child{margin:9px auto 18px;font-size:12px}
+#phone[open] #thread .message{margin:17px 0;gap:11px}
+#phone[open] #thread .welcomeMessage{gap:12px}
+#phone[open] #thread time{font-family:system-ui}
+#game:not(.gifting) #dock{inset:auto auto max(15px,env(safe-area-inset-bottom)) 50%;height:auto;transform:translateX(-50%);translate:none;width:min(95vw,514px)}
+#game:not(.gifting) #dock nav{box-sizing:border-box;display:grid;gap:0;grid-template-columns:repeat(5,minmax(0,1fr));padding:2px 6px;width:100%;border-radius:24px}
+#game:not(.gifting) #dock.noCall nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+#game:not(.gifting) #dock nav button+button:before{display:none}
+#game:not(.gifting) #dock nav button{height:63px;flex-direction:column;gap:5px}
+#game:not(.gifting) #dock nav button span{width:24px;height:24px}
+#game:not(.gifting) #dock #invite span{margin-top:0}
+#game:not(.gifting) #dock #invite span:before{display:none}
+@media(min-aspect-ratio:1/1){
+ #game:not(.gifting) #stats,#game:not(.gifting) #focusMode{top:max(79px,calc(env(safe-area-inset-top) + 45px))}
+}
+@media(max-height:520px){
+ #game:not(.gifting) #dock{width:min(72vw,415px);bottom:7px}
+ #game:not(.gifting) #dock nav button{height:47px;font-size:12px}
+ #game:not(.gifting) #dock nav button span{width:19px;height:19px}
+ #game:not(.gifting) #stats,#game:not(.gifting) #focusMode{top:70px}
+ #phone[open] #thread .welcomeMessage{margin-top:0}
+ #phone[open] #thread .chatDate:first-child{margin:0 auto 8px}
+ #phone[open] #phoneChat{height:52px;min-height:52px}
+ #phone[open]:has(#phoneInput:focus) #messageNav{display:none}
+ #phone[open] #thread .message .bubble,#phone[open] #thread .welcomeMessage>span:last-child{padding:8px 12px;line-height:1.4}
+}
