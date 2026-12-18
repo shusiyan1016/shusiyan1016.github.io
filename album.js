@@ -1,13 +1,13 @@
-import { ribbon, labeled, decorate, saveAppearance, pagination, albumStrip, toggleRow, glyph } from './collection.js?v=20261219d'
-import {icon} from './icons.js?v=20261219d'
-import { effects } from './sound.js?v=20261219d'
-import { inspectCard } from './foil.js?v=20261219d'
-import { pauseReply } from './intent.js?v=20261219d'
-import { adjust, privateTopic } from './core.js?v=20261219d'
-import { respond } from './persona.js?v=20261219d'
-import { storyInfo, STORY_VERSION } from './story.js?v=20261219d'
-import { createExhibit } from './exhibit.js?v=20261219d'
-import { createArchive } from './archive.js?v=20261219d'
+import { ribbon, labeled, decorate, saveAppearance, pagination, albumStrip, toggleRow, glyph } from './collection.js?v=20261219e'
+import {icon} from './icons.js?v=20261219e'
+import { effects } from './sound.js?v=20261219e'
+import { inspectCard } from './foil.js?v=20261219e'
+import { pauseReply } from './intent.js?v=20261219e'
+import { adjust, privateTopic } from './core.js?v=20261219e'
+import { respond } from './persona.js?v=20261219e'
+import { storyInfo, STORY_VERSION } from './story.js?v=20261219e'
+import { createExhibit } from './exhibit.js?v=20261219e'
+import { createArchive } from './archive.js?v=20261219e'
 
 const CLASSIC_VERSION = 32
 const photographs = [

@@ -1,4 +1,4 @@
-import { STORY_VERSION, storyInfo, formFor } from './story-core.js?v=20261219d'
+import { STORY_VERSION, storyInfo, formFor } from './story-core.js?v=20261219e'
 
 const pending = new Set(storyInfo.map((item) => item.id))
 const placeholder = (id) => {

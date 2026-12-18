@@ -9,7 +9,7 @@ export const storyInfo = [
     form: 'adult',
     place: '海边游乐园',
     origin: '海边游乐园 · 闭园之前',
-    blurbs: '场景保留：闭园前的海边游乐园、木马旁、照相亭、末班摩天轮、栈桥；剧情待重写。',
+    blurbs: '剧情待重写。',
     coverAlt: '树年穿着熊耳外套，在落日的摩天轮前回头牵住我的手',
   },
   {
