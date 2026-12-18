@@ -1,6 +1,6 @@
 // 《今天也很黏人》卡面剧情。每个故事都以当前卡面为视觉核心。
 // 文本只写成成年或少年各自年龄允许的内容；双方都是“树年”，不是两个人。
-export const STORY_VERSION = 31
+export const STORY_VERSION = 32
 
 export const storyInfo = [
   {
@@ -9,7 +9,7 @@ export const storyInfo = [
     form: 'adult',
     place: '海边游乐园',
     origin: '海边游乐园 · 闭园之前',
-    blurbs: '闭园前的海边游乐园，树年穿着借来的熊耳朵外套，把最后两张票塞进你手里。摩天轮和栈桥，只能选一个方向；有些话，他打算在太阳落下去之前问完。',
+    blurbs: '场景保留：闭园前的海边游乐园、木马旁、照相亭、末班摩天轮、栈桥；剧情待重写。',
     coverAlt: '树年穿着熊耳外套，在落日的摩天轮前回头牵住我的手',
   },
   {
@@ -18,7 +18,7 @@ export const storyInfo = [
     form: 'adult',
     place: '水族馆',
     origin: '水族馆 · 蓝色隧道',
-    blurbs: '夜场的水族馆只开隧道和触摸池。树年提前画好路线，说要带你看一条游得很慢的鳐鱼；等它真的从灯下游过，他却先回头，确认你还在看。',
+    blurbs: '剧情待重写。',
     coverAlt: '树年在蓝色水族馆里抬手指向头顶的鳐鱼，回头看向我',
   },
   {
@@ -27,7 +27,7 @@ export const storyInfo = [
     form: 'adult',
     place: '南街',
     origin: '南街 · 雨夜',
-    blurbs: '南街的雨来得突然，便利店只剩最后一把伞。树年把伞往你那边偏，自己半边肩膀淋在雨里；到了桥边，他忽然走得很慢，慢到整条街的店招都看完了。',
+    blurbs: '剧情待重写。',
     coverAlt: '雨夜霓虹下，树年撑着伞站在我身边',
   },
   {
@@ -36,7 +36,7 @@ export const storyInfo = [
     form: 'adult',
     place: '站台',
     origin: '站台 · 晚点的列车',
-    blurbs: '海边小站的列车晚点了。树年抱着一大束向日葵从车门里探出身，还没走到你面前，先把花举过头顶；风那么大，他怕你看不见他。',
+    blurbs: '剧情待重写。',
     coverAlt: '树年抱着一大捧向日葵站在站台上',
   },
   {
@@ -45,7 +45,7 @@ export const storyInfo = [
     form: 'adult',
     place: '琴行',
     origin: '琴行 · 初雪',
-    blurbs: '琴行快打烊，树年只肯再弹一段。你哼错两个音，他跟着错了一遍，手指停在琴键上等你往下唱；这首曲子还没有名字，他却想把它留给你。',
+    blurbs: '剧情待重写。',
     coverAlt: '雪夜里，树年坐在琴行的钢琴前回头看我',
   },
   {
@@ -54,7 +54,7 @@ export const storyInfo = [
     form: 'young',
     place: '客厅',
     origin: '客厅 · 圣诞前',
-    blurbs: '圣诞前的午后，客厅里多了一个红色礼盒。树年把自己装进去，穿着围裙，跟胸前歪掉的蝴蝶结较劲；他原本想等你亲手拆开，结果先被你撞见了。',
+    blurbs: '剧情待重写。',
     coverAlt: '少年树年坐在红色圣诞礼盒里，穿着围裙，身后是圣诞树和小火车',
   },
   {
@@ -63,7 +63,7 @@ export const storyInfo = [
     form: 'young',
     place: '草坡',
     origin: '草坡 · 起风时',
-    blurbs: '草坡上的风正好，树年举着一条红鱼风筝往后退。线塞进你手里，他让你再松一点；那条鱼第一次飞过头顶时，他比风筝还高兴。',
+    blurbs: '剧情待重写。',
     coverAlt: '少年树年在草坡上举着红鱼风筝，回头朝我跑',
   },
   {
@@ -72,7 +72,7 @@ export const storyInfo = [
     form: 'young',
     place: '帐篷',
     origin: '帐篷 · 熄灯以后',
-    blurbs: '停电的夜里，树年用毯子搭了一顶帐篷，把星星贴满帐顶。你翻身时北斗七星缺了一颗，他抬头看你，说少的那一颗在你袖子上。',
+    blurbs: '剧情待重写。',
     coverAlt: '少年树年在毯子搭成的帐篷里，身边是星空和小兔子',
   },
   {
@@ -81,7 +81,7 @@ export const storyInfo = [
     form: 'young',
     place: '雪山',
     origin: '雪山 · 初雪',
-    blurbs: '雪下了一整夜，树年在山里堆出一只叶子耳朵的雪兔。他戴着红手套把它捧到你面前，说先拍一张；话音刚落，那对耳朵就往下塌了一点。',
+    blurbs: '剧情待重写。',
     coverAlt: '少年树年戴着红手套，捧着一只叶子耳朵的雪兔，背后是雪山和木屋',
   },
   {
@@ -90,7 +90,7 @@ export const storyInfo = [
     form: 'young',
     place: '溪边',
     origin: '溪边 · 第一片红叶落水',
-    blurbs: '秋日溪边，树年蹲在一只纸船旁边，看它被石头挡住。他伸手想帮，又收回来，说别捞，让它自己过去；那艘船最后真的漂远了。',
+    blurbs: '剧情待重写。',
     coverAlt: '少年树年趴在溪边，看着红叶旁的纸船',
   },
   {
@@ -99,7 +99,7 @@ export const storyInfo = [
     form: 'both',
     place: '旧屋',
     origin: '旧屋 · 镜前',
-    blurbs: '旧屋的镜前，两个年龄的树年隔着一层玻璃，掌心相对。',
+    blurbs: '剧情待重写。',
     coverAlt: '年长的树年隔着镜面，与镜中另一段年龄的自己掌心相对',
   },
   {
@@ -108,7 +108,7 @@ export const storyInfo = [
     form: 'adult',
     place: '花园',
     origin: '花园 · 花门刚搭好',
-    blurbs: '快门响过两遍，花门下的两个树年还没走；下一张，他给你留了位置。',
+    blurbs: '剧情待重写。',
     coverAlt: '年长和年少的树年一起站在白色花门下，手捧花束',
   },
 ]

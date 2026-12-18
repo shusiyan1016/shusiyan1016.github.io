@@ -1,6 +1,6 @@
-import { icon } from './icons.js?v=20261219c'
-import { effects } from './sound.js?v=20261219c'
-import { storyInfo } from './story.js?v=20261219c'
+import { icon } from './icons.js?v=20261219d'
+import { effects } from './sound.js?v=20261219d'
+import { storyInfo } from './story.js?v=20261219d'
 
 const FORM = { adult: '成年', young: '少年', both: '特别' }
 const SERIES = { adult: '相约', young: '奇遇', both: '双生' }

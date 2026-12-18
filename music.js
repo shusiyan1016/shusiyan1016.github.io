@@ -1,4 +1,4 @@
-import { links } from './links.js?v=20261219c'
+import { links } from './links.js?v=20261219d'
 export function soundtrack(s, save, notify) {
   const audio = new Audio()
   audio.loop = true
