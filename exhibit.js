@@ -43,7 +43,8 @@ export function createExhibit({ list, s, saved, toggle, openViewer, playStory, l
   const reduced = () => s.still || matchMedia('(prefers-reduced-motion: reduce)').matches
   const active = () => (typeof isActive === 'function' ? isActive() : true)
   let index = Math.max(0, list.findIndex((item) => item.id === s.exhibitCard))
-  let auto = !reduced()
+  const canAuto = list.length > 1
+  let auto = canAuto && !reduced()
   let timer = 0
   let forceNext = false
   let pausedHover = false
@@ -386,7 +387,7 @@ export function createExhibit({ list, s, saved, toggle, openViewer, playStory, l
       const r = rad(angle)
       const x = hubX + R * Math.cos(r)
       const y = hubY + R * Math.sin(r)
-      const scale = SCALES[Math.min(VISIBLE, absDelta)]
+      const scale = list.length === 1 ? 1.22 : SCALES[Math.min(VISIBLE, absDelta)]
       card.el.style.transform = `translate(-50%, -50%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${(angle * 0.48).toFixed(1)}deg) scale(${scale})`
       card.el.style.setProperty('--d', abs.toFixed(3))
       card.el.style.zIndex = String(60 - absDelta)
@@ -516,7 +517,7 @@ export function createExhibit({ list, s, saved, toggle, openViewer, playStory, l
   prev.onclick = () => select(index - 1, true, true)
   next.onclick = () => select(index + 1, true, true)
   autoBtn.onclick = () => {
-    if (reduced()) return
+    if (reduced() || !canAuto) return
     auto = !auto
     paintAuto()
     if (auto) {
@@ -556,8 +557,8 @@ export function createExhibit({ list, s, saved, toggle, openViewer, playStory, l
     if (!root.contains(event.relatedTarget)) pausedFocus = false
   })
 
-  autoBtn.hidden = reduced()
-  if (reduced()) auto = false
+  autoBtn.hidden = reduced() || !canAuto
+  if (reduced() || !canAuto) auto = false
   paintAuto()
   refresh()
 
