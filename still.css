@@ -145,10 +145,14 @@
 #viewer .viewerFoot .storyLink{text-decoration:none}
 #story .novel .storyTop strong{white-space:nowrap;font-size:clamp(15px,4.2vw,22px)}
 @media(max-width:480px){
- #story .novel .storyTop{gap:5px;padding-inline:10px}
+ #story .novel .storyTop{gap:5px;padding-inline:0}
  #story .novel .storyTop strong:after{display:none}
  #story .novel .readingTools button{padding-inline:6px;font-size:13px;gap:3px}
- #story .novel .storyTime{font-size:11px;letter-spacing:0}
+ #story .novel .storyTime{font-size:11px;letter-spacing:0;text-wrap:balance}
+}
+@media(max-width:386px){
+ #story .novel .readingTools button svg{display:none}
+ #story .novel .readingTools button{padding-inline:7px;min-width:40px}
 }
 #game #cast[aria-busy=true]:after{content:"•••";position:absolute;top:65%;left:50%;transform:translateX(-50%);font:16px/28px Georgia;letter-spacing:4px;color:#ffe5bc;background:#50342acc;border:1px solid #fff6d0aa;border-radius:20px;padding:0 12px 0 16px}
 #panel[open] .bar button{min-width:30px;min-height:30px}
