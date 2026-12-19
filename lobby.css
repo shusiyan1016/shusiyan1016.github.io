@@ -1,0 +1,325 @@
+/* 书房。只在人物所在的主场景绘制控件，来电和纯享不加遮罩。 */
+#game {
+  --room-ink: #303e52;
+  --room-top: max(clamp(12px, 2.1dvh, 30px), env(safe-area-inset-top));
+  --room-edge: clamp(14px, 4.6vw, 42px);
+  --room-left: max(var(--room-edge), calc(8px + env(safe-area-inset-left)));
+  --room-right: max(var(--room-edge), calc(8px + env(safe-area-inset-right)));
+  --room-floor: max(clamp(14px, 3.8dvh, 48px), env(safe-area-inset-bottom));
+  --room-nav: clamp(64px, 8.6dvh, 80px);
+  --room-gap: clamp(26px, 5.4dvh, 64px);
+  --room-tool: clamp(41px, 5.2dvh, 46px);
+  --room-icon: clamp(22px, 3dvh, 26px);
+  --room-type: clamp(12px, 1.56dvh, 15px);
+  --room-glass: linear-gradient(135deg, #fffefaee, #fff6e8ce 48%, #f5f2eede);
+  --room-light: inset 0 1px 1px #fff, inset 0 -2px 4px #b697711a, 0 4px 16px #1a18222e;
+}
+#game:not(.focusOnly)::after {
+  background: linear-gradient(180deg, #1913207a, transparent 22%, transparent 64%, #20192882),
+    radial-gradient(ellipse 240px 140px at left top, #2c273d4a, transparent);
+}
+#game.focusOnly::after { background: transparent }
+#game header, #game #utility {
+  top: var(--room-top);
+  height: var(--room-tool);
+  gap: clamp(7px, 2.1vw, 12px);
+}
+#game header { left: var(--room-left) }
+#game #utility { right: var(--room-right) }
+#game header .name {
+  position: relative;
+  padding: 0 0 .05em .04em;
+  color: #fffdf3;
+  font-size: clamp(24px, 5.6vw, 31px);
+  font-weight: 500;
+  letter-spacing: .15em;
+  text-shadow: 0 1px 4px #211622a6, 0 1px 10px #24100daa;
+}
+#game header .name::after {
+  content: "";
+  position: absolute;
+  width: 110%;
+  left: -6%;
+  height: 1px;
+  bottom: -6px;
+  background: linear-gradient(90deg, transparent, #ffe7ba 30%, #ffeece 64%, transparent);
+}
+#game header .name::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - 6px);
+  bottom: -12px;
+  width: 10px;
+  height: 13px;
+  background: #fff4cf;
+  clip-path: var(--glint);
+}
+#game:not(.gifting) #stats {
+  top: calc(var(--room-top) + var(--room-tool) + 1px);
+  left: var(--room-left);
+  height: 38px;
+  min-width: clamp(54px, 11vw, 66px);
+  padding: 0 4px;
+  letter-spacing: .03em;
+  border: none;
+  background: transparent !important;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  filter: drop-shadow(0 1px 3px #251723cc);
+}
+#game:not(.gifting) #stats span {
+  font: 500 16px/1.25 Georgia, serif !important;
+  color: #fffdf9;
+}
+#game:not(.gifting) #stats svg path { stroke: #fff2dd; fill: #ffb1a8 }
+#game:not(.gifting) #switch, #game #utility :is(#time,#bell,#gear), #game #focusMode {
+  color: var(--room-ink);
+  background: var(--room-glass) !important;
+  border: 1px solid #fffcf2d9;
+  box-shadow: var(--room-light);
+  text-shadow: none;
+  border-radius: 100px;
+  height: var(--room-tool);
+  width: var(--room-tool);
+  padding: 0;
+}
+#game:not(.gifting) #switch {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  width: auto;
+  height: calc(var(--room-tool) - 4px);
+  font: 500 13px/1 var(--ui);
+  padding-inline: 13px 10px;
+}
+#game #switch svg { width: 17px; height: 17px; stroke-width: 1.5 }
+#game #utility #time {
+  font-size: 12px;
+  width: auto;
+  padding: 0 17px;
+  gap: 10px;
+  margin: 0;
+  flex-direction: row;
+}
+#game #time #clock { font: 18px/1 Georgia, serif !important }
+#game #time #date { font-size: 12px }
+#game:not(.gifting) #focusMode {
+  top: calc(var(--room-top) + var(--room-tool) + clamp(7px, 2.1vw, 12px));
+  right: var(--room-right);
+}
+#game #utility :is(#bell,#gear) svg, #game #focusMode svg {
+  width: 51%;
+  height: 51%;
+  stroke-width: 1.45;
+  filter: none;
+}
+
+/* 底栏只保留一块磨砂面。来电使用独立的金边圆章，五个标签共用一条基线。 */
+#game:not(.gifting) #dock {
+  width: min(calc(100% - 22px), 528px);
+  height: var(--room-nav);
+  bottom: var(--room-floor);
+  border: 1px solid #fff2d7;
+  border-radius: 90px;
+  box-shadow: 0 8px 30px #19162c42, inset 0 1px 2px #fff, inset 0 -3px 9px #cc9a6742;
+  background: linear-gradient(112deg, #fffbf1ec, #fffdf8de 37%, #f7f6f2ea 68%, #fff3e1eb) !important;
+  backdrop-filter: blur(24px) saturate(1.15);
+  -webkit-backdrop-filter: blur(24px) saturate(1.15);
+}
+#game:not(.gifting) #dock nav {
+  position: relative;
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0 clamp(7px, 2.3vw, 17px);
+  height: 100%;
+  border-radius: inherit;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+#game:not(.gifting) #dock nav button {
+  height: 100%;
+  min-height: 0;
+  gap: clamp(4px, .75dvh, 7px);
+  font: 500 var(--room-type)/1.2 var(--ui);
+  letter-spacing: .09em;
+  border-radius: 42%;
+  color: var(--room-ink);
+  text-shadow: none;
+  filter: none;
+}
+#game:not(.gifting) #dock nav button span,
+#game:not(.gifting) #dock #invite span {
+  display: grid;
+  place-items: center;
+  width: var(--room-icon);
+  height: var(--room-icon);
+  color: inherit;
+  border: none;
+  background: none;
+  box-shadow: none;
+  transform: none;
+  rotate: none;
+  scale: none;
+  filter: none;
+  text-shadow: none;
+  transition: none;
+}
+#game:not(.gifting) #dock nav button span svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  stroke-width: 1.5;
+  filter: none;
+}
+#game:not(.gifting) #dock nav [data-page="图鉴"] svg path:last-child,
+#game:not(.gifting) #dock #history svg path:last-child {
+  fill: #c19c68;
+  stroke: #8f6637;
+  stroke-width: 1;
+}
+#game:not(.gifting) #dock #invite span {
+  isolation: isolate;
+  color: #fff9e6;
+  top: calc(0px - var(--room-icon) * .49);
+}
+#game:not(.gifting) #dock #invite span::before {
+  content: "";
+  position: absolute;
+  display: block;
+  z-index: -1;
+  inset: -50%;
+  border: 1px solid #fdf7e3;
+  border-radius: 50%;
+  background: radial-gradient(ellipse 90% 78% at 33% 1%, #8ca6b9, transparent 77%),
+    linear-gradient(142deg, #66738a 10%, #374862 72%, #93868a);
+  box-shadow: 0 0 0 1px #d3ae78, 0 0 0 4px #fffaf0, 0 4px 9px 3px #51484236, inset 0 0 5px #fff4d6a6;
+}
+#game:not(.gifting) #dock #invite span::after {
+  content: "";
+  position: absolute;
+  display: block;
+  width: 60%;
+  height: 80%;
+  background: #fff7db;
+  top: -49%;
+  right: -41%;
+  clip-path: var(--glint);
+}
+#game:not(.gifting) #dock #invite span svg { width: 91%; height: 91% }
+#game:not(.gifting) #dock nav button:is(:hover,:focus-visible) { color: #8e5729; filter: none }
+#game:not(.gifting) #dock nav button:active { background: #c09a5e20 }
+#game :is(button, #stats[role]):focus-visible {
+  outline: 2px solid #a76929;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px #fff5dc;
+}
+
+/* 对话沿着底栏的安全区上移。超长文本只滚动正文，不遮住下方操作。 */
+#game:not(.gifting) #speech.shown#speech {
+  bottom: calc(var(--room-floor) + var(--room-nav) + var(--room-gap));
+  width: max-content;
+  max-width: min(86vw, 500px);
+  padding: 13px 21px;
+  margin: 0;
+  border-radius: 17px;
+  border: 1px solid #fff9e7ea;
+  outline: none;
+  background: linear-gradient(118deg, #fffdf6f2, #fbfaf4db 64%, #fff3dfe8) !important;
+  box-shadow: inset 0 1px #fff, inset 0 -2px 2px #bf9b6926, 0 7px 23px #201d2538;
+  color: #233246;
+  overflow: visible;
+}
+#game:not(.gifting) #speech.shown#speech::before {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: -7px auto auto calc(50% - 7px);
+  width: 14px;
+  height: 14px;
+  rotate: 45deg;
+  background: #fcf9ef;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+  border-radius: 3px;
+}
+#game:not(.gifting) #speech.shown#speech::after {
+  display: block;
+  content: "";
+  position: absolute;
+  inset: auto 23px -1px auto;
+  height: 1px;
+  width: 38%;
+  rotate: none;
+  clip-path: none;
+  background: linear-gradient(90deg, transparent, #ebbb78 65%, #fff8df);
+}
+#game:not(.gifting) #speech.shown#speech #line {
+  font: 400 clamp(16px, 1.94dvh, 19px)/1.65 var(--ui) !important;
+  text-align: center;
+  text-wrap: balance;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  letter-spacing: .025em;
+  max-height: 24dvh;
+  color: inherit;
+  scrollbar-width: thin;
+  touch-action: pan-y;
+}
+#game:has(#speech.shown) #cast[aria-busy=true]::after { display: none }
+
+/* 送礼与主界面的相同配色。 */
+#game #giftTray:not([hidden]) {
+  background: var(--room-glass) !important;
+  border: 1px solid #fff9e9;
+  outline-color: #cfaf795e;
+  border-radius: 23px;
+  padding: 8px 14px 17px;
+  color: var(--room-ink);
+}
+#game #giftTray > div, #game #giftTray > button, #game #giftTray #wrap { color: var(--room-ink) }
+#game #giftTray > button > small { color: #635347 }
+#game #giftTray #wrap {
+  background: #fffdfa7a;
+  width: 38px;
+  height: 38px;
+}
+@media (max-width: 760px) {
+  #game #giftTray:not([hidden]) {
+    width: min(94vw, 400px);
+    left: 50%;
+    bottom: var(--room-floor);
+  }
+}
+@media (max-height: 530px) {
+  #game {
+    --room-top: max(6px, env(safe-area-inset-top));
+    --room-edge: 14px;
+    --room-floor: max(8px, env(safe-area-inset-bottom));
+    --room-tool: 39px;
+    --room-nav: 52px;
+    --room-icon: 19px;
+    --room-gap: 24px;
+  }
+  #game:not(.gifting) #dock { width: min(calc(100vw - 18px), 420px) }
+  #game:not(.gifting) #speech.shown#speech { padding: 8px 17px }
+  #game:not(.gifting) #speech.shown#speech #line {
+    font: 400 14px/1.5 var(--ui) !important;
+    max-height: 21dvh;
+  }
+  #game #giftTray:not([hidden]) { padding: 5px 11px 9px }
+}
+#game:not(.gifting) #speech.shown#speech.roomError #line {
+  font: 500 14px/1.65 var(--ui) !important;
+  color: #8f3625;
+  text-align: start;
+  text-wrap: pretty;
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  #game:not(.gifting) #dock, #game:not(.gifting) #switch, #game #utility :is(#time,#bell,#gear),
+  #game #focusMode, #game:not(.gifting) #speech.shown#speech, #game #giftTray:not([hidden]) {
+    background: #fffaf1 !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

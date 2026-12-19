@@ -5,11 +5,10 @@ import { inspectCard } from './foil.js?v=20261219e'
 import { pauseReply } from './intent.js?v=20261219e'
 import { adjust, privateTopic } from './core.js?v=20261219e'
 import { respond } from './persona.js?v=20261219e'
-import { storyInfo, STORY_VERSION } from './story.js?v=20261219e'
-import { createExhibit } from './exhibit.js?v=20261219e'
-import { createArchive } from './archive.js?v=20261219e'
+import { storyInfo } from './story.js?v=21orbit1'
+import { createExhibit } from './exhibit.js?v=21orbit1'
+import { createArchive } from './archive.js?v=21orbit1'
 
-const CLASSIC_VERSION = 32
 const photographs = [
   [
     'park',
@@ -72,18 +71,10 @@ const cards = storyInfo.map((meta) => ({
   id: meta.id,
   title: meta.title,
   text: meta.blurbs,
+  alt: meta.coverAlt,
   origin: meta.origin,
   form: meta.form,
 }))
-// 故事回响：读完卡面后写进关系记忆与手记，AI 也能在相关话题里想起来。
-const storyEchoes = {}
-const youngSafeEcho = new Set(['card5', 'card6', 'card7', 'card8', 'card9', 'card10'])
-const youngStory = new Set(['card5', 'card6', 'card7', 'card8', 'card9'])
-function storyEcho(id, route) {
-  const item = storyEchoes[id]
-  if (!item) return ''
-  return Array.isArray(item) ? item[route === 2 ? 1 : 0] : item
-}
 const make = (tag, cls = '', t = '') => {
   const e = document.createElement(tag)
   e.className = cls
@@ -99,7 +90,7 @@ const button = (t, fn, cls = '') => {
 const pic = (p, cls = '') => {
   const im = make('img', cls)
   im.src = window.artURL?.[p.id] || 'assets/' + p.id + '.webp'
-  im.alt = p.title
+  im.alt = p.alt || p.title
   im.loading = 'lazy'
   return im
 }
@@ -107,7 +98,7 @@ const pic = (p, cls = '') => {
 function framed(p, i) {
   const card = make('div', 'framed'),
     name = make('div', 'engraved')
-  const group = i < 5 ? '相约' : i < 10 ? '奇遇' : '双生'
+  const group = p.form === 'adult' ? '相约' : p.form === 'young' ? '奇遇' : '双生'
   name.append(
     make('small', '', '✧   树年  ·  ' + group + '   ✧'),
     make('strong', '', p.title),
@@ -172,47 +163,20 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
     exhibitHandle?.stop()
     exhibitHandle = null
   })
-  // 剧情 / 大图关闭后，展廊里的“已读 / 继续故事 / 收藏”状态立刻回写。
+  // 从大图返回时同步转盘位置与收藏状态。
   story.addEventListener('close', () => exhibitHandle?.refresh())
   viewer.addEventListener('close', () => exhibitHandle?.refresh())
-  function storyMeta(id) {
-    return storyInfo.find((item) => item.id === id)
-  }
-  function storyLabel(id) {
-    return storyMeta(id) ? '剧情待重写' : ''
-  }
-  function recordStoryEcho(id, route = 1) {
-    const echo = storyEcho(id, route)
-    if (!echo) return
-    s.mem ??= []
-    if (!s.mem.some((m) => m.value === echo))
-      s.mem = [
-        { kind: '一起做过', value: echo, shared: youngSafeEcho.has(id), at: Date.now(), card: id },
-        ...s.mem,
-      ].slice(0, 30)
-    if (id === 'card0') return
-    const text = '故事回响 · 《' + (storyMeta(id)?.title || '') + '》' + echo
-    if (!s.diary.some((entry) => entry.text === text))
-      s.diary = [
-        {
-          at: Date.now(),
-          young: youngStory.has(id) ? true : id === 'card10' ? !!s.young : false,
-          emotion: '开心',
-          text,
-        },
-        ...s.diary,
-      ].slice(0, 50)
-  }
-  function playStory(id) {
-    const meta = storyMeta(id)
-    if (!meta) return
-    toast('《' + meta.title + '》旧剧情已撤下，等重新写。')
-  }
-  function display(list, index) {
+  function display(list, index, plain = viewer.open && !!viewer.querySelector('.framed.plain')) {
+    const focusClass = viewer.contains(document.activeElement) ? document.activeElement.className : ''
     series = list
     current = (index + list.length) % list.length
     const p = series[current],
       i = cards.indexOf(p)
+    if (i >= 0 && isPage('图鉴') && tab === '卡面' && s.exhibitCard !== p.id) {
+      s.exhibitCard = p.id
+      persist()
+    }
+    viewer.setAttribute('aria-label', p.title)
     viewer.classList.remove('zoomed')
     viewer.replaceChildren()
     const art = i < 0 ? pic(p, 'fullPic') : framed(p, i)
@@ -247,7 +211,8 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
       save.setAttribute('aria-pressed', String(saved(p.id)))
     }
     function synchronize() {
-      if (isPage('图鉴')) gallery()
+      if (isPage('图鉴') && tab === '卡面') exhibitHandle?.refresh()
+      else if (isPage('图鉴')) gallery()
       if (isPage('相册')) photos()
       content
         .querySelectorAll('.star')
@@ -258,9 +223,6 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
     desc.append(make('strong', '', p.title), make('p', '', p.text))
     if (i >= 0) {
       desc.prepend(make('small', 'origin', p.origin))
-      desc.append(
-        button(storyLabel(p.id) + '  ·  ' + p.title + '  ›', () => playStory(p.id, list, current), 'storyLink'),
-      )
     }
     foot.append(desc, save)
     if (i >= 0) {
@@ -268,6 +230,8 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
       const turn = button('卡背', () => {
         if (turn.disabled) return
         reset()
+        art.classList.remove('plain')
+        raw.textContent = '原画'
         const flip = () => {
           art.classList.toggle('reverse')
           turn.textContent = art.classList.contains('reverse') ? '正面' : '卡背'
@@ -297,6 +261,7 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
         art.classList.toggle('plain')
         raw.textContent = art.classList.contains('plain') ? '显示卡框' : '原画'
       })
+      if (plain) { art.classList.add('plain'); raw.textContent = '显示卡框' }
       foot.append(raw, turn, magnify)
     }
     if (i < 0)
@@ -311,13 +276,16 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
       head,
       art,
       foot,
-      labeled('left','上一张', () => display(list, current - 1), 'before'),
-      labeled('right','下一张', () => display(list, current + 1), 'after'),
+      ...(list.length > 1 ? [
+        labeled('left','上一张', () => display(list, current - 1), 'before'),
+        labeled('right','下一张', () => display(list, current + 1), 'after'),
+      ] : []),
     )
-    if (i >= 0 && series.every(v=>cards.includes(v))) {
+    if (i >= 0 && series.length > 1 && series.every(v=>cards.includes(v))) {
       const film = make('div', 'film')
       for (const [idx, entry] of series.entries()) {
         const thumb = button('', () => display(series, idx))
+        thumb.setAttribute('aria-label',entry.title)
         thumb.append(pic(entry))
         thumb.setAttribute('aria-current', String(idx === current))
         film.append(thumb)
@@ -330,6 +298,8 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
       })
     }
     if (!viewer.open) viewer.showModal()
+    else if (['before','after'].includes(focusClass)) viewer.querySelector('.'+focusClass)?.focus({preventScroll:true})
+    else viewer.querySelector('.dismiss')?.focus({preventScroll:true})
   }
   let start
   viewer.onpointerdown = (e) => {
@@ -379,6 +349,7 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
     const old = resetScroll?0:content.scrollTop
     content.replaceChildren()
     const shell=make('section','keepsakeShell')
+    shell.dataset.tab = tab
     shell.append(ribbon(tab,chooseSection))
     content.append(shell)
     if(tab==='他的往事'){
@@ -408,6 +379,10 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
       row.append(toggleRow(labels.map(x=>[x]),labels.indexOf(category),i=>{
         category=labels[i];sheet=0;gallery(true)
       },'keepsakeShelf'))
+      row.querySelectorAll('button').forEach((btn,i) => {
+        const count = i ? cards.filter(p => p.form === ['','adult','young','both'][i]).length : cards.length
+        btn.setAttribute('aria-label',labels[i]+'，共 '+count+' 张卡面')
+      })
       shell.append(row)
     }
     if (!fav && !photosOn) {
@@ -416,10 +391,7 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
         s,
         saved,
         toggle,
-        openViewer: (index) => display(show, index),
-        playStory: (id, index) => playStory(id, show, index),
-        label: storyLabel,
-        echo: (id) => storyEcho(id, s.sunset === 2 ? 2 : 1),
+        openViewer: (index, plain) => display(show, index, plain),
         persist,
         isActive: () => isPage('图鉴'),
       })
@@ -427,11 +399,11 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
       content.scrollTop = old
       return
     }
-    const count=photosOn?9:landscape.matches?8:4
+    const count=photosOn?8:landscape.matches?8:4
     const pages=Math.ceil(show.length/count)
     sheet=Math.max(0,Math.min(sheet,pages-1))
     const grid=make('div',photosOn?'memoryPhotos':'memoryCards')
-    if(!show.length)shell.append(make('p','quietNote','这里还没有收藏。点卡面或照片右上角的星星，就能在这里找到它。'))
+    if(!show.length)shell.append(make('p','quietNote','还没有收藏。点亮卡面或照片上的星星，就能在这里找到它。'))
     for (const p of show.slice(sheet*count,(sheet+1)*count)){
       const b=button('',()=>display(show,show.indexOf(p)),'tile')
       b.ariaLabel=p.title+(saved(p.id)?'，已收藏':'')

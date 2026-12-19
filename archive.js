@@ -18,6 +18,11 @@ export function createArchive({ s, persist, toast }) {
   const root = el('section', 'archive')
   root.setAttribute('aria-label', '他的往事 · 树年档案')
 
+  if (!ARCHIVE.length) {
+    root.className = 'skyEmpty'
+    root.innerHTML = lockSvg + '<h2>他的往事</h2><p>往事篇章暂未开放</p>'
+    return { root }
+  }
   const affinity = () => Math.max(0, Math.min(100, Math.round(Number(s.values?.[0]) || 0)))
   const isOpen = (entry) => affinity() >= (Number(entry.threshold) || 0)
   const openCount = () => ARCHIVE.filter(isOpen).length
@@ -25,7 +30,7 @@ export function createArchive({ s, persist, toast }) {
   const head = el('div', 'archiveHead')
   const titleBox = el('div', 'archiveHeading')
   titleBox.innerHTML =
-    '<span class="archiveKicker">HIS PAST</span><h2>他的往事</h2><p>这里以后放重新写好的故事。</p>'
+    '<span class="archiveKicker">HIS PAST</span><h2>他的往事</h2><p></p>'
   const stats = el('div', 'archiveStats')
   const bond = el('div', 'archiveStat')
   const bondLabel = el('span', 'archiveStatLabel', '好感度')
