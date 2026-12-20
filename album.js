@@ -1,17 +1,17 @@
-﻿import { ribbon, labeled, decorate, saveAppearance, pagination, albumStrip, toggleRow, glyph } from './collection.js?v=21orbit5'
-import {icon} from './icons.js?v=21orbit5'
-import { effects } from './sound.js?v=21orbit5'
-import { inspectCard } from './foil.js?v=21orbit5'
-import { pauseReply } from './intent.js?v=21orbit5'
-import { adjust, privateTopic } from './core.js?v=21orbit5'
-import { respond } from './persona.js?v=21orbit5'
-import { storyInfo } from './story.js?v=21orbit5'
-import { createExhibit } from './exhibit.js?v=21orbit5'
-import { createArchive } from './archive.js?v=21orbit5'
-import { openRainReader } from './rain-story.js?v=21orbit5'
-import { startRainCall } from './rain-call.js?v=21orbit5'
-import { renderRainSms } from './rain-phone.js?v=21orbit5'
-import { RAIN } from './rain-story-data.js?v=21orbit5'
+﻿import { ribbon, labeled, decorate, saveAppearance, pagination, albumStrip, toggleRow, glyph } from './collection.js?v=21orbit6'
+import {icon} from './icons.js?v=21orbit6'
+import { effects } from './sound.js?v=21orbit6'
+import { inspectCard } from './foil.js?v=21orbit6'
+import { pauseReply } from './intent.js?v=21orbit6'
+import { adjust, privateTopic } from './core.js?v=21orbit6'
+import { respond } from './persona.js?v=21orbit6'
+import { storyInfo } from './story.js?v=21orbit6'
+import { createExhibit } from './exhibit.js?v=21orbit6'
+import { createArchive } from './archive.js?v=21orbit6'
+import { openRainReader } from './rain-story.js?v=21orbit6'
+import { startRainCall } from './rain-call.js?v=21orbit6'
+import { renderRainSms } from './rain-phone.js?v=21orbit6'
+import { RAIN } from './rain-story-data.js?v=21orbit6'
 
 // 卡2 的朋友圈动态：试玩版用 F01 +「两条小鱼~」+ 第二组评论；只放朋友圈，不占相册。
 const RAIN_MOMENT = {
@@ -140,7 +140,7 @@ export function momentAnswer(s, p, t) {
   }
   return p.reply
 }
-export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote, formTo }) {
+export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote, formTo, music }) {
   s.savedArt ??= []
   s.archiveRead ??= {}
   s.discussion ??= []
@@ -263,7 +263,7 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
     if ($('panel').open) $('panel').close()
     if ($('phone').open) $('phone').close()
     if (document.getElementById('intro')?.open || story.open) return
-    startRainCall({ s, persist, toast, mode, onDone: afterRainCall })
+    startRainCall({ s, persist, toast, mode, onDone: afterRainCall, music })
   }
   function openRainStory() {
     if (s.young) {
@@ -276,6 +276,7 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
     openRainReader({
       s,
       persist,
+      music,
       onFinish: ({ finished }) => {
         exhibitHandle?.refresh()
         if (!finished) return
@@ -291,6 +292,7 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
         if ($('panel').open) $('panel').close()
         if ($('phone').open) $('phone').close()
         badge()
+        toast?.('手机里来了新短信，朋友圈也有新动态。')
         // 故事读完 → 回到书房 → 自动弹出树年的视频来电。
         if (!s.rainStory.autoCallDone && !s.rainStory.videoDone) {
           s.rainStory.autoCallDone = true

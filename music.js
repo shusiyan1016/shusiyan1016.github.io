@@ -1,4 +1,4 @@
-﻿import { links } from './links.js?v=21orbit5'
+﻿import { links } from './links.js?v=21orbit6'
 export function soundtrack(s, save, notify) {
   const audio = new Audio()
   audio.loop = true
@@ -40,7 +40,8 @@ export function soundtrack(s, save, notify) {
   let ctx,
     gain,
     ready = false,
-    level = -1
+    level = -1,
+    suspended = false
   const toggle = document.getElementById('music')
   s.music ??= true
   s.volume ??= 40
@@ -59,7 +60,7 @@ export function soundtrack(s, save, notify) {
       document.querySelector('#recordBar:not([hidden])') ||
       [...document.querySelectorAll('audio:not(#themeMusic)')].some((x) => !x.paused)
     const value =
-      switching || !s.music || document.hidden ? 0 : s.volume * 0.009 * (quiet ? 0.18 : 1)
+      switching || suspended || !s.music || document.hidden ? 0 : s.volume * 0.009 * (quiet ? 0.18 : 1)
     if (value === level) return
     level = value
     gain.gain.setTargetAtTime(value, ctx.currentTime, value < gain.gain.value ? 0.06 : 0.32)
@@ -71,7 +72,7 @@ export function soundtrack(s, save, notify) {
   function play() {
     ready = true
     paint()
-    if (!s.music || document.hidden) {
+    if (suspended || !s.music || document.hidden) {
       audio.pause()
       return
     }
@@ -108,7 +109,7 @@ export function soundtrack(s, save, notify) {
       audio.src = file(current)
       switching = false
       level = -1
-      play()
+      if (!suspended) play()
     }, 220)
   }
   toggle.onclick = switchMusic
@@ -129,10 +130,28 @@ export function soundtrack(s, save, notify) {
   }
   // 跟随场景：成年 / 少年 / 剧情 / 通话自动换曲；手动选曲时不再自动切换。
   setInterval(() => {
+    if (suspended) return
     if (s.track === 'auto') {
       const next = resolve()
       if (next !== current) applyTrack(next)
     } else if (current !== s.track) applyTrack(s.track)
   }, 700)
-  return { play, bindPicker, switchMusic }
+  // 独立阅读器 / 卡2视频来电打开时，彻底挂起书房配乐，避免两条音乐同时播放。
+  function suspend() {
+    suspended = true
+    audio.pause()
+  }
+  function resume() {
+    if (!suspended) return
+    suspended = false
+    if (!ready) return
+    const next = resolve()
+    if (next !== current) {
+      current = next
+      audio.src = file(current)
+    }
+    level = -1
+    play()
+  }
+  return { play, bindPicker, switchMusic, suspend, resume }
 }

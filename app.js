@@ -1,23 +1,23 @@
-﻿import {makeRoom} from './room.js?v=21orbit5'
-import { connectPanel } from './connect.js?v=21orbit5'
-import { roomSettings,paperSettings,profilePage,paperNotes,callLog } from './letter.js?v=21orbit5'
-import { soundtrack } from './music.js?v=21orbit5'
-import { answerBear } from './bears.js?v=21orbit5'
-import { links, relayHosted } from './links.js?v=21orbit5'
-import { effects } from './sound.js?v=21orbit5'
-import { incoming } from './call.js?v=21orbit5'
-import { wrapGifts } from './gifting.js?v=21orbit5'
-import { createAlbum } from './album.js?v=21orbit5'
-import { createStage } from './stage.js?v=21orbit5'
-import { makeChat, profile } from './chat.js?v=21orbit5'
-import { createContact } from './contact.js?v=21orbit5'
-import { createVoice } from './voice.js?v=21orbit5'
-import { activityFor, tick, conversation } from './life.js?v=21orbit5'
-import { icon } from './icons.js?v=21orbit5'
-import { fresh, adjust, emotions, visible, prepare, recall } from './core.js?v=21orbit5'
-import { save, restore, clear } from './storage.js?v=21orbit5'
-import { respond } from './persona.js?v=21orbit5'
-import { createDaily } from './daily.js?v=21orbit5'
+﻿import {makeRoom} from './room.js?v=21orbit6'
+import { connectPanel } from './connect.js?v=21orbit6'
+import { roomSettings,paperSettings,profilePage,paperNotes,callLog } from './letter.js?v=21orbit6'
+import { soundtrack } from './music.js?v=21orbit6'
+import { answerBear } from './bears.js?v=21orbit6'
+import { links, relayHosted } from './links.js?v=21orbit6'
+import { effects } from './sound.js?v=21orbit6'
+import { incoming } from './call.js?v=21orbit6'
+import { wrapGifts } from './gifting.js?v=21orbit6'
+import { createAlbum } from './album.js?v=21orbit6'
+import { createStage } from './stage.js?v=21orbit6'
+import { makeChat, profile } from './chat.js?v=21orbit6'
+import { createContact } from './contact.js?v=21orbit6'
+import { createVoice } from './voice.js?v=21orbit6'
+import { activityFor, tick, conversation } from './life.js?v=21orbit6'
+import { icon } from './icons.js?v=21orbit6'
+import { fresh, adjust, emotions, visible, prepare, recall } from './core.js?v=21orbit6'
+import { save, listProfiles, loadProfile, newProfile, deleteProfile, clearProfile } from './storage.js?v=21orbit6'
+import { respond } from './persona.js?v=21orbit6'
+import { createDaily } from './daily.js?v=21orbit6'
 const $ = (id) => document.getElementById(id)
 const stats = [
   ['好感', 'heart', '#d88487'],
@@ -46,6 +46,8 @@ let s = fresh(),
   busy = false,
   notice,
   storageOK = true,
+  entryMode = 'new',
+  entryProfile = null,
   source = '本地规则'
 function toast(message) {
   clearTimeout(notice)
@@ -526,8 +528,8 @@ function open(name,returning=false) {
   } else if(name==='关于游戏'){
     item('今天也很黏人　·　A Little Closer')
     item('在书房与树年相遇。轻触他听一句话，也可以打开手机聊一会儿。')
-    item(storageOK?'本机加密存档。聊天、评论、日记和记忆都保存在这台设备上。':'本次使用临时存档。')
-    item('清除本机存档',async()=>{if(confirm('清除状态、日记、记忆、收藏及评论？此操作无法撤销。')){await clear();location.reload()}})
+    item(storageOK?'本机加密存档。每份存档各自独立，聊天、评论、日记和记忆都保存在这台设备上。':'本次使用临时存档。')
+    item('删除当前存档',async()=>{if(confirm('删除当前这份存档？这台设备上其他存档不会受影响，此操作无法撤销。')){try{await clearProfile()}catch{toast('删除存档失败')}location.reload()}})
 
   } else if (name === '今日状态') {
     paperNotes(s,open,noteFilter,i=>{noteFilter=i;open(name)})
@@ -694,10 +696,147 @@ $('panel').onclick = (e) => {
   )
     backPage()
 }
+// 每次进入游戏都先选“自定义”或“选择存档”。每份存档各自独立，存在本机。
+function openEntryGate() {
+  return new Promise(async (resolve) => {
+    const intro = $('intro')
+    const gate = $('entryGate')
+    const saves = $('entrySaves')
+    const count = $('entryCount')
+    const pick = $('entryPick')
+    const freshBtn = $('entryNew')
+    const temp = $('entryTmp')
+    let profiles = []
+    let done = false
+    const finish = (value) => {
+      if (done) return
+      done = true
+      intro.classList.remove('atGate')
+      gate.hidden = true
+      saves.hidden = true
+      if (intro.open) intro.close()
+      resolve(value)
+    }
+    const paint = () => {
+      count.textContent = profiles.length ? `${profiles.length} 份本机存档` : '这台设备上还没有存档'
+      saves.replaceChildren()
+      if (!profiles.length) {
+        const empty = document.createElement('p')
+        empty.className = 'entryEmpty'
+        empty.textContent = '这台设备上还没有存档。点「自定义」开一份新的。'
+        saves.append(empty)
+        return
+      }
+      for (const profile of profiles) {
+        const row = document.createElement('div')
+        row.className = 'entrySaveRow'
+        const open = document.createElement('button')
+        open.type = 'button'
+        open.className = 'entrySaveOpen'
+        const name = document.createElement('b')
+        name.textContent = profile.nickname
+        const meta = document.createElement('small')
+        const when = profile.at
+          ? new Date(profile.at).toLocaleString('zh-CN', {
+              month: 'numeric',
+              day: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+            })
+          : '较早保存'
+        meta.textContent = `${profile.young ? '少年' : '成年'} · 上次进入 ${when} · 卡2${profile.rainRead ? '已读' : '未读'}`
+        open.append(name, meta)
+        open.onclick = async () => {
+          try {
+            const state = await loadProfile(profile.id)
+            entryMode = 'load'
+            entryProfile = profile.id
+            finish({ mode: 'load', id: profile.id, state })
+          } catch {
+            toast('读取这份存档失败，请再试一次')
+          }
+        }
+        const del = document.createElement('button')
+        del.type = 'button'
+        del.className = 'entrySaveDel'
+        del.textContent = '删除'
+        del.setAttribute('aria-label', `删除存档 ${profile.nickname}`)
+        del.onclick = async (event) => {
+          event.stopPropagation()
+          if (!confirm(`删除「${profile.nickname}」这份存档？此操作无法撤销。`)) return
+          try {
+            await deleteProfile(profile.id)
+            try {
+              profiles = await listProfiles()
+            } catch {
+              profiles = profiles.filter((p) => p.id !== profile.id)
+            }
+            paint()
+          } catch {
+            toast('删除存档失败')
+          }
+        }
+        row.append(open, del)
+        saves.append(row)
+      }
+    }
+    intro.classList.remove('rename', 'returning')
+    intro.classList.add('atGate')
+    gate.hidden = false
+    saves.hidden = true
+    temp.hidden = true
+    count.textContent = '读取中…'
+    intro.oncancel = (event) => event.preventDefault()
+    if (!intro.open) intro.showModal()
+    gate.scrollTop = 0
+    try {
+      profiles = await listProfiles()
+    } catch {
+      storageOK = false
+      temp.hidden = false
+      count.textContent = '存档暂不可用'
+    }
+    paint()
+    saves.hidden = true
+    pick.onclick = () => {
+      saves.hidden = false
+      if (!profiles.length) paint()
+      saves.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    }
+    freshBtn.onclick = async () => {
+      try {
+        const id = await newProfile()
+        entryMode = 'new'
+        entryProfile = id
+        finish({ mode: 'new', id })
+      } catch {
+        storageOK = false
+        entryMode = 'new'
+        entryProfile = null
+        finish({ mode: 'new', id: null })
+      }
+    }
+    temp.onclick = () => {
+      storageOK = false
+      entryMode = 'new'
+      entryProfile = null
+      finish({ mode: 'new', id: null })
+    }
+    requestAnimationFrame(() => freshBtn.focus())
+  })
+}
 try {
-  s = (await restore()) || s
+  const chosen = await openEntryGate()
+  if (chosen?.mode === 'load' && chosen.state) {
+    s = chosen.state
+    entryMode = 'load'
+    entryProfile = chosen.id
+  } else {
+    entryMode = 'new'
+  }
 } catch {
   storageOK = false
+  entryMode = 'new'
   toast('无法读取存档，已进入临时会话')
 }
 s.nickname ||= 'user'
@@ -764,7 +903,7 @@ parcel = wrapGifts(s, {
 chat = makeChat($, daily.avatar, s, send, toast,retry)
 const contact = createContact({ $, s, persist, refresh: updateChat, toast })
 $('contactOpen').onclick = () => contact.open()
-album = createAlbum(s, { stage, $, open, persist, toast, avatar: daily.avatar, remote, formTo: setForm })
+album = createAlbum(s, { stage, $, open, persist, toast, avatar: daily.avatar, remote, formTo: setForm, music })
 album.badge()
 function invite(){
   if(busy)return toast('请先等树年回完消息')
@@ -842,7 +981,15 @@ $('meet').onsubmit = async (e) => {
 
   await persist()
 }
-introduction()
+if (entryMode === 'load') {
+  // 从存档进入：不再停在初见页，直接回到书房；称呼/形态保持该档的内容。
+  music.play()
+  seatPortrait()
+  nextPose = Date.now() + 20000
+  nextSpeech = Date.now() + 8000
+} else {
+  introduction()
+}
 document.body.classList.remove('booting')
 
 window.addEventListener('pageshow', (e) => {

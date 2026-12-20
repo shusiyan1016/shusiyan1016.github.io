@@ -8,14 +8,14 @@
 #panel[open][data-view='图鉴'] #content .skyActions .skyStory {
   display: flex; align-items: center; justify-content: center; gap: 7px; width: auto;
   padding: 0 clamp(14px, 2vw, 22px);
-  color: #2a1a0f; font-weight: 600;
-  background: linear-gradient(165deg, #fff4d8, #edc88e 56%, #caa064);
-  border-color: #fff5e0;
-  box-shadow: 0 4px 20px rgba(255, 202, 128, .26), inset 0 1px 4px rgba(255, 255, 255, .7), inset 0 -1px 6px rgba(128, 81, 36, .2);
+  color: #33210f; font-weight: 700; text-shadow: none;
+  background: #f2d7ad;
+  border-color: #fff4de;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .24);
 }
 #panel[open][data-view='图鉴'] #content .skyActions .skyStory:hover {
-  background: linear-gradient(165deg, #fff8e6, #f3d49e 56%, #d4ab70);
-  box-shadow: 0 5px 24px rgba(255, 202, 128, .42), inset 0 1px 4px rgba(255, 255, 255, .8);
+  background: #f9e5c4;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .28);
 }
 #panel[open][data-view='图鉴'] #content .skyActions .skyStory svg { color: #7f5326; }
 #panel[open][data-view='图鉴'] #content .skyActions.hasStory .skyArt,
@@ -31,13 +31,15 @@
 }
 
 /* 卡2 大图/卡框里的阅读入口（手机端主要从这里进） */
+dialog#viewer[open] .viewerFoot .artText .rainStoryLink,
 #viewer .rainStoryLink {
   display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
   min-height: 46px; margin-top: 14px; padding: 0 22px; border-radius: 999px;
-  background: linear-gradient(135deg, #b77b4a, #8f5636 58%, #74412b); color: #fff8ed;
-  border: 1px solid #e7c9a6; font: 500 16px/1 var(--title); letter-spacing: .08em;
-  box-shadow: 0 12px 30px rgba(76, 42, 22, .22), inset 0 1px 0 rgba(255, 255, 255, .28);
+  background: #f2d7ad !important; color: #33210f !important;
+  border: 1px solid #fff4de !important; font: 700 16px/1 var(--title); letter-spacing: .06em;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .22) !important; text-shadow: none !important; backdrop-filter: none !important;
 }
+dialog#viewer[open] .viewerFoot .artText .rainStoryLink:hover { background: #f9e5c4 !important; }
 #viewer .rainStoryLink:active { transform: scale(.985); }
 dialog#viewer[open]:has(.rainStoryLink) .viewerFoot { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); }
 @media (max-width: 640px) {

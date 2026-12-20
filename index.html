@@ -13,30 +13,31 @@
     <link rel="icon" type="image/png" href="./assets/icon.png" />
     <link rel="apple-touch-icon" href="./assets/icon.png" />
     <title>今天也很黏人 · 2.1 · 窗边来信</title>
-    <link rel="stylesheet" href="./style.css?v=21orbit5" />
-    <link rel="stylesheet" href="./light.css?v=21orbit5" />
-    <link rel="stylesheet" href="./sunset.css?v=21orbit5" /><link rel="stylesheet" href="./letter.css?v=21orbit5" />
-    <link rel="stylesheet" href="./dusk.css?v=21orbit5" />
-    <link rel="stylesheet" href="./paper.css?v=21orbit5" />
-    <link rel="stylesheet" href="./social.css?v=21orbit5" />
-    <link rel="stylesheet" href="./collection.css?v=21orbit5" />
-    <link rel="stylesheet" href="./still.css?v=21orbit5" />
-    <link rel="stylesheet" href="./everyday.css?v=21orbit5" />
-    <link rel="stylesheet" href="./keepsakes.css?v=21orbit5" />
-    <link rel="stylesheet" href="./connect.css?v=21orbit5" />
-    <link rel="stylesheet" href="./call.css?v=21orbit5" />
-    <link rel="stylesheet" href="./glass.css?v=21orbit5" />
-    <link rel="stylesheet" href="./contact.css?v=21orbit5" />
-    <link rel="stylesheet" href="./archive.css?v=21orbit5" />
-    <link rel="stylesheet" href="./lobby.css?v=21orbit5" />
-    <link rel="stylesheet" href="./exhibit.css?v=21orbit5" />
-    <link rel="stylesheet" href="./viewer.css?v=21orbit5" />
-    <link rel="stylesheet" href="./rain-story.css?v=21orbit5" />
-    <link rel="stylesheet" href="./rain-call.css?v=21orbit5" />
-    <link rel="stylesheet" href="./rain-phone.css?v=21orbit5" />
+    <link rel="stylesheet" href="./style.css?v=21orbit6" />
+    <link rel="stylesheet" href="./light.css?v=21orbit6" />
+    <link rel="stylesheet" href="./sunset.css?v=21orbit6" /><link rel="stylesheet" href="./letter.css?v=21orbit6" />
+    <link rel="stylesheet" href="./dusk.css?v=21orbit6" />
+    <link rel="stylesheet" href="./paper.css?v=21orbit6" />
+    <link rel="stylesheet" href="./social.css?v=21orbit6" />
+    <link rel="stylesheet" href="./collection.css?v=21orbit6" />
+    <link rel="stylesheet" href="./still.css?v=21orbit6" />
+    <link rel="stylesheet" href="./everyday.css?v=21orbit6" />
+    <link rel="stylesheet" href="./keepsakes.css?v=21orbit6" />
+    <link rel="stylesheet" href="./connect.css?v=21orbit6" />
+    <link rel="stylesheet" href="./call.css?v=21orbit6" />
+    <link rel="stylesheet" href="./glass.css?v=21orbit6" />
+    <link rel="stylesheet" href="./contact.css?v=21orbit6" />
+    <link rel="stylesheet" href="./archive.css?v=21orbit6" />
+    <link rel="stylesheet" href="./lobby.css?v=21orbit6" />
+    <link rel="stylesheet" href="./exhibit.css?v=21orbit6" />
+    <link rel="stylesheet" href="./viewer.css?v=21orbit6" />
+    <link rel="stylesheet" href="./rain-story.css?v=21orbit6" />
+    <link rel="stylesheet" href="./rain-call.css?v=21orbit6" />
+    <link rel="stylesheet" href="./rain-phone.css?v=21orbit6" />
+    <link rel="stylesheet" href="./profile.css?v=21orbit6" />
 
-    <script src="./relay-config.js?v=21orbit5"></script>
-    <script type="module" src="./app.js?v=21orbit5"></script>
+    <script src="./relay-config.js?v=21orbit6"></script>
+    <script type="module" src="./app.js?v=21orbit6"></script>
   </head>
   <body class="booting">
     <main id="game" class="adult" aria-label="今天也很黏人">
@@ -103,6 +104,28 @@
 <button type="button" id="music" aria-label="背景音乐"></button>
 <button type="button" id="entryBook" aria-label="人物档案" data-icon="book"></button>
 <button type="button" id="entryGear" aria-label="个人设置" data-icon="gear"></button></div>
+      <div id="entryGate" hidden>
+        <div class="entryCard" role="dialog" aria-modal="true" aria-labelledby="entryTitle">
+          <p class="entryKicker">A LITTLE CLOSER</p>
+          <h2 id="entryTitle">先选一下怎么开始</h2>
+          <p class="entryLead">今天想以谁的身份，走进这间书房？</p>
+          <div class="entryOptions">
+            <button type="button" class="entryChoice entryNew" id="entryNew">
+              <span class="entryBadge" aria-hidden="true">✎</span>
+              <b>自定义</b>
+              <small>给新来的人开一份独立存档，自己填称呼。</small>
+            </button>
+            <button type="button" class="entryChoice entryPick" id="entryPick">
+              <span class="entryBadge" aria-hidden="true">▤</span>
+              <b>选择存档</b>
+              <small id="entryCount">这台设备上的存档</small>
+            </button>
+          </div>
+          <div id="entrySaves" hidden></div>
+          <button type="button" class="entryTmp" id="entryTmp" hidden>以临时模式进入</button>
+          <p class="entryNote">每份存档只留在这台设备上。换个设备、换个人，内容互不影响。</p>
+        </div>
+      </div>
       <form id="meet">
         <section>
           <h1 aria-label="今天也很黏人 · A Little Closer"></h1>

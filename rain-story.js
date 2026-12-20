@@ -1,4 +1,4 @@
-﻿import { RAIN } from './rain-story-data.js?v=21orbit5'
+﻿import { RAIN } from './rain-story-data.js?v=21orbit6'
 
 /* 《一把伞的距离》阅读器（卡2）。只负责故事本身：
    - 对白磨砂框 / 星夜金边场景 / 分支选项 / 记录回看
@@ -98,13 +98,14 @@ function createAudio(s, persist) {
 /**
  * 打开卡2阅读器。结束时通过 onFinish({finished, choice1, choice2, choice3}) 通知。
  */
-export function openRainReader({ s, persist, onFinish } = {}) {
+export function openRainReader({ s, persist, onFinish, music } = {}) {
   s.rainStory ??= {}
   s.stories ??= {}
   const old = document.getElementById('rainBook')
   if (old) old.remove()
   const audio = createAudio(s, persist)
-  const gameAudios = [...document.querySelectorAll('audio')]
+  music?.suspend?.()
+  const gameAudios = [...document.querySelectorAll(music?.suspend ? 'audio:not(#themeMusic)' : 'audio')]
   const gamePlaying = gameAudios.map((a) => ({ a, playing: !a.paused }))
   gameAudios.forEach((a) => {
     try {
@@ -129,7 +130,8 @@ export function openRainReader({ s, persist, onFinish } = {}) {
   dialog.id = 'rainBook'
   dialog.setAttribute('aria-label', '一把伞的距离')
   dialog.innerHTML = `
-    <div class="rbBg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="rbStage" aria-hidden="true"><img class="rbLand" alt=""><img class="rbActor" alt=""></div>
+    <div class="rbScrim" aria-hidden="true"></div>
     <div class="rbTop">
       <button type="button" class="rbRound rbBack" data-act="back" aria-label="返回图鉴">‹</button>
       <strong>一把伞的距离</strong>
@@ -139,10 +141,6 @@ export function openRainReader({ s, persist, onFinish } = {}) {
       </div>
     </div>
     <div class="rbMain">
-      <div class="rbStageWrap" aria-hidden="true">
-        <div class="rbStage"><img class="rbLand" alt=""><img class="rbActor" alt=""></div>
-        <span class="rbGem">✦</span>
-      </div>
       <div class="rbPanel" aria-live="polite">
         <div class="rbSpeaker" hidden><i>✧</i><b></b><span></span></div>
         <p class="rbText"></p>
@@ -154,7 +152,6 @@ export function openRainReader({ s, persist, onFinish } = {}) {
     <div class="rbLog" hidden></div>
   `
   document.body.append(dialog)
-  const bg = dialog.querySelector('.rbBg')
   const land = dialog.querySelector('.rbLand')
   const actor = dialog.querySelector('.rbActor')
   const panel = dialog.querySelector('.rbPanel')
@@ -197,7 +194,6 @@ export function openRainReader({ s, persist, onFinish } = {}) {
     if (!actorSrc) actor.removeAttribute('src')
     land.hidden = !landSrc
     actor.hidden = !actorSrc
-    bg.dataset.bg = b || ''
     dialog.dataset.bg = b || ''
     state.bg = b
   }
@@ -382,6 +378,7 @@ export function openRainReader({ s, persist, onFinish } = {}) {
         } catch {}
       }
     })
+    music?.resume?.()
     onFinish?.({ finished, choice1: state.choice1, choice2: state.choice2, choice3: state.choice3 })
   }
 

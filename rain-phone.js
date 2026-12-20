@@ -1,4 +1,4 @@
-﻿import { RAIN } from './rain-story-data.js?v=21orbit5'
+﻿import { RAIN } from './rain-story-data.js?v=21orbit6'
 
 /* 卡2 的短信页：只出现 04 到家、05 次日傍晚、06 视频结束后。
    放在 2.1 的手机/朋友圈同一块暖色手机壳里；故事里的开场消息与语音已在正文呈现，不重复。 */

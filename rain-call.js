@@ -1,5 +1,5 @@
-﻿import { RAIN } from './rain-story-data.js?v=21orbit5'
-import { icon } from './icons.js?v=21orbit5'
+﻿import { RAIN } from './rain-story-data.js?v=21orbit6'
+import { icon } from './icons.js?v=21orbit6'
 
 /* 卡2 次日视频来电。故事结束后回到书房自动弹出，复用游戏原生来电外壳 + 预设镜头。
    未接听不发尾信；完整看到第 08 轮挂断才按“选择二”发一条短信。 */
@@ -98,12 +98,13 @@ function speakerHtml(line) {
  * 打开次日视频来电。
  * mode: incoming（自动来电/未接回拨）| callback（回拨直接接通）| rewatch（回看直接接通）
  */
-export function startRainCall({ s, persist, toast, onDone, mode = 'incoming' } = {}) {
+export function startRainCall({ s, persist, toast, onDone, mode = 'incoming', music } = {}) {
   const dialog = document.getElementById('story')
   if (!dialog || dialog.open) return false
   s.rainStory ??= {}
   const audio = makeAudio(s.rainStory.music !== false)
-  const gameAudios = [...document.querySelectorAll('audio')]
+  music?.suspend?.()
+  const gameAudios = [...document.querySelectorAll(music?.suspend ? 'audio:not(#themeMusic)' : 'audio')]
   const gamePlaying = gameAudios.map((a) => ({ a, playing: !a.paused }))
   gameAudios.forEach((a) => {
     try {
@@ -179,6 +180,7 @@ export function startRainCall({ s, persist, toast, onDone, mode = 'incoming' } =
         } catch {}
       }
     })
+    music?.resume?.()
     state.result = result
     if (!silent) {
       if (result === 'completed') toast?.('视频挂断了。树年发来一条短信。')
