@@ -1,17 +1,17 @@
-﻿import { ribbon, labeled, decorate, saveAppearance, pagination, albumStrip, toggleRow, glyph } from './collection.js?v=21orbit8'
-import {icon} from './icons.js?v=21orbit8'
-import { effects } from './sound.js?v=21orbit8'
-import { inspectCard } from './foil.js?v=21orbit8'
-import { pauseReply } from './intent.js?v=21orbit8'
-import { adjust, privateTopic } from './core.js?v=21orbit8'
-import { respond } from './persona.js?v=21orbit8'
-import { storyInfo } from './story.js?v=21orbit8'
-import { createExhibit } from './exhibit.js?v=21orbit8'
-import { createArchive } from './archive.js?v=21orbit8'
-import { openRainReader } from './rain-story.js?v=21orbit8'
-import { startRainCall } from './rain-call.js?v=21orbit8'
-import { rainSmsGroups, rainCallCard } from './rain-phone.js?v=21orbit8'
-import { RAIN } from './rain-story-data.js?v=21orbit8'
+import { ribbon, labeled, decorate, saveAppearance, pagination, albumStrip, toggleRow, glyph } from './collection.js?v=21orbit9'
+import {icon} from './icons.js?v=21orbit9'
+import { effects } from './sound.js?v=21orbit9'
+import { inspectCard } from './foil.js?v=21orbit9'
+import { pauseReply } from './intent.js?v=21orbit9'
+import { adjust, privateTopic } from './core.js?v=21orbit9'
+import { respond } from './persona.js?v=21orbit9'
+import { storyInfo } from './story.js?v=21orbit9'
+import { createExhibit } from './exhibit.js?v=21orbit9'
+import { createArchive } from './archive.js?v=21orbit9'
+import { openRainReader } from './rain-story.js?v=21orbit9'
+import { startRainCall } from './rain-call.js?v=21orbit9'
+import { rainSmsGroups, rainCallCard } from './rain-phone.js?v=21orbit9'
+import { RAIN } from './rain-story-data.js?v=21orbit9'
 
 // 卡2 的朋友圈动态：试玩版用 F01 +「两条小鱼~」+ 第二组评论；只放朋友圈，不占相册。
 const RAIN_MOMENT = {
@@ -162,6 +162,13 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
   s.diary ??= []
   s.mem ??= []
   s.rainStory ??= {}
+  // 旧版阅读器/来电曾同时叠两段音乐，有人会点“静音”。现在只剩一条音乐，
+  // 这里一次性把这类旧静音恢复为开；之后玩家主动静音仍会记住。
+  if (s.rainStory.music === false && !s.rainStory.musicPolicyFixed) {
+    s.rainStory.music = true
+    s.rainStory.musicPolicyFixed = true
+    persist?.()
+  }
   let category = '全部',
     tab = '卡面',
     sheet = 0,

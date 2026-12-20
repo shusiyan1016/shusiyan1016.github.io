@@ -1,5 +1,5 @@
-﻿import { RAIN } from './rain-story-data.js?v=21orbit8'
-import { icon } from './icons.js?v=21orbit8'
+﻿import { RAIN } from './rain-story-data.js?v=21orbit9'
+import { icon } from './icons.js?v=21orbit9'
 
 /* 卡2 次日视频来电。故事结束后回到书房自动弹出。
    接通后的界面直接复用游戏原生通话（#story .nightCall / .talkLayer / .said / .controls）：
@@ -226,6 +226,8 @@ export function startRainCall({ s, persist, toast, onDone, mode = 'incoming', mu
   async function connect() {
     if (state.closed) return
     audio.stopRing()
+    // 自动来电的铃声/配乐可能被浏览器拦截；接听这次点击里重新启动配乐与雨声。
+    audio.start()
     audio.play('accept')
     state.mode = 'connected'
     state.phase = 'pre'
@@ -469,6 +471,9 @@ export function startRainCall({ s, persist, toast, onDone, mode = 'incoming', mu
     fadeThen(() => renderRound())
   }
 
+  // 第一次点击屏幕时补一次音频唤醒（自动来电/回拨等非直接手势场景）。
+  root.addEventListener('pointerdown', () => audio.start(), { once: true, capture: true })
+  root.addEventListener('keydown', () => audio.start(), { once: true, capture: true })
   const onDialogClick = (e) => {
     if (e.target.closest?.('[data-rc]')) return
     if (state.logOpen || e.target.closest?.('.transcript')) return

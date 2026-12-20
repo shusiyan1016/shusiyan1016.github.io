@@ -1,6 +1,6 @@
-﻿import { icon } from './icons.js?v=21orbit8'
-import { effects } from './sound.js?v=21orbit8'
-import { treeName } from './contact.js?v=21orbit8'
+﻿import { icon } from './icons.js?v=21orbit9'
+import { effects } from './sound.js?v=21orbit9'
+import { treeName } from './contact.js?v=21orbit9'
 const node=(tag,cls='',text='')=>{
  const el=document.createElement(tag);el.className=cls;el.textContent=text;return el
 }

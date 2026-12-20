@@ -1,23 +1,23 @@
-﻿import {makeRoom} from './room.js?v=21orbit8'
-import { connectPanel } from './connect.js?v=21orbit8'
-import { roomSettings,paperSettings,profilePage,paperNotes,callLog } from './letter.js?v=21orbit8'
-import { soundtrack } from './music.js?v=21orbit8'
-import { answerBear } from './bears.js?v=21orbit8'
-import { links, relayHosted } from './links.js?v=21orbit8'
-import { effects } from './sound.js?v=21orbit8'
-import { incoming } from './call.js?v=21orbit8'
-import { wrapGifts } from './gifting.js?v=21orbit8'
-import { createAlbum } from './album.js?v=21orbit8'
-import { createStage } from './stage.js?v=21orbit8'
-import { makeChat, profile } from './chat.js?v=21orbit8'
-import { createContact } from './contact.js?v=21orbit8'
-import { createVoice } from './voice.js?v=21orbit8'
-import { activityFor, tick, conversation } from './life.js?v=21orbit8'
-import { icon } from './icons.js?v=21orbit8'
-import { fresh, adjust, emotions, visible, prepare, recall } from './core.js?v=21orbit8'
-import { save, listProfiles, loadProfile, newProfile, deleteProfile, clearProfile } from './storage.js?v=21orbit8'
-import { respond } from './persona.js?v=21orbit8'
-import { createDaily } from './daily.js?v=21orbit8'
+﻿import {makeRoom} from './room.js?v=21orbit9'
+import { connectPanel } from './connect.js?v=21orbit9'
+import { roomSettings,paperSettings,profilePage,paperNotes,callLog } from './letter.js?v=21orbit9'
+import { soundtrack } from './music.js?v=21orbit9'
+import { answerBear } from './bears.js?v=21orbit9'
+import { links, relayHosted } from './links.js?v=21orbit9'
+import { effects } from './sound.js?v=21orbit9'
+import { incoming } from './call.js?v=21orbit9'
+import { wrapGifts } from './gifting.js?v=21orbit9'
+import { createAlbum } from './album.js?v=21orbit9'
+import { createStage } from './stage.js?v=21orbit9'
+import { makeChat, profile } from './chat.js?v=21orbit9'
+import { createContact } from './contact.js?v=21orbit9'
+import { createVoice } from './voice.js?v=21orbit9'
+import { activityFor, tick, conversation } from './life.js?v=21orbit9'
+import { icon } from './icons.js?v=21orbit9'
+import { fresh, adjust, emotions, visible, prepare, recall } from './core.js?v=21orbit9'
+import { save, listProfiles, loadProfile, newProfile, deleteProfile, clearProfile } from './storage.js?v=21orbit9'
+import { respond } from './persona.js?v=21orbit9'
+import { createDaily } from './daily.js?v=21orbit9'
 const $ = (id) => document.getElementById(id)
 const stats = [
   ['好感', 'heart', '#d88487'],
@@ -992,6 +992,15 @@ if (entryMode === 'load') {
 } else {
   introduction()
 }
+// 浏览器自动播放策略会拦截“选完存档后异步启动”的配乐；首次点击/按键时再唤醒一次。
+// 这样从「选择存档」直接回到书房的人也能听到音乐。
+const wakeMusic = () => {
+  try {
+    music.play()
+  } catch {}
+}
+window.addEventListener('pointerdown', wakeMusic, { once: true, capture: true })
+window.addEventListener('keydown', wakeMusic, { once: true })
 document.body.classList.remove('booting')
 
 window.addEventListener('pageshow', (e) => {
