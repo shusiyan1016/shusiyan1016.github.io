@@ -1,11 +1,12 @@
-﻿import { links } from './links.js?v=21orbit9'
+import { links } from './links.js?v=21orbit10'
 export function soundtrack(s, save, notify) {
-  const audio = new Audio()
+  // 复用入场页已经起播的 #themeMusic，避免异步启动被浏览器自动播放策略拦截。
+  const audio = document.getElementById('themeMusic') || new Audio()
   audio.loop = true
   audio.id = 'themeMusic'
   audio.hidden = true
-  document.body.append(audio)
-  audio.preload = 'none'
+  if (!audio.isConnected) document.body.append(audio)
+  audio.preload = 'auto'
   // 新增四首 CC0 场景配乐；保留 1.9 的三首旧曲目作为手动曲目。
   const tracks = {
     auto: '跟随场景',
@@ -34,17 +35,24 @@ export function soundtrack(s, save, notify) {
   if (!Object.hasOwn(tracks, s.track)) s.track = 'auto'
   let current = resolve()
   const file = (track) => window.artURL?.[track] || files[track] || 'assets/audio/bgm-main.mp3'
-  audio.src = file(current)
+  // 入场页可能已经在放同一首；同曲时不重设 src，音乐可以无缝接进书房。
+  const want = file(current)
+  if (!audio.src || !audio.src.endsWith(want.replace(/^\.\//, ''))) audio.src = want
   let timer,
     switching = false
-  let ctx,
-    gain,
-    ready = false,
+  let ready = false,
     level = -1,
     suspended = false
   const toggle = document.getElementById('music')
   s.music ??= true
   s.volume ??= 40
+  // 旧版“两段音乐”时可能把书房配乐也关掉并存进档；本版一次性恢复为开。
+  // 之后玩家再手动关闭仍会记住（musicFixed 只触发一次）。
+  if (!s.musicFixed) {
+    if (s.music === false) s.music = true
+    s.musicFixed = true
+    save()
+  }
   function resolve() {
     if (s.track !== 'auto') return s.track
     const story = document.getElementById('story')
@@ -52,18 +60,20 @@ export function soundtrack(s, save, notify) {
     return s.young ? 'bgm-young' : 'bgm-main'
   }
   function mix() {
-    if (!gain) return
     const quiet =
       links.reading ||
       links.speaking ||
       !!document.querySelector('.nightCall,#mic.listening') ||
       document.querySelector('#recordBar:not([hidden])') ||
       [...document.querySelectorAll('audio:not(#themeMusic)')].some((x) => !x.paused)
+    // 直接用元素音量（不用 AudioContext），入场页先起播的同一元素才能被书房无缝接管。
     const value =
-      switching || suspended || !s.music || document.hidden ? 0 : s.volume * 0.009 * (quiet ? 0.18 : 1)
-    if (value === level) return
+      switching || suspended || !s.music || document.hidden ? 0 : Math.min(1, s.volume * 0.009 * (quiet ? 0.18 : 1))
+    if (Math.abs(value - level) < 0.004) return
     level = value
-    gain.gain.setTargetAtTime(value, ctx.currentTime, value < gain.gain.value ? 0.06 : 0.32)
+    try {
+      audio.volume = value
+    } catch {}
   }
   function paint() {
     toggle.setAttribute('aria-pressed', String(s.music))
@@ -77,15 +87,7 @@ export function soundtrack(s, save, notify) {
       return
     }
     try {
-      if (!ctx) {
-        ctx = new AudioContext()
-        gain = ctx.createGain()
-        gain.gain.value = 0
-        ctx.createMediaElementSource(audio).connect(gain).connect(ctx.destination)
-        setInterval(mix, 140)
-      }
       mix()
-      ctx.resume().catch(() => {})
       audio.play().catch((e) => {
         if (e.name !== 'AbortError') notify('音乐暂时无法播放，可在设置中重试')
       })
@@ -113,6 +115,7 @@ export function soundtrack(s, save, notify) {
     }, 220)
   }
   toggle.onclick = switchMusic
+  setInterval(mix, 140)
   document.addEventListener('visibilitychange', () => {
     if (ready) play()
   })

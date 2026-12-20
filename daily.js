@@ -1,6 +1,6 @@
-﻿import { adjust, emotions } from './core.js?v=21orbit9'
-import { tuning } from './life.js?v=21orbit9'
-import { treeName, treeAvatarSrc } from './contact.js?v=21orbit9'
+﻿import { adjust, emotions } from './core.js?v=21orbit10'
+import { tuning } from './life.js?v=21orbit10'
+import { treeName, treeAvatarSrc } from './contact.js?v=21orbit10'
 
 export const gifts = [
   {

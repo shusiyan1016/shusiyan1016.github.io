@@ -1,23 +1,23 @@
-﻿import {makeRoom} from './room.js?v=21orbit9'
-import { connectPanel } from './connect.js?v=21orbit9'
-import { roomSettings,paperSettings,profilePage,paperNotes,callLog } from './letter.js?v=21orbit9'
-import { soundtrack } from './music.js?v=21orbit9'
-import { answerBear } from './bears.js?v=21orbit9'
-import { links, relayHosted } from './links.js?v=21orbit9'
-import { effects } from './sound.js?v=21orbit9'
-import { incoming } from './call.js?v=21orbit9'
-import { wrapGifts } from './gifting.js?v=21orbit9'
-import { createAlbum } from './album.js?v=21orbit9'
-import { createStage } from './stage.js?v=21orbit9'
-import { makeChat, profile } from './chat.js?v=21orbit9'
-import { createContact } from './contact.js?v=21orbit9'
-import { createVoice } from './voice.js?v=21orbit9'
-import { activityFor, tick, conversation } from './life.js?v=21orbit9'
-import { icon } from './icons.js?v=21orbit9'
-import { fresh, adjust, emotions, visible, prepare, recall } from './core.js?v=21orbit9'
-import { save, listProfiles, loadProfile, newProfile, deleteProfile, clearProfile } from './storage.js?v=21orbit9'
-import { respond } from './persona.js?v=21orbit9'
-import { createDaily } from './daily.js?v=21orbit9'
+import {makeRoom} from './room.js?v=21orbit10'
+import { connectPanel } from './connect.js?v=21orbit10'
+import { roomSettings,paperSettings,profilePage,paperNotes,callLog } from './letter.js?v=21orbit10'
+import { soundtrack } from './music.js?v=21orbit10'
+import { answerBear } from './bears.js?v=21orbit10'
+import { links, relayHosted } from './links.js?v=21orbit10'
+import { effects } from './sound.js?v=21orbit10'
+import { incoming } from './call.js?v=21orbit10'
+import { wrapGifts } from './gifting.js?v=21orbit10'
+import { createAlbum } from './album.js?v=21orbit10'
+import { createStage } from './stage.js?v=21orbit10'
+import { makeChat, profile } from './chat.js?v=21orbit10'
+import { createContact } from './contact.js?v=21orbit10'
+import { createVoice } from './voice.js?v=21orbit10'
+import { activityFor, tick, conversation } from './life.js?v=21orbit10'
+import { icon } from './icons.js?v=21orbit10'
+import { fresh, adjust, emotions, visible, prepare, recall } from './core.js?v=21orbit10'
+import { save, listProfiles, loadProfile, newProfile, deleteProfile, clearProfile } from './storage.js?v=21orbit10'
+import { respond } from './persona.js?v=21orbit10'
+import { createDaily } from './daily.js?v=21orbit10'
 const $ = (id) => document.getElementById(id)
 const stats = [
   ['好感', 'heart', '#d88487'],
@@ -698,6 +698,31 @@ $('panel').onclick = (e) => {
   )
     backPage()
 }
+// 入场页的第一次点击/按键就同步起配乐；music.js 之后接管同一个 <audio>，
+// 这样从「选择存档」直接进书房不会因异步播放被浏览器拦截，也能无缝续播。
+const entryMusic = (() => {
+  const existing = document.getElementById('themeMusic')
+  if (existing) return existing
+  const a = new Audio('assets/audio/bgm-main.mp3')
+  a.id = 'themeMusic'
+  a.loop = true
+  a.hidden = true
+  a.preload = 'none'
+  document.body.append(a)
+  return a
+})()
+function kickEntryMusic() {
+  document.removeEventListener('pointerdown', kickEntryMusic, true)
+  document.removeEventListener('keydown', kickEntryMusic, true)
+  try {
+    entryMusic.volume = Math.min(1, (s.volume ?? 40) * 0.009)
+    const p = entryMusic.play()
+    if (p?.catch) p.catch(() => {})
+  } catch {}
+}
+document.addEventListener('pointerdown', kickEntryMusic, true)
+document.addEventListener('keydown', kickEntryMusic, true)
+
 // 每次进入游戏都先选“自定义”或“选择存档”。每份存档各自独立，存在本机。
 function openEntryGate() {
   return new Promise(async (resolve) => {
