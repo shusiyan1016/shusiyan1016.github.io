@@ -1,23 +1,23 @@
-import {makeRoom} from './room.js?v=20261219e'
-import { connectPanel } from './connect.js?v=20261219e'
-import { roomSettings,paperSettings,profilePage,paperNotes,callLog } from './letter.js?v=20261219e'
-import { soundtrack } from './music.js?v=20261219e'
-import { answerBear } from './bears.js?v=20261219e'
-import { links, relayHosted } from './links.js?v=20261219e'
-import { effects } from './sound.js?v=20261219e'
-import { incoming } from './call.js?v=20261219e'
-import { wrapGifts } from './gifting.js?v=20261219e'
-import { createAlbum } from './album.js?v=21orbit1'
-import { createStage } from './stage.js?v=20261219e'
-import { makeChat, profile } from './chat.js?v=20261219e'
-import { createContact } from './contact.js?v=20261219e'
-import { createVoice } from './voice.js?v=20261219e'
-import { activityFor, tick, conversation } from './life.js?v=20261219e'
-import { icon } from './icons.js?v=20261219e'
-import { fresh, adjust, emotions, visible, prepare, recall } from './core.js?v=20261219e'
-import { save, restore, clear } from './storage.js?v=20261219e'
-import { respond } from './persona.js?v=20261219e'
-import { createDaily } from './daily.js?v=20261219e'
+﻿import {makeRoom} from './room.js?v=21orbit4'
+import { connectPanel } from './connect.js?v=21orbit4'
+import { roomSettings,paperSettings,profilePage,paperNotes,callLog } from './letter.js?v=21orbit4'
+import { soundtrack } from './music.js?v=21orbit4'
+import { answerBear } from './bears.js?v=21orbit4'
+import { links, relayHosted } from './links.js?v=21orbit4'
+import { effects } from './sound.js?v=21orbit4'
+import { incoming } from './call.js?v=21orbit4'
+import { wrapGifts } from './gifting.js?v=21orbit4'
+import { createAlbum } from './album.js?v=21orbit4'
+import { createStage } from './stage.js?v=21orbit4'
+import { makeChat, profile } from './chat.js?v=21orbit4'
+import { createContact } from './contact.js?v=21orbit4'
+import { createVoice } from './voice.js?v=21orbit4'
+import { activityFor, tick, conversation } from './life.js?v=21orbit4'
+import { icon } from './icons.js?v=21orbit4'
+import { fresh, adjust, emotions, visible, prepare, recall } from './core.js?v=21orbit4'
+import { save, restore, clear } from './storage.js?v=21orbit4'
+import { respond } from './persona.js?v=21orbit4'
+import { createDaily } from './daily.js?v=21orbit4'
 const $ = (id) => document.getElementById(id)
 const stats = [
   ['好感', 'heart', '#d88487'],
@@ -457,7 +457,7 @@ function backPage(){
 function open(name,returning=false) {
   const panel=$('panel'),prev=panel.dataset.view
   const scroll=$('content').scrollTop
-  const section=['通话','朋友圈','相册','手机设置']
+  const section=['通话','朋友圈','相册','手机设置','短信']
   if(!returning&&$('phone').open&&section.includes(name)&&section.includes(prev)){
     if(name===prev&&panel.open){$('content').scrollTop=0;return}
     trail.length=0
@@ -477,13 +477,25 @@ function open(name,returning=false) {
   $('returnHome').title=$('returnHome').ariaLabel
   silence()
   parcel?.close()
-  if (name === '朋友圈') $('feed').classList.remove('fresh')
+  if (name === '朋友圈') {
+    $('feed').classList.remove('fresh')
+    if (s.rainStory?.momentsUnread) {
+      s.rainStory.momentsUnread = false
+      persist()
+      album?.badge()
+    }
+  }
+  if (name === '短信' && s.rainStory?.smsUnread) {
+    s.rainStory.smsUnread = false
+    persist()
+    album?.badge()
+  }
   voice?.cancel()
   if ($('panel').open && $('panel').dataset.view === '手机设置') links.stop()
   $('panel').dataset.view = name
-  $('title').textContent = ({今日状态:'相处手记',设置:'个人设置',互动消息:'朋友圈回复',树年的档案:'人物档案',手机设置:$('phone').open?'我':'头像与拍一拍',图鉴:'回忆图鉴',修改称呼:'修改称呼'})[name]||name
-  $('returnHome').hidden=name==='朋友圈'||$('story').open
-  $('socialNav').hidden=$('story').open||!$('phone').open || !['朋友圈','互动消息','手机设置','相册','通话'].includes(name)
+  $('title').textContent = ({今日状态:'相处手记',设置:'个人设置',互动消息:'朋友圈回复',树年的档案:'人物档案',手机设置:$('phone').open?'我':'头像与拍一拍',图鉴:'回忆图鉴',修改称呼:'修改称呼',短信:'短信'})[name]||name
+  $('returnHome').hidden=name==='朋友圈'||name==='短信'||$('story').open
+  $('socialNav').hidden=$('story').open||!$('phone').open || !['朋友圈','互动消息','手机设置','相册','通话','短信'].includes(name)
   for(const b of $('socialNav').children)b.ariaPressed=String(b.dataset.target===(name==='互动消息'?'朋友圈':name))
   $('inbox').hidden = name !== '朋友圈'
   $('content').replaceChildren()
@@ -491,6 +503,7 @@ function open(name,returning=false) {
   else if (name === '相册') album.photos()
   else if (name === '图鉴') album.gallery()
   else if (name === '朋友圈') album.feed()
+  else if (name === '短信') album.sms()
   else if (name === '互动消息') album.notifications()
   else if (name === '手机设置')
     profile({
@@ -656,13 +669,13 @@ $('modeLabel').onclick=()=>open('AI 与语音')
 $('callList').onclick=()=>open('通话')
 $('smiley').onclick=()=> $('emoji').click()
 $('expandTools').onclick=()=>{$('tools').hidden=!$('tools').hidden;$('stickers').hidden=true}
-for(const [target,label,art] of [['消息','消息','chat'],['通话','通话','call'],['朋友圈','朋友圈','moments'],['相册','相册','image'],['手机设置','我','user']]){
+for(const [target,label,art] of [['消息','消息','chat'],['短信','短信','chat'],['通话','通话','call'],['朋友圈','朋友圈','moments'],['相册','相册','image'],['手机设置','我','user']]){
  const b=document.createElement('button')
- b.dataset.target=target;b.innerHTML=icon(art);b.append(label)
+ b.dataset.target=target;b.innerHTML=icon(art);b.append(label);b.hidden=target==='短信'
  b.onclick=()=>target==='消息'?$('panel').close():open(target)
  $('socialNav').append(b)
  const twin=b.cloneNode(true)
- twin.onclick=b.onclick;twin.ariaPressed=String(target==='消息')
+ twin.onclick=b.onclick;twin.ariaPressed=String(target==='消息');twin.hidden=b.hidden
  $('messageNav').append(twin)
 }
 $('panel').onclose = () => {
@@ -752,6 +765,7 @@ chat = makeChat($, daily.avatar, s, send, toast,retry)
 const contact = createContact({ $, s, persist, refresh: updateChat, toast })
 $('contactOpen').onclick = () => contact.open()
 album = createAlbum(s, { stage, $, open, persist, toast, avatar: daily.avatar, remote, formTo: setForm })
+album.badge()
 function invite(){
   if(busy)return toast('请先等树年回完消息')
   const fromPhone=$('panel').open&&$('panel').dataset.view==='通话'

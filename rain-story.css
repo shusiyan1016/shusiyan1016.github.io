@@ -1,0 +1,257 @@
+/* card2《一把伞的距离》阅读器。沿用 2.1 星河图鉴的深蓝星空、金边与宋体，
+   对白框是透明磨砂玻璃；旁白不挂名字。全部作用域收在 #rainBook。 */
+
+#rainBook {
+  --rb-ink: #fff9f1;
+  --rb-gold: #ffe1b7;
+  --rb-gold-deep: #dcb078;
+  --rb-muted: #cedaea;
+  --rb-line: rgba(255, 232, 197, 0.42);
+  --rb-serif: 'Songti SC', STSong, SimSun, 'Noto Serif CJK SC', serif;
+  --rb-ui: 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  color: var(--rb-ink);
+  background: #07172c;
+  font-family: var(--rb-ui);
+  isolation: isolate;
+  touch-action: manipulation;
+  -webkit-font-smoothing: antialiased;
+}
+#rainBook[open] { display: block; }
+#rainBook::backdrop { background: #07172c; backdrop-filter: blur(10px); }
+#rainBook * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+#rainBook [hidden] { display: none !important; }
+#rainBook p { margin: 0; }
+#rainBook img { display: block; max-width: none; }
+#rainBook button { font: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; box-shadow: none; text-shadow: none; min-width: 0; }
+#rainBook button:focus-visible { outline: 2px solid #ffe1b7; outline-offset: 3px; }
+
+/* ---------- 星夜底 ---------- */
+#rainBook .rbBg {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  background:
+    linear-gradient(#061329b8, transparent 26%, #0a1e3733 45%, #07172c99 68%, #08193270 85%, #04132abb),
+    url('./assets/twilight.png') center 58% / cover no-repeat, #0c1e39;
+}
+#rainBook .rbBg i { position: absolute; border-radius: 50%; background: #fff6de; box-shadow: 0 0 8px #ffe7b5, 0 0 18px #ffdd9c66; opacity: .8; animation: rbTwinkle 4.8s ease-in-out infinite; }
+#rainBook .rbBg i:nth-child(1) { width: 3px; height: 3px; top: 14%; left: 12%; }
+#rainBook .rbBg i:nth-child(2) { width: 2px; height: 2px; top: 22%; left: 82%; animation-delay: -1.3s; }
+#rainBook .rbBg i:nth-child(3) { width: 4px; height: 4px; top: 7%; left: 58%; animation-delay: -2.4s; }
+#rainBook .rbBg i:nth-child(4) { width: 2px; height: 2px; top: 38%; left: 92%; animation-delay: -3.2s; }
+#rainBook .rbBg::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 34%, transparent 24%, rgba(4, 12, 28, .38) 100%);
+}
+
+/* ---------- 顶栏 ---------- */
+#rainBook .rbTop {
+  position: absolute; z-index: 8; top: 0; left: 0; right: 0;
+  display: flex; align-items: center; gap: 10px;
+  height: calc(env(safe-area-inset-top, 0px) + clamp(62px, 9.4dvh, 86px));
+  padding: env(safe-area-inset-top, 0px) max(env(safe-area-inset-right, 0px), clamp(12px, 3.2vw, 42px)) 0 max(env(safe-area-inset-left, 0px), clamp(12px, 3.2vw, 42px));
+  pointer-events: none;
+}
+#rainBook .rbTop > * { pointer-events: auto; }
+#rainBook .rbTop > strong {
+  flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 500 clamp(18px, 2.4vw, 26px) / 1.2 var(--rb-serif); letter-spacing: .13em; color: var(--rb-ink);
+  text-shadow: 0 2px 8px #0009;
+}
+#rainBook .rbTools { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+#rainBook .rbRound {
+  width: 44px; height: 44px; flex: 0 0 44px; display: inline-grid; place-items: center; border-radius: 50%;
+  color: #fff9ee; background: radial-gradient(circle, #849abb30 44%, #faf3df33 53%, #ffebcf85 55%, transparent 58%), rgba(11, 27, 51, .42);
+  border: 1px solid rgba(255, 234, 200, .34); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  font: 500 12px/1 var(--rb-serif); letter-spacing: .06em; transition: background .2s, transform .2s;
+}
+#rainBook .rbRound:hover { background-color: rgba(40, 58, 86, .7); }
+#rainBook .rbBack { font-family: Georgia, 'Times New Roman', serif; font-size: 29px; padding-bottom: 4px; }
+#rainBook .rbMusic { font-size: 11.5px; letter-spacing: .02em; }
+#rainBook .rbMusic[aria-pressed='false'] { color: #cfc2ae; background: rgba(11, 27, 51, .3); }
+#rainBook .rbLogBtn[aria-pressed='true'] { color: #3d2a18; background: linear-gradient(165deg, #fff1d1, #e5bd82); border-color: #fff3dc; }
+
+/* ---------- 主体 ---------- */
+#rainBook .rbMain {
+  position: absolute; inset: 0; z-index: 2;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: clamp(12px, 2.2dvh, 22px);
+  padding: calc(env(safe-area-inset-top, 0px) + clamp(64px, 9.8dvh, 88px)) max(env(safe-area-inset-right, 0px), 12px) calc(env(safe-area-inset-bottom, 0px) + 14px) max(env(safe-area-inset-left, 0px), 12px);
+  overflow: hidden;
+}
+
+/* 星夜金边画框 */
+#rainBook .rbStageWrap {
+  position: relative; flex: none;
+  width: min(80vw, 900px, calc(46dvh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  padding: 2.5px;
+  background: linear-gradient(135deg, #fff8e6 0%, #e3bb82 22%, #b8864d 43%, #ffe7bd 58%, #d8ad73 78%, #f9e6c2 100%);
+  clip-path: polygon(3.4% 0, 96.6% 0, 100% 5.2%, 100% 94.8%, 96.6% 100%, 3.4% 100%, 0 94.8%, 0 5.2%);
+  filter: drop-shadow(0 18px 46px rgba(0, 0, 0, .46)) drop-shadow(0 0 22px rgba(255, 214, 146, .22));
+  animation: rbFrameIn .55s cubic-bezier(.22, .8, .3, 1) both;
+}
+#rainBook .rbStageWrap::before {
+  content: ''; position: absolute; inset: 6px; z-index: 2; pointer-events: none;
+  border: 1px solid rgba(255, 242, 214, .42);
+  clip-path: polygon(3.4% 0, 96.6% 0, 100% 5.2%, 100% 94.8%, 96.6% 100%, 3.4% 100%, 0 94.8%, 0 5.2%);
+}
+#rainBook .rbStage {
+  position: absolute; inset: 2.5px; overflow: hidden; background: #081629;
+  clip-path: polygon(3.4% 0, 96.6% 0, 100% 5.2%, 100% 94.8%, 96.6% 100%, 3.4% 100%, 0 94.8%, 0 5.2%);
+}
+#rainBook .rbStage::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(5, 14, 28, .18), transparent 25%, transparent 70%, rgba(4, 11, 22, .46));
+}
+#rainBook .rbLand { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+#rainBook .rbActor {
+  position: absolute; right: 3%; bottom: -2%; height: 101%; width: auto; max-width: 64%;
+  object-fit: contain; object-position: bottom right; pointer-events: none;
+  filter: drop-shadow(0 12px 34px rgba(0, 0, 0, .38));
+}
+#rainBook[data-bg='B01'] .rbLand { object-position: 60% 50%; }
+#rainBook[data-bg='B02'] .rbLand { object-position: 45% 50%; }
+#rainBook[data-bg='B03'] .rbLand { object-position: 65% 50%; }
+#rainBook[data-bg='B04'] .rbLand { object-position: 70% 50%; }
+#rainBook[data-bg='B05'] .rbLand { object-position: 60% 50%; }
+#rainBook[data-bg='B06'] .rbLand { object-position: 55% 50%; }
+#rainBook[data-bg='card'] .rbLand { object-fit: cover; object-position: 50% 28%; }
+#rainBook[data-bg='F01'] .rbLand { object-fit: contain; background: #07101c; }
+#rainBook .rbGem {
+  position: absolute; z-index: 3; top: -13px; left: 50%; transform: translateX(-50%);
+  font-size: 22px; line-height: 1; color: #fff3d8; text-shadow: 0 0 10px #ffd28e, 0 0 22px #ffbe6e;
+  animation: rbGem 3.6s ease-in-out infinite;
+}
+
+/* 磨砂对白框：星夜蓝玻璃，不是黑底 */
+#rainBook .rbPanel {
+  position: relative; flex: none;
+  width: min(82vw, 900px);
+  max-height: 32dvh; overflow-y: auto; overscroll-behavior: contain;
+  padding: clamp(15px, 2.3dvh, 24px) clamp(20px, 3vw, 38px) clamp(20px, 2.7dvh, 27px);
+  background: linear-gradient(135deg, rgba(15, 40, 76, .7), rgba(7, 22, 44, .58));
+  border: 1px solid var(--rb-line); border-radius: 22px;
+  backdrop-filter: blur(20px) saturate(1.18); -webkit-backdrop-filter: blur(20px) saturate(1.18);
+  box-shadow: 0 22px 70px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255, 255, 255, .16), 0 0 26px rgba(255, 214, 148, .08);
+  cursor: pointer; user-select: none; scrollbar-width: thin; scrollbar-color: rgba(255, 232, 197, .3) transparent;
+  animation: rbPanelIn .4s cubic-bezier(.22, .8, .3, 1) both;
+}
+#rainBook .rbPanel::before {
+  content: ''; position: absolute; left: 22px; right: 22px; top: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 240, 210, .65) 22%, rgba(255, 240, 210, .14) 72%, transparent);
+}
+#rainBook .rbPanel.isNarr .rbText { color: #f8f2e8; }
+#rainBook .rbPanel.isInner .rbText { color: #f0e7d8; }
+#rainBook .rbSpeaker {
+  display: flex; align-items: center; gap: 9px; margin-bottom: 8px;
+  font-family: var(--rb-serif); font-size: clamp(14px, 1.3vw, 17px); letter-spacing: .18em; color: var(--rb-gold);
+}
+#rainBook .rbSpeaker i { font-style: normal; font-size: 11px; color: var(--rb-gold); text-shadow: 0 0 12px #ffd38c; }
+#rainBook .rbSpeaker b { font-weight: 600; }
+#rainBook .rbSpeaker span { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(255, 230, 190, .58), rgba(255, 230, 190, .08) 62%, transparent); }
+#rainBook .rbText {
+  font-family: var(--rb-serif); font-size: clamp(18px, 1.62vw, 24px); line-height: 1.92; letter-spacing: .045em;
+  color: #fff9ee; text-shadow: 0 2px 12px rgba(0, 0, 0, .42); white-space: pre-wrap; word-break: break-word;
+}
+#rainBook .rbHint {
+  display: block; text-align: right; margin-top: 8px; font-size: 10.5px; letter-spacing: .16em;
+  color: rgba(255, 241, 219, .56); animation: rbPulse 2.6s ease-in-out infinite;
+}
+#rainBook .rbPanel::-webkit-scrollbar { width: 5px; }
+#rainBook .rbPanel::-webkit-scrollbar-thumb { background: rgba(255, 232, 197, .28); border-radius: 99px; }
+
+/* 选项 */
+#rainBook .rbChoices {
+  width: min(86vw, 580px); flex: none;
+  animation: rbPanelIn .4s cubic-bezier(.22, .8, .3, 1) both;
+}
+#rainBook .rbChoiceWrap { display: grid; gap: 12px; }
+#rainBook .rbChoice {
+  width: 100%; min-height: 58px; display: flex; align-items: center; gap: 14px; padding: 12px 20px; text-align: left;
+  border-radius: 18px; border: 1px solid rgba(255, 232, 197, .44);
+  background: linear-gradient(120deg, rgba(15, 40, 76, .82), rgba(8, 22, 44, .7));
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 16px 46px rgba(0, 0, 0, .36), inset 0 1px 0 rgba(255, 255, 255, .13);
+  transition: transform .2s, background .2s, border-color .2s;
+}
+#rainBook .rbChoice > span {
+  width: 30px; height: 30px; flex: 0 0 30px; display: inline-grid; place-items: center; border-radius: 50%;
+  border: 1px solid rgba(255, 232, 197, .46); color: var(--rb-gold); font-family: Georgia, serif; font-size: 13px;
+}
+#rainBook .rbChoice b { font-family: var(--rb-serif); font-weight: 500; font-size: clamp(17px, 1.55vw, 21px); letter-spacing: .045em; color: #fff9ef; }
+#rainBook .rbChoice:hover { transform: translateY(-2px); border-color: rgba(255, 232, 197, .86); background: linear-gradient(120deg, rgba(38, 58, 86, .9), rgba(64, 54, 48, .7)); }
+#rainBook .rbChoicePrompt { display: block; text-align: center; margin-top: 10px; font-size: 11.5px; letter-spacing: .2em; color: rgba(255, 241, 219, .56); }
+
+/* 黑屏过渡 */
+#rainBook .rbFade {
+  position: absolute; inset: 0; z-index: 20; background: #02060c; opacity: 0; pointer-events: none;
+  transition: opacity .42s ease;
+}
+#rainBook .rbFade.on { opacity: 1; }
+
+/* 记录 */
+#rainBook .rbLog {
+  position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column;
+  padding: calc(env(safe-area-inset-top, 0px) + 20px) clamp(16px, 7vw, 96px) calc(env(safe-area-inset-bottom, 0px) + 20px);
+  background: linear-gradient(#061329ec, #0a1c33f2); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  animation: rbFadeIn .22s ease both;
+}
+#rainBook .rbLogHead { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid rgba(255, 232, 197, .2); }
+#rainBook .rbLogHead strong { font: 500 22px/1.2 var(--rb-serif); letter-spacing: .2em; color: var(--rb-gold); }
+#rainBook .rbGhost { min-height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid rgba(255, 232, 197, .4); color: #fff5e3; font: 400 14px/1 var(--rb-serif); letter-spacing: .08em; background: rgba(255, 255, 255, .06); }
+#rainBook .rbLogList { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 18px 2px 28px; display: flex; flex-direction: column; gap: 13px; user-select: text; scrollbar-width: thin; scrollbar-color: rgba(255, 232, 197, .26) transparent; }
+#rainBook .rbLogRow { margin: 0; font-family: var(--rb-serif); font-size: 17px; line-height: 1.86; letter-spacing: .035em; color: #f8efe0; }
+#rainBook .rbLogRow b { margin-right: 10px; font-weight: 500; font-size: 14px; letter-spacing: .14em; color: var(--rb-gold); }
+#rainBook .rbLogRow.isNarr { color: #ece2d2; }
+
+@keyframes rbFrameIn { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes rbPanelIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes rbFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rbPulse { 0%, 100% { opacity: .42; } 50% { opacity: .88; } }
+@keyframes rbTwinkle { 0%, 100% { opacity: .45; } 50% { opacity: .95; } }
+@keyframes rbGem { 0%, 100% { opacity: .78; transform: translateX(-50%) scale(.94); } 50% { opacity: 1; transform: translateX(-50%) scale(1.06); } }
+
+@media (orientation: portrait) {
+  #rainBook .rbActor { right: 50%; transform: translateX(50%); height: 97%; max-width: 88%; }
+  #rainBook[data-bg='card'] .rbLand { object-position: 50% 30%; }
+}
+@media (max-width: 720px) {
+  #rainBook .rbTop { height: calc(env(safe-area-inset-top, 0px) + 58px); gap: 6px; padding-left: max(env(safe-area-inset-left, 0px), 10px); padding-right: max(env(safe-area-inset-right, 0px), 10px); }
+  #rainBook .rbTop > strong { font-size: 17px; letter-spacing: .1em; }
+  #rainBook .rbRound { width: 42px; height: 42px; flex-basis: 42px; }
+  #rainBook .rbMain { gap: 12px; padding-top: calc(env(safe-area-inset-top, 0px) + 62px); padding-left: max(env(safe-area-inset-left, 0px), 8px); padding-right: max(env(safe-area-inset-right, 0px), 8px); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); justify-content: center; }
+  #rainBook .rbStageWrap { width: min(94vw, 460px, calc(45dvh * .8)); aspect-ratio: 4 / 5; }
+  #rainBook .rbPanel { width: calc(100% - 6px); max-height: 33dvh; padding: 14px 18px 20px; border-radius: 20px; }
+  #rainBook .rbText { font-size: 17.5px; line-height: 1.86; letter-spacing: .035em; }
+  #rainBook .rbSpeaker { font-size: 13px; margin-bottom: 6px; }
+  #rainBook .rbHint { font-size: 10px; margin-top: 6px; }
+  #rainBook .rbChoices { width: calc(100% - 12px); }
+  #rainBook .rbChoice { min-height: 56px; padding: 11px 16px; gap: 12px; }
+  #rainBook .rbChoice b { font-size: 17px; }
+  #rainBook .rbLog { padding-left: 18px; padding-right: 18px; }
+  #rainBook .rbLogRow { font-size: 16px; line-height: 1.82; }
+  #rainBook .rbGem { font-size: 18px; top: -11px; }
+}
+@media (max-height: 620px) and (orientation: landscape) {
+  #rainBook .rbMain { gap: 8px; padding-top: calc(env(safe-area-inset-top, 0px) + 56px); }
+  #rainBook .rbStageWrap { width: min(64vw, 760px, calc(38dvh * 16 / 9)); }
+  #rainBook .rbPanel { max-height: 34dvh; padding: 11px 20px 14px; }
+  #rainBook .rbText { font-size: 16px; line-height: 1.75; }
+  #rainBook .rbSpeaker { margin-bottom: 4px; }
+  #rainBook .rbHint { margin-top: 4px; }
+  #rainBook .rbTop { height: calc(env(safe-area-inset-top, 0px) + 52px); }
+  #rainBook .rbRound { width: 40px; height: 40px; flex-basis: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #rainBook *, #rainBook *::before, #rainBook *::after { animation: none !important; transition: none !important; }
+}

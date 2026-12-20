@@ -1,5 +1,5 @@
-import { glyph } from './collection.js?v=20261219e'
-import { effects } from './sound.js?v=20261219e'
+﻿import { glyph } from './collection.js?v=21orbit4'
+import { effects } from './sound.js?v=21orbit4'
 
 const pad = n => String(n).padStart(2, '0')
 const full = id => window.artURL?.[id] || 'assets/' + id + '.webp'
@@ -32,7 +32,7 @@ const frame = '<svg class="skyFrame" viewBox="0 0 200 300" fill="none" stroke="c
   '<path d="M14 3H186L197 14V286L186 297H14L3 286V14ZM18 1L1 18M182 1l17 17M1 282l17 17M182 299l17-17" stroke-width=".5"/>' +
   '<g class="skyGlint" transform="translate(100 1) scale(.63)">' + smallStar + '</g></svg>'
 
-export function createExhibit({list, s, saved, toggle, openViewer, persist, isActive}) {
+export function createExhibit({list, s, saved, toggle, openViewer, persist, isActive, playStory, storyLabel}) {
   const total = list.length
   const reduced = () => s.still || matchMedia('(prefers-reduced-motion: reduce)').matches
   const root = document.createElement('section')
@@ -55,6 +55,7 @@ export function createExhibit({list, s, saved, toggle, openViewer, persist, isAc
     </div>
     <div class="skyDial" role="listbox" aria-label="转盘，左右滑动或按方向键切换卡面" aria-orientation="horizontal">${dialArt()}</div>
     <div class="skyActions">
+      <button type="button" class="skyStory" data-story="card2" hidden>${glyph('read')}<span>阅读故事</span></button>
       <button type="button" class="skyArt">${glyph('photo')}查看原画</button>
       <button type="button" class="skySave">${glyph('star')}<span></span></button>
       <button type="button" class="skyAuto" aria-label="自动轮播"></button>
@@ -62,6 +63,7 @@ export function createExhibit({list, s, saved, toggle, openViewer, persist, isAc
   const get = sel => root.querySelector(sel)
   const dial = get('.skyDial'), hero = get('.skyHero'), img = get('.skyHero img')
   const art = get('.skyArt'), save = get('.skySave'), play = get('.skyAuto')
+  const actions = get('.skyActions'), storyBtn = get('.skyStory')
   const [prev, next] = root.querySelectorAll('.skyTitleRow button')
   let index = Math.max(0, list.findIndex(p => p.id === s.exhibitCard))
   let phase = index, frameId = 0, timer = 0, drag = null, stopped = false
@@ -129,6 +131,14 @@ export function createExhibit({list, s, saved, toggle, openViewer, persist, isAc
     }
     save.setAttribute('aria-pressed',String(saved(p.id)))
     get('.skySave span').textContent = saved(p.id) ? '取消收藏' : '收藏'
+    const canStory = p.id === 'card2' && typeof playStory === 'function'
+    storyBtn.hidden = !canStory
+    actions.classList.toggle('hasStory', canStory)
+    if (canStory) {
+      const text = typeof storyLabel === 'function' ? storyLabel(p.id) : '阅读故事'
+      storyBtn.querySelector('span').textContent = text || '阅读故事'
+      storyBtn.setAttribute('aria-label', (text || '阅读故事') + '《' + p.title + '》')
+    }
     nodes.forEach((el,i) => {
       const item = list[i]
       el.tabIndex = i === index ? 0 : -1
@@ -179,6 +189,11 @@ export function createExhibit({list, s, saved, toggle, openViewer, persist, isAc
   hero.onclick = () => open(false)
   art.onclick = () => open(true)
   save.onclick = () => { autoplay(false); toggle(list[index].id); paint() }
+  storyBtn.onclick = () => {
+    if (list[index]?.id !== 'card2' || typeof playStory !== 'function') return
+    autoplay(false)
+    playStory('card2')
+  }
   root.onkeydown = e => {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || total < 2) return
     const to = {Home:0, End:total-1, ArrowLeft:index-1, ArrowRight:index+1, ArrowUp:index-1, ArrowDown:index+1}[e.key]

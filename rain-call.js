@@ -1,0 +1,440 @@
+﻿import { RAIN } from './rain-story-data.js?v=21orbit4'
+import { icon } from './icons.js?v=21orbit4'
+
+/* 卡2 次日视频来电。故事结束后回到书房自动弹出，复用游戏原生来电外壳 + 预设镜头。
+   未接听不发尾信；完整看到第 08 轮挂断才按“选择二”发一条短信。 */
+
+const BASE = 'assets/rain/'
+const AUDIO = BASE + 'audio/'
+const AVA = 'assets/avatars/tree-adult-1.webp'
+const wide = () => window.matchMedia('(orientation: landscape)').matches
+
+function artUrl(name, w = wide()) {
+  if (!name) return ''
+  if (name === 'card') return 'assets/card2.webp'
+  if (name === 'black') return ''
+  if (name === 'F01') return BASE + 'F01.webp'
+  if (['S01', 'S07', 'S08A', 'V03'].includes(name)) return BASE + name + (w ? 'H' : 'V') + '.webp'
+  return BASE + name + '.webp'
+}
+const parseArt = (text) => {
+  const p = String(text || '').trim().split(/\s+/)
+  return { land: p[0] || '', actor: p[1] || '' }
+}
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+const mmss = (ms) => {
+  const s = Math.max(0, Math.floor(ms / 1000))
+  return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0')
+}
+
+function makeAudio(musicOn = true) {
+  const ring = new Audio(AUDIO + 'ring.wav')
+  ring.loop = true
+  ring.volume = 0.42
+  const rain = new Audio(AUDIO + 'rain.wav')
+  rain.loop = true
+  rain.volume = 0.13
+  const bgm = new Audio(AUDIO + 'bgm-story.mp3')
+  bgm.loop = true
+  bgm.volume = 0.2
+  const pool = {}
+  let stopped = false
+  const tryPlay = (a) => {
+    try {
+      const p = a.play()
+      if (p && p.catch) p.catch(() => {})
+    } catch {}
+  }
+  const pause = (a) => {
+    try {
+      a.pause()
+    } catch {}
+  }
+  return {
+    start() {
+      stopped = false
+      if (musicOn) tryPlay(bgm)
+      tryPlay(rain)
+    },
+    ring() {
+      try {
+        ring.currentTime = 0
+      } catch {}
+      tryPlay(ring)
+    },
+    stopRing() {
+      pause(ring)
+      try {
+        ring.currentTime = 0
+      } catch {}
+    },
+    play(name) {
+      if (stopped || !name) return
+      if (!pool[name]) pool[name] = new Audio(AUDIO + name + '.wav')
+      const a = pool[name]
+      try {
+        a.currentTime = 0
+        a.volume = 0.58
+        const p = a.play()
+        if (p && p.catch) p.catch(() => {})
+      } catch {}
+    },
+    stop() {
+      stopped = true
+      pause(ring)
+      pause(rain)
+      pause(bgm)
+    },
+  }
+}
+
+function speakerHtml(line) {
+  const named = line.speaker === '树年' || line.speaker === '我'
+  return `<div class="rcLine"><div class="rcLineHead"${named ? '' : ' hidden'}><i>✧</i><b>${esc(line.speaker)}</b><span></span></div><p>${esc(line.text)}</p><span class="rcHint">轻触继续</span></div>`
+}
+
+/**
+ * 打开次日视频来电。
+ * mode: incoming（自动来电/未接回拨）| callback（回拨直接接通）| rewatch（回看直接接通）
+ */
+export function startRainCall({ s, persist, toast, onDone, mode = 'incoming' } = {}) {
+  const dialog = document.getElementById('story')
+  if (!dialog || dialog.open) return false
+  s.rainStory ??= {}
+  const audio = makeAudio(s.rainStory.music !== false)
+  const gameAudios = [...document.querySelectorAll('audio')]
+  const gamePlaying = gameAudios.map((a) => ({ a, playing: !a.paused }))
+  gameAudios.forEach((a) => {
+    try {
+      a.pause()
+    } catch {}
+  })
+
+  const state = {
+    mode: mode === 'incoming' ? 'incoming' : 'connected',
+    phase: 'pre',
+    rounds: [],
+    r: 0,
+    l: 0,
+    await: null,
+    choice1: null,
+    choice2: null,
+    startedAt: 0,
+    locked: false,
+    closed: false,
+    result: null,
+  }
+  const root = document.createElement('section')
+  let tick = 0
+
+  function clearRoot() {
+    root.className = 'nightCall rainCall'
+    root.replaceChildren()
+  }
+
+  function mount() {
+    dialog.setAttribute('aria-label', '树年的视频通话')
+    dialog.replaceChildren(root)
+  }
+
+  function closeDialog() {
+    dialog.onclick = null
+    dialog.onkeydown = null
+    dialog.oncancel = null
+    dialog.onclose = null
+    if (dialog.open) dialog.close()
+    dialog.replaceChildren()
+  }
+
+  function finish(result, { silent = false } = {}) {
+    if (state.closed) return
+    state.closed = true
+    clearInterval(tick)
+    if (result !== 'completed') audio.play('hang')
+    audio.stop()
+    if (result === 'completed') {
+      s.rainStory.videoDone = true
+      s.rainStory.videoTried = true
+      s.rainStory.videoStatus = 'connected'
+      s.rainStory.videoChoice1 = state.choice1
+      s.rainStory.videoChoice2 = state.choice2
+      s.rainStory.tail = state.choice2 === 'B' ? 'old' : 'big'
+    } else if (result === 'interrupted') {
+      s.rainStory.videoTried = true
+      s.rainStory.videoStatus = 'interrupted'
+    } else if (result === 'missed') {
+      s.rainStory.videoTried = true
+      s.rainStory.videoStatus = 'missed'
+    }
+    // 记录有变化（尾信或未接/挂断记录）→ 手机短信红点。
+    s.rainStory.smsUnread = true
+    s.rainStory.lastCallResult = result
+    persist?.()
+    closeDialog()
+    gamePlaying.forEach(({ a, playing }) => {
+      if (playing) {
+        try {
+          a.play().catch(() => {})
+        } catch {}
+      }
+    })
+    state.result = result
+    if (!silent) {
+      if (result === 'completed') toast?.('视频挂断了。树年发来一条短信。')
+      else if (result === 'missed') toast?.('未接听树年的视频。可以在短信里回拨。')
+      else if (result === 'interrupted') toast?.('视频已挂断，没有新短信。')
+    }
+    onDone?.({ result, tail: result === 'completed' ? s.rainStory.tail : null })
+  }
+
+  function timerHtml() {
+    return `<span class="rcTime" data-start="${state.startedAt || Date.now()}">00:00</span>`
+  }
+  function refreshTime() {
+    const el = root.querySelector('.rcTime')
+    if (el) el.textContent = mmss(Date.now() - Number(el.dataset.start || Date.now()))
+  }
+  function startTimer() {
+    state.startedAt = Date.now()
+    clearInterval(tick)
+    tick = setInterval(refreshTime, 500)
+  }
+
+  /* ---------- 来电 ---------- */
+  function renderIncoming() {
+    clearRoot()
+    root.className = 'nightCall incoming rainCall'
+    root.innerHTML = `
+      <div class="callImage"></div><div class="callShade"></div>
+      <div class="callIdentity">
+        <div class="faceHalo"><div class="callerFace"></div></div>
+        <h2>树年</h2>
+        <div class="ringLabel"><i></i>邀请你视频通话<i></i></div>
+      </div>
+      <div class="ringControls">
+        <button type="button" class="decline" data-rc="decline"><span>${icon('call')}</span>暂不接听</button>
+        <button type="button" class="pick" data-rc="pick"><span>${icon('call')}</span>接听</button>
+      </div>`
+    mount()
+    root.querySelector('[data-rc="decline"]').onclick = () => finish('missed')
+    root.querySelector('[data-rc="pick"]').onclick = () => connect()
+    requestAnimationFrame(() => root.querySelector('[data-rc="pick"]')?.focus({ preventScroll: true }))
+  }
+
+  /* ---------- 接通 ---------- */
+  async function connect() {
+    if (state.closed) return
+    audio.stopRing()
+    audio.play('accept')
+    state.mode = 'connected'
+    state.phase = 'pre'
+    state.rounds = RAIN.video.pre
+    state.r = 0
+    state.l = 0
+    state.await = null
+    state.choice1 = null
+    state.choice2 = null
+    s.rainStory.videoTried = true
+    s.rainStory.videoStatus = 'connected'
+    persist?.()
+    startTimer()
+    await fadeThen(() => renderRound())
+  }
+
+  function fadeThrough() {
+    let f = root.querySelector('.rcFade')
+    if (!f) {
+      f = document.createElement('div')
+      f.className = 'rcFade'
+      root.append(f)
+    }
+    f.classList.add('on')
+  }
+  async function fadeThen(action, { out = 280, hold = 60, inn = 300 } = {}) {
+    if (state.closed) return
+    state.locked = true
+    fadeThrough()
+    await sleep(out)
+    if (state.closed) return
+    action?.()
+    await sleep(hold)
+    if (state.closed) return
+    root.querySelector('.rcFade')?.classList.remove('on')
+    await sleep(inn)
+    state.locked = false
+  }
+
+  function pipFor(round) {
+    if (!round || round.art === 'black') return null
+    if (round.art === 'B06') return { name: 'TV02', label: '树年' }
+    return { name: 'B06', label: '我' }
+  }
+
+  function currentRound() {
+    return state.rounds[state.r]
+  }
+  function currentLine() {
+    const round = currentRound()
+    return round?.lines[state.l]
+  }
+
+  function renderRound() {
+    const round = currentRound()
+    if (!round) return
+    const art = round.art || 'black'
+    const { land: b, actor: a } = parseArt(art)
+    const pip = pipFor(round)
+    const line = currentLine()
+    root.className = 'nightCall rainCall connected' + (art === 'black' ? ' isBlack' : '')
+    root.dataset.bg = b || ''
+    root.innerHTML = `
+      <div class="rcStage">
+        <img class="rcLand" src="${artUrl(b)}" alt="">
+        ${a ? `<img class="rcActor" src="${artUrl(a)}" alt="">` : ''}
+        <div class="rcShade"></div>
+        <div class="rcRain" aria-hidden="true"></div>
+      </div>
+      <div class="rcTop">
+        <button type="button" class="rcRound" data-rc="hang" aria-label="挂断">‹</button>
+        <div class="rcCallWho"><b>树年</b><small>视频通话</small></div>
+        ${timerHtml()}
+        <button type="button" class="rcHang" data-rc="hang" aria-label="挂断视频">挂断</button>
+      </div>
+      ${pip ? `<div class="rcPip"><img src="${artUrl(pip.name)}" alt=""><span>${esc(pip.label)}</span></div>` : ''}
+      <div class="rcBottom">${
+        state.await
+          ? `<div class="rcChoices">${(state.await === 'c1' ? RAIN.video.choice1 : RAIN.video.choice2)
+              .map((o, i) => `<button type="button" class="rcChoice" data-rc="choice" data-key="${esc(o.key)}"><span>${i === 0 ? 'A' : 'B'}</span><b>${esc(o.label)}</b></button>`)
+              .join('')}<small>选一个</small></div>`
+          : line
+            ? speakerHtml(line)
+            : ''
+      }</div>
+      <div class="rcFade"></div>`
+    root.querySelectorAll('[data-rc="hang"]').forEach((b) => (b.onclick = () => finish('interrupted')))
+    root.querySelectorAll('[data-rc="choice"]').forEach((b) => (b.onclick = (e) => {
+      e.stopPropagation()
+      choose(b.dataset.key)
+    }))
+    refreshTime()
+    if (state.await) requestAnimationFrame(() => root.querySelector('.rcChoice')?.focus({ preventScroll: true }))
+    else root.focus?.({ preventScroll: true })
+  }
+
+  function renderLineOnly() {
+    const line = currentLine()
+    const bottom = root.querySelector('.rcBottom')
+    if (!bottom || !line) return
+    bottom.innerHTML = speakerHtml(line)
+    root.querySelector('.rcFade')?.classList.remove('on')
+  }
+
+  function advance() {
+    if (state.closed || state.locked || state.mode !== 'connected' || state.await) return
+    const round = currentRound()
+    if (!round) return
+    if (state.l < round.lines.length - 1) {
+      state.l++
+      audio.play('tap')
+      renderLineOnly()
+      return
+    }
+    if (state.r < state.rounds.length - 1) {
+      audio.play('page')
+      fadeThen(() => {
+        state.r++
+        state.l = 0
+        renderRound()
+      })
+      return
+    }
+    roundsEnd()
+  }
+
+  function roundsEnd() {
+    if (state.phase === 'pre') {
+      state.await = 'c1'
+      audio.play('star')
+      renderRound()
+    } else if (state.phase === 'b1') {
+      state.await = 'c2'
+      audio.play('star')
+      renderRound()
+    } else {
+      finish('completed')
+    }
+  }
+
+  function choose(key) {
+    if (state.closed || state.locked || !state.await) return
+    if (state.await === 'c1') {
+      const branch = RAIN.video.choice1.find((b) => b.key === key) || RAIN.video.choice1[0]
+      state.choice1 = branch.key
+      state.rounds = [
+        ...branch.rounds.map((r) => ({ ...r, art: r.art || branch.art, pip: r.pip || branch.pip })),
+        ...RAIN.video.mid,
+      ]
+      state.phase = 'b1'
+    } else {
+      const branch = RAIN.video.choice2.find((b) => b.key === key) || RAIN.video.choice2[0]
+      state.choice2 = branch.key
+      state.rounds = [...branch.rounds.map((r) => ({ ...r, art: r.art || branch.art })), ...RAIN.video.end]
+      state.phase = 'b2'
+    }
+    state.r = 0
+    state.l = 0
+    state.await = null
+    audio.play('star')
+    fadeThen(() => renderRound())
+  }
+
+  const onDialogClick = (e) => {
+    if (e.target.closest?.('[data-rc]')) return
+    if (state.mode === 'connected') advance()
+  }
+  const onDialogKey = (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      finish(state.mode === 'incoming' ? 'missed' : 'interrupted')
+      return
+    }
+    if (e.target.closest?.('button,input,textarea,select,a')) return
+    if (['ArrowRight', ' ', 'Enter'].includes(e.key)) {
+      e.preventDefault()
+      advance()
+    }
+  }
+  dialog.onclick = onDialogClick
+  dialog.onkeydown = onDialogKey
+  const onCancel = (e) => {
+    e.preventDefault()
+    if (state.mode === 'incoming') finish('missed')
+    else finish('interrupted')
+  }
+  const onClose = () => {
+    if (!state.closed) finish(state.mode === 'incoming' ? 'missed' : 'interrupted', { silent: true })
+  }
+  dialog.oncancel = onCancel
+  dialog.onclose = onClose
+  dialog.onkeydown = null
+
+  audio.start()
+  if (state.mode === 'incoming') {
+    audio.ring()
+    s.rainStory.videoTried = true
+    s.rainStory.videoStatus = 'missed'
+    persist?.()
+    renderIncoming()
+    dialog.showModal()
+  } else {
+    s.rainStory.videoTried = true
+    s.rainStory.videoStatus = 'connected'
+    persist?.()
+    root.className = 'nightCall rainCall connected'
+    dialog.replaceChildren(root)
+    dialog.showModal()
+    connect()
+  }
+  return true
+}

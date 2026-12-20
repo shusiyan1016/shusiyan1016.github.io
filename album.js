@@ -1,13 +1,29 @@
-import { ribbon, labeled, decorate, saveAppearance, pagination, albumStrip, toggleRow, glyph } from './collection.js?v=20261219e'
-import {icon} from './icons.js?v=20261219e'
-import { effects } from './sound.js?v=20261219e'
-import { inspectCard } from './foil.js?v=20261219e'
-import { pauseReply } from './intent.js?v=20261219e'
-import { adjust, privateTopic } from './core.js?v=20261219e'
-import { respond } from './persona.js?v=20261219e'
-import { storyInfo } from './story.js?v=21orbit1'
-import { createExhibit } from './exhibit.js?v=21orbit1'
-import { createArchive } from './archive.js?v=21orbit1'
+﻿import { ribbon, labeled, decorate, saveAppearance, pagination, albumStrip, toggleRow, glyph } from './collection.js?v=21orbit4'
+import {icon} from './icons.js?v=21orbit4'
+import { effects } from './sound.js?v=21orbit4'
+import { inspectCard } from './foil.js?v=21orbit4'
+import { pauseReply } from './intent.js?v=21orbit4'
+import { adjust, privateTopic } from './core.js?v=21orbit4'
+import { respond } from './persona.js?v=21orbit4'
+import { storyInfo } from './story.js?v=21orbit4'
+import { createExhibit } from './exhibit.js?v=21orbit4'
+import { createArchive } from './archive.js?v=21orbit4'
+import { openRainReader } from './rain-story.js?v=21orbit4'
+import { startRainCall } from './rain-call.js?v=21orbit4'
+import { renderRainSms } from './rain-phone.js?v=21orbit4'
+import { RAIN } from './rain-story-data.js?v=21orbit4'
+
+// 卡2 的朋友圈动态：试玩版用 F01 +「两条小鱼~」+ 第二组评论；只放朋友圈，不占相册。
+const RAIN_MOMENT = {
+  id: 'rain',
+  title: '两条小鱼~',
+  text: '两条小鱼~',
+  reply: '在玻璃外面。',
+  alt: RAIN.moments.alt,
+  form: 'adult',
+  src: 'assets/rain/F01.webp',
+  at: 0,
+}
 
 const photographs = [
   [
@@ -89,7 +105,7 @@ const button = (t, fn, cls = '') => {
 }
 const pic = (p, cls = '') => {
   const im = make('img', cls)
-  im.src = window.artURL?.[p.id] || 'assets/' + p.id + '.webp'
+  im.src = p.src || window.artURL?.[p.id] || 'assets/' + p.id + '.webp'
   im.alt = p.alt || p.title
   im.loading = 'lazy'
   return im
@@ -130,6 +146,9 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
   s.discussion ??= []
   s.since ??= Date.now() - 12 * 60000
   s.likes ??= []
+  s.diary ??= []
+  s.mem ??= []
+  s.rainStory ??= {}
   let category = '全部',
     tab = '卡面',
     sheet = 0,
@@ -137,6 +156,12 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
   const content = $('content')
   const photosFor = () =>
     photographs.filter((p) => p.form === 'both' || (!s.young && p.form === 'adult') || (s.young && p.form !== 'adult'))
+  // 朋友圈动态：卡2 解锁后把 F01 那条排在最前；相册仍只放原来的照片。
+  const feedFor = () => {
+    const base = photosFor()
+    if (s.young || !(s.rainStory?.momentsUnlocked || s.rainStory?.moments)) return base
+    return [{ ...RAIN_MOMENT, at: s.rainStory.momentAt || s.rainStory.at || Date.now() }, ...base]
+  }
   const saved = (id) => s.savedArt.includes(id)
   const toggle = (id) => {
     effects.play(saved(id)?'tap':'star')
@@ -149,10 +174,20 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
   const isPage = (name) => $('panel').open && $('panel').dataset.view === name
   function badge() {
     const count = unread().length
+    const rainSms = !!s.rainStory?.smsUnread
+    const rainMoments = !!s.rainStory?.momentsUnread
     $('badge').textContent = String(count)
     $('badge').hidden = !count
-    $('history').classList.toggle('unread',!!count)
-    $('messageNav').querySelector('[data-target=朋友圈]')?.classList.toggle('unread',!!count)
+    $('history').classList.toggle('unread', !!count || rainSms || rainMoments)
+    for (const nav of [$('messageNav'), $('socialNav')]) {
+      if (!nav) continue
+      nav.querySelector('[data-target=朋友圈]')?.classList.toggle('unread', !!count || rainMoments)
+      nav.querySelector('[data-target=短信]')?.classList.toggle('unread', rainSms)
+    }
+    document.querySelectorAll('[data-target=短信]').forEach((b) => {
+      b.hidden = !s.rainStory?.smsUnlocked
+    })
+    $('feed')?.classList.toggle('fresh', rainMoments)
     $('inbox').classList.toggle('red', !!count)
   }
   const still = () => s.still || matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -166,6 +201,119 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
   // 从大图返回时同步转盘位置与收藏状态。
   story.addEventListener('close', () => exhibitHandle?.refresh())
   viewer.addEventListener('close', () => exhibitHandle?.refresh())
+
+  /* ---------- 卡2《一把伞的距离》：入口、回响、短信、朋友圈、自动来电 ---------- */
+  let autoCallTimer = 0
+  function storyLabel(id) {
+    if (id !== 'card2') return ''
+    return s.rainStory?.read ? '重温故事' : '阅读故事'
+  }
+  function seedRainMoment() {
+    s.discussion ??= []
+    const comments = RAIN.moments.comments || []
+    const pairs = []
+    for (let i = 0; i < comments.length - 1; i++) {
+      if (comments[i].from === '我' && comments[i + 1].from === '树年') {
+        pairs.push({ t: comments[i].text, answer: comments[i + 1].text })
+        i++
+      }
+    }
+    const existing = new Set(s.discussion.filter((c) => c.id === 'rain').map((c) => c.t))
+    let added = false
+    pairs.forEach((c, i) => {
+      if (existing.has(c.t)) return
+      s.discussion.push({
+        id: 'rain',
+        form: false,
+        t: c.t,
+        answer: c.answer,
+        at: Date.now() + i,
+        seen: true,
+        source: '一把伞的距离',
+      })
+      added = true
+    })
+    if (added) persist?.()
+  }
+  function recordRainEcho() {
+    const echo = s.rainStory?.echoText
+    if (!echo || s.rainStory.echoRecorded) return
+    s.rainStory.echoRecorded = true
+    s.diary ??= []
+    s.mem ??= []
+    const text = '故事回响 · 《一把伞的距离》' + echo
+    if (!s.diary.some((d) => d.text === text)) {
+      s.diary = [{ at: Date.now(), young: false, emotion: '开心', text }, ...s.diary].slice(0, 50)
+    }
+    if (!s.mem.some((m) => m.value === echo)) {
+      s.mem = [{ kind: '一起做过', value: echo, shared: false, at: Date.now(), card: 'card2' }, ...s.mem].slice(0, 30)
+    }
+  }
+  function afterRainCall(result) {
+    badge()
+    persist?.()
+    if (result === 'completed' && s.rainStory.tail) s.rainStory.smsUnread = true
+    if (result === 'completed') badge()
+  }
+  function startRainCallFlow(mode = 'incoming') {
+    if (autoCallTimer) {
+      clearTimeout(autoCallTimer)
+      autoCallTimer = 0
+    }
+    if ($('panel').open) $('panel').close()
+    if ($('phone').open) $('phone').close()
+    if (document.getElementById('intro')?.open || story.open) return
+    startRainCall({ s, persist, toast, mode, onDone: afterRainCall })
+  }
+  function openRainStory() {
+    if (s.young) {
+      const ok = formTo?.(false, { speak: false, keepMood: true })
+      if (!ok) {
+        toast('等这一下结束，再进故事。')
+        return
+      }
+    }
+    openRainReader({
+      s,
+      persist,
+      onFinish: ({ finished }) => {
+        exhibitHandle?.refresh()
+        if (!finished) return
+        s.rainStory.smsUnlocked = true
+        s.rainStory.momentsUnlocked = true
+        s.rainStory.moments = true
+        s.rainStory.momentAt ||= Date.now()
+        s.rainStory.smsUnread = true
+        s.rainStory.momentsUnread = true
+        seedRainMoment()
+        recordRainEcho()
+        persist()
+        if ($('panel').open) $('panel').close()
+        if ($('phone').open) $('phone').close()
+        badge()
+        // 故事读完 → 回到书房 → 自动弹出树年的视频来电。
+        if (!s.rainStory.autoCallDone && !s.rainStory.videoDone) {
+          s.rainStory.autoCallDone = true
+          persist()
+          autoCallTimer = setTimeout(() => {
+            autoCallTimer = 0
+            if (document.getElementById('intro')?.open || story.open) return
+            startRainCallFlow('incoming')
+          }, 1500)
+        }
+      },
+    })
+  }
+  function sms() {
+    content.replaceChildren()
+    content.scrollTop = 0
+    if (!s.rainStory?.smsUnlocked) {
+      content.append(make('p', 'blankReplies', '还没有短信。'))
+      return
+    }
+    content.append(renderRainSms({ s, onCall: (kind) => startRainCallFlow(kind === 'rewatch' ? 'rewatch' : 'callback') }))
+  }
+
   function display(list, index, plain = viewer.open && !!viewer.querySelector('.framed.plain')) {
     const focusClass = viewer.contains(document.activeElement) ? document.activeElement.className : ''
     series = list
@@ -223,6 +371,14 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
     desc.append(make('strong', '', p.title), make('p', '', p.text))
     if (i >= 0) {
       desc.prepend(make('small', 'origin', p.origin))
+      if (p.id === 'card2') {
+        const storyLink = button(storyLabel(p.id) + '  ·  ' + p.title + '  ›', () => {
+          viewer.close()
+          openRainStory()
+        }, 'rainStoryLink')
+        storyLink.setAttribute('aria-label', storyLabel(p.id) + '《' + p.title + '》')
+        desc.append(storyLink)
+      }
     }
     foot.append(desc, save)
     if (i >= 0) {
@@ -392,6 +548,8 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
         saved,
         toggle,
         openViewer: (index, plain) => display(show, index, plain),
+        playStory: () => openRainStory(),
+        storyLabel,
         persist,
         isActive: () => isPage('图鉴'),
       })
@@ -564,7 +722,7 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
     const likes=s.likes.map(id=>({id,like:true,seen:true,answer:'你赞了树年的朋友圈'}))
     const data=replyFilter===2?likes:replyFilter===1?inbox().reverse():[...inbox().reverse(),...likes]
     if (!data.length)content.append(make('p','blankReplies',replyFilter===2?'你赞过的动态会收在这里。':'在朋友圈留下评论，他的回复会出现在这里。'))
-    const visiblePhotos = photosFor()
+    const visiblePhotos = feedFor()
     for (const c of data) {
       const p = visiblePhotos.find((p) => p.id === c.id)
       if (!p) continue
@@ -599,7 +757,7 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
       ['银' + '杏书签']: 'room',
       蓝色铅笔: 'book',
     }
-    const visible = photosFor()
+    const visible = feedFor()
     const ordered = visible
       .map((p) => {
         const gift = gifts.find((g) => keys[g.name] === p.id)
@@ -753,5 +911,5 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
     c.error ||= '上次回复未完成，评论已保留'
   }
   badge()
-  return {feed,photos,gallery,notifications,badge}
+  return {feed,photos,gallery,notifications,badge,sms}
 }

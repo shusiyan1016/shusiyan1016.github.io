@@ -147,7 +147,7 @@ export function socialUI($) {
  for (const [key,id] of Object.entries(icons)) $(key).innerHTML=socialIcon(id)
  $('phoneInput').placeholder='和树年说点什么…'
  $('feed').querySelector('span').innerHTML=socialIcon('leaf')
- const navIcons=['chat','call','leaf','album','user']
+ const navIcons=['chat','reply','call','leaf','album','user']
  Array.from($('socialNav').children).forEach((b,i)=>{
    b.querySelector('svg').outerHTML=socialIcon(navIcons[i])
    $('messageNav').children[i].querySelector('svg').outerHTML=socialIcon(navIcons[i])
@@ -155,7 +155,7 @@ export function socialUI($) {
  stickerShelf($)
  $('expandTools').ariaExpanded=String(!$('tools').hidden)
  new MutationObserver(()=>$('expandTools').ariaExpanded=String(!$('tools').hidden)).observe($('tools'),{attributes:true,attributeFilter:['hidden']})
- const views=['朋友圈','互动消息','通话','手机设置','相册']
+ const views=['朋友圈','互动消息','通话','手机设置','相册','短信']
  const refresh=()=>{
    panel.classList.toggle('peachPage',views.includes(panel.dataset.view))
    if(!panel.classList.contains('peachPage'))return
