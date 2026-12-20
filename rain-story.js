@@ -1,4 +1,4 @@
-﻿import { RAIN } from './rain-story-data.js?v=21orbit12'
+﻿import { RAIN } from './rain-story-data.js?v=21orbit13'
 
 /* 《一把伞的距离》阅读器（卡2）。只负责故事本身：
    - 对白磨砂框 / 星夜金边场景 / 分支选项 / 记录回看
@@ -69,10 +69,10 @@ function preloadRainAssets() {
 function createAudio(s, persist) {
   const bgm = new Audio(AUDIO + 'bgm-story.mp3')
   bgm.loop = true
-  bgm.volume = 0.3
+  bgm.volume = 0.42
   const rain = new Audio(AUDIO + 'rain.mp3')
   rain.loop = true
-  rain.volume = 0.16
+  rain.volume = 0.2
   const pool = {}
   let musicOn = s.rainStory?.music !== false
   let stopped = false
@@ -140,6 +140,9 @@ export function openRainReader({ s, persist, onFinish, music } = {}) {
   s.stories ??= {}
   const old = document.getElementById('rainBook')
   if (old) old.remove()
+  // 每次打开故事都默认有音乐（之前的静音可能来自旧版“两段音乐”时的误关）。
+  // 进入后仍可用右上角「音乐 / 静音」临时关闭。
+  s.rainStory.music = true
   const audio = createAudio(s, persist)
   music?.suspend?.()
   const gameAudios = [...document.querySelectorAll(music?.suspend ? 'audio:not(#themeMusic)' : 'audio')]

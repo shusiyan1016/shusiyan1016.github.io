@@ -1,5 +1,5 @@
-﻿import { glyph } from './collection.js?v=21orbit12'
-import { give, gifts } from './daily.js?v=21orbit12'
+﻿import { glyph } from './collection.js?v=21orbit13'
+import { give, gifts } from './daily.js?v=21orbit13'
 export function wrapGifts(s, { $, stage, receive, persist, toast }) {
   const tray = $('giftTray'),
     game = $('game'),

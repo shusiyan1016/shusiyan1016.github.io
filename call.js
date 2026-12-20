@@ -1,8 +1,8 @@
-﻿import { icon } from './icons.js?v=21orbit12'
-import { effects } from './sound.js?v=21orbit12'
-import { links, readLine, deepReply } from './links.js?v=21orbit12'
-import { createVoice } from './voice.js?v=21orbit12'
-import { treeName } from './contact.js?v=21orbit12'
+﻿import { icon } from './icons.js?v=21orbit13'
+import { effects } from './sound.js?v=21orbit13'
+import { links, readLine, deepReply } from './links.js?v=21orbit13'
+import { createVoice } from './voice.js?v=21orbit13'
+import { treeName } from './contact.js?v=21orbit13'
 
 const background=typeof Image==='undefined'?null:new Image()
 if(background)background.src='assets/solarium.webp'
