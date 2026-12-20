@@ -1,23 +1,23 @@
-﻿import {makeRoom} from './room.js?v=21orbit11'
-import { connectPanel } from './connect.js?v=21orbit11'
-import { roomSettings,paperSettings,profilePage,paperNotes,callLog } from './letter.js?v=21orbit11'
-import { soundtrack } from './music.js?v=21orbit11'
-import { answerBear } from './bears.js?v=21orbit11'
-import { links, relayHosted } from './links.js?v=21orbit11'
-import { effects } from './sound.js?v=21orbit11'
-import { incoming } from './call.js?v=21orbit11'
-import { wrapGifts } from './gifting.js?v=21orbit11'
-import { createAlbum } from './album.js?v=21orbit11'
-import { createStage } from './stage.js?v=21orbit11'
-import { makeChat, profile } from './chat.js?v=21orbit11'
-import { createContact } from './contact.js?v=21orbit11'
-import { createVoice } from './voice.js?v=21orbit11'
-import { activityFor, tick, conversation } from './life.js?v=21orbit11'
-import { icon } from './icons.js?v=21orbit11'
-import { fresh, adjust, emotions, visible, prepare, recall } from './core.js?v=21orbit11'
-import { save, listProfiles, loadProfile, newProfile, deleteProfile, clearProfile } from './storage.js?v=21orbit11'
-import { respond } from './persona.js?v=21orbit11'
-import { createDaily } from './daily.js?v=21orbit11'
+﻿import {makeRoom} from './room.js?v=21orbit12'
+import { connectPanel } from './connect.js?v=21orbit12'
+import { roomSettings,paperSettings,profilePage,paperNotes,callLog } from './letter.js?v=21orbit12'
+import { soundtrack } from './music.js?v=21orbit12'
+import { answerBear } from './bears.js?v=21orbit12'
+import { links, relayHosted } from './links.js?v=21orbit12'
+import { effects } from './sound.js?v=21orbit12'
+import { incoming } from './call.js?v=21orbit12'
+import { wrapGifts } from './gifting.js?v=21orbit12'
+import { createAlbum } from './album.js?v=21orbit12'
+import { createStage } from './stage.js?v=21orbit12'
+import { makeChat, profile } from './chat.js?v=21orbit12'
+import { createContact } from './contact.js?v=21orbit12'
+import { createVoice } from './voice.js?v=21orbit12'
+import { activityFor, tick, conversation } from './life.js?v=21orbit12'
+import { icon } from './icons.js?v=21orbit12'
+import { fresh, adjust, emotions, visible, prepare, recall } from './core.js?v=21orbit12'
+import { save, listProfiles, loadProfile, newProfile, deleteProfile, clearProfile } from './storage.js?v=21orbit12'
+import { respond } from './persona.js?v=21orbit12'
+import { createDaily } from './daily.js?v=21orbit12'
 const $ = (id) => document.getElementById(id)
 const stats = [
   ['好感', 'heart', '#d88487'],
@@ -1041,6 +1041,24 @@ setTimeout(() => {
       a.preload = 'auto'
       a.load()
       audioPrewarm.push(a)
+    } catch {}
+  }
+  // 卡2 的分镜图与视频镜头也提前缓存，避免点进故事后出现“只有字没有画面”。
+  for (const src of [
+    'assets/rain/B01.webp', 'assets/rain/B02.webp', 'assets/rain/B03.webp',
+    'assets/rain/B04.webp', 'assets/rain/B05.webp', 'assets/rain/B06.webp',
+    'assets/rain/T01.webp', 'assets/rain/T03.webp', 'assets/rain/T07.webp',
+    'assets/rain/T08.webp', 'assets/rain/T10.webp', 'assets/rain/T11.webp',
+    'assets/rain/S01H.webp', 'assets/rain/S01V.webp', 'assets/rain/S07H.webp',
+    'assets/rain/S07V.webp', 'assets/rain/S08AH.webp', 'assets/rain/S08AV.webp',
+    'assets/rain/F01.webp', 'assets/rain/TV02.webp', 'assets/rain/TVA.webp',
+    'assets/rain/TVB.webp', 'assets/rain/V03V.webp', 'assets/card2.webp',
+  ]) {
+    try {
+      const img = new Image()
+      img.decoding = 'async'
+      img.src = src
+      audioPrewarm.push(img)
     } catch {}
   }
 }, 1500)

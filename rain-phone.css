@@ -104,21 +104,38 @@ dialog#viewer[open]:has(.rainStoryLink) .viewerFoot { padding-bottom: calc(env(s
   width: 7px; height: 7px; border-radius: 50%; background: #d5675f; border: 1px solid #ffe9cf;
 }
 
-/* 朋友圈卡2动态：玩家自己点选的回复（点了才出现“我”的评论，树年过一会儿才回） */
-.rainReplyOptions {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
-  margin: 8px 0 2px; padding: 0 2px;
+/* 朋友圈卡2回复：点评论气泡才展开；一次只出一条，等树年回完再出下一条。
+   全宽选项行 + 顶部小标题，参考恋与深空的对话选择面板。 */
+.rainReplyPanel {
+  margin: 9px 0 2px; padding: 9px 10px 10px;
+  border-radius: 18px; background: rgba(255, 250, 243, .86);
+  border: 1px solid rgba(228, 196, 166, .62);
+  box-shadow: 0 4px 16px rgba(125, 76, 52, .07);
 }
-.rainReplyLabel { font-size: 12px; letter-spacing: .04em; color: #a37a5e; }
-.rainReplyOption {
-  min-height: 34px; padding: 0 13px; border-radius: 99px;
-  background: #fff6ea; border: 1px solid #efd8c2; color: #7d4b2b;
-  font: 13px/1.35 var(--title); letter-spacing: .02em;
-  box-shadow: 0 2px 7px rgba(110, 67, 42, .06);
+.rainReplyHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 4px 7px; }
+.rainReplyTitle { font: 500 12px/1.4 var(--title); letter-spacing: .14em; color: #a37a5e; }
+.rainReplyClose {
+  width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%;
+  background: rgba(255, 255, 255, .7); color: #b08a6d; font-size: 17px; line-height: 1;
 }
-.rainReplyOption:hover { background: #fffaf3; border-color: #e4c5a6; }
-.rainReplyOption:active { transform: scale(.98); }
+.rainReplyClose:hover { background: #fff; color: #8e5d3c; }
+.rainReplyChoice {
+  width: 100%; min-height: 52px; display: flex; align-items: center; gap: 11px;
+  padding: 10px 13px; border-radius: 15px; text-align: left;
+  background: linear-gradient(135deg, #fffefb, #fff8f1);
+  border: 1px solid #f0ddcb; color: #57331e;
+  box-shadow: 0 5px 16px rgba(112, 68, 42, .08);
+  transition: transform .16s, box-shadow .16s, background .16s;
+}
+.rainReplyChoice:hover { transform: translateY(-1px); background: #fff; box-shadow: 0 8px 22px rgba(112, 68, 42, .13); }
+.rainReplyChoice:active { transform: scale(.99); }
+.rainReplyIcon {
+  width: 30px; height: 30px; flex: 0 0 30px; display: grid; place-items: center; border-radius: 50%;
+  background: linear-gradient(145deg, #f9e8d8, #f3d6bd); color: #a05d2e; font-size: 14px;
+}
+.rainReplyText { flex: 1; min-width: 0; font: 400 15px/1.5 var(--title); letter-spacing: .02em; color: #57331e; }
+.rainReplyArrow { flex: none; color: #bb9478; font: 400 22px/1 Georgia, serif; }
 @media (max-width: 520px) {
-  .rainReplyOptions { margin-left: 0; }
-  .rainReplyOption { font-size: 12.5px; }
+  .rainReplyPanel { margin-left: 0; padding: 8px 8px 9px; }
+  .rainReplyText { font-size: 14.5px; }
 }

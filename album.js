@@ -1,17 +1,17 @@
-﻿import { ribbon, labeled, decorate, saveAppearance, pagination, albumStrip, toggleRow, glyph } from './collection.js?v=21orbit11'
-import {icon} from './icons.js?v=21orbit11'
-import { effects } from './sound.js?v=21orbit11'
-import { inspectCard } from './foil.js?v=21orbit11'
-import { pauseReply } from './intent.js?v=21orbit11'
-import { adjust, privateTopic } from './core.js?v=21orbit11'
-import { respond } from './persona.js?v=21orbit11'
-import { storyInfo } from './story.js?v=21orbit11'
-import { createExhibit } from './exhibit.js?v=21orbit11'
-import { createArchive } from './archive.js?v=21orbit11'
-import { openRainReader } from './rain-story.js?v=21orbit11'
-import { startRainCall } from './rain-call.js?v=21orbit11'
-import { rainSmsGroups, rainCallCard } from './rain-phone.js?v=21orbit11'
-import { RAIN } from './rain-story-data.js?v=21orbit11'
+﻿import { ribbon, labeled, decorate, saveAppearance, pagination, albumStrip, toggleRow, glyph } from './collection.js?v=21orbit12'
+import {icon} from './icons.js?v=21orbit12'
+import { effects } from './sound.js?v=21orbit12'
+import { inspectCard } from './foil.js?v=21orbit12'
+import { pauseReply } from './intent.js?v=21orbit12'
+import { adjust, privateTopic } from './core.js?v=21orbit12'
+import { respond } from './persona.js?v=21orbit12'
+import { storyInfo } from './story.js?v=21orbit12'
+import { createExhibit } from './exhibit.js?v=21orbit12'
+import { createArchive } from './archive.js?v=21orbit12'
+import { openRainReader } from './rain-story.js?v=21orbit12'
+import { startRainCall } from './rain-call.js?v=21orbit12'
+import { rainSmsGroups, rainCallCard } from './rain-phone.js?v=21orbit12'
+import { RAIN } from './rain-story-data.js?v=21orbit12'
 
 // 卡2 的朋友圈动态：试玩版用 F01 +「两条小鱼~」+ 第二组评论；只放朋友圈，不占相册。
 const RAIN_MOMENT = {
@@ -684,6 +684,8 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
   // Keep partial text in memory only. Each visible row owns one cancellable request.
   const pending=new Map()
   const drafts=new Map()
+  // 卡2 朋友圈的回复选项：只有点了评论气泡才展开，而且一次只给一条。
+  const rainReplyOpen = new Set()
   function refreshReply(p,c){
     const row=$('r'+c.at)
     if(row)row.replaceWith(replyRow(p,c))
@@ -730,7 +732,11 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
     }finally{
       pending.delete(c)
       if(s.discussion.includes(c)){
-        persist();notice();refreshReply(p,c)
+        persist();notice();
+        // 卡2：树年回完这一条后重绘评论区，让下一条回复选项按顺序出现。
+        const box = rain ? document.getElementById('remarks'+p.id) : null
+        if(box && isPage('朋友圈')) drawComments(box,p)
+        else refreshReply(p,c)
         if(owns(c)&&isPage('互动消息'))notifications()
       }
     }
@@ -766,6 +772,14 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
     box.elements.words.focus()
     box.scrollIntoView({ block: 'nearest' })
   }
+  // 点评论气泡/“评论”后，才展开卡2的回复选项（并照常打开输入框）。
+  function startComment(p, box) {
+    if (p.id === 'rain') {
+      rainReplyOpen.add(p.id)
+      drawComments(box, p)
+    }
+    compose(p)
+  }
   function drawComments(box, p) {
     box.replaceChildren()
     const liked = s.likes.includes(p.id)
@@ -791,38 +805,66 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
       row.append(del)
       box.append(row, replyRow(p, c))
     }
-    // 卡2 动态：评论由玩家自己点选；没选之前不会出现“我”的评论或树年的回复。
-    if (p.id === 'rain') {
-      const used = new Set(s.discussion.filter((c) => owns(c) && c.id === 'rain').map((c) => c.t))
-      const remaining = rainReplyPairs().filter((x) => !used.has(x.t))
-      if (remaining.length) {
-        const opts = make('div', 'rainReplyOptions')
-        opts.append(make('span', 'rainReplyLabel', '你可以这样回'))
-        for (const pair of remaining) {
-          const b = button(
-            pair.t,
-            () => {
-              if (s.discussion.some((c) => c.id === 'rain' && owns(c) && c.t === pair.t)) return
-              const c = {
-                form: s.young,
-                id: p.id,
-                t: pair.t,
-                at: Math.max(Date.now(), (s.discussion.at(-1)?.at || 0) + 1),
-                target: 0,
-                choice: true,
-              }
-              s.discussion = [...s.discussion, c].slice(-100)
-              persist()
-              effects.play('send')
-              drawComments(box, p)
-              box.lastElementChild?.scrollIntoView({ block: 'nearest' })
-              answer(p, c)
-            },
-            'rainReplyOption',
-          )
-          opts.append(b)
+    // 卡2 动态：只有点开评论气泡后才展开；一次只出现下一条回复选项，
+    // 等树年回完上一条，才出现再下一条（参考恋与深空的全宽选项行）。
+    if (p.id === 'rain' && rainReplyOpen.has(p.id)) {
+      const pairs = rainReplyPairs()
+      const mine = s.discussion.filter((c) => owns(c) && c.id === 'rain')
+      const used = new Set(mine.map((c) => c.t))
+      let next = null
+      for (const pair of pairs) {
+        if (used.has(pair.t)) {
+          const c = mine.find((x) => x.t === pair.t)
+          if (!c?.answer) break
+          continue
         }
-        box.append(opts)
+        next = pair
+        break
+      }
+      if (next) {
+        const panel = make('div', 'rainReplyPanel')
+        const head = make('div', 'rainReplyHead')
+        head.append(make('span', 'rainReplyTitle', '回复树年'))
+        const close = button(
+          '×',
+          () => {
+            rainReplyOpen.delete(p.id)
+            const f = $('form' + p.id)
+            if (f) f.hidden = true
+            drawComments(box, p)
+          },
+          'rainReplyClose',
+        )
+        close.ariaLabel = '收起回复选项'
+        head.append(close)
+        panel.append(head)
+        const choice = button(
+          '',
+          () => {
+            if (s.discussion.some((c) => c.id === 'rain' && owns(c) && c.t === next.t)) return
+            const c = {
+              form: s.young,
+              id: p.id,
+              t: next.t,
+              at: Math.max(Date.now(), (s.discussion.at(-1)?.at || 0) + 1),
+              target: 0,
+              choice: true,
+            }
+            s.discussion = [...s.discussion, c].slice(-100)
+            persist()
+            effects.play('send')
+            drawComments(box, p)
+            answer(p, c)
+          },
+          'rainReplyChoice',
+        )
+        choice.append(
+          make('span', 'rainReplyIcon', '✎'),
+          make('span', 'rainReplyText', next.t),
+          make('span', 'rainReplyArrow', '›'),
+        )
+        panel.append(choice)
+        box.append(panel)
       }
     }
   }
@@ -931,6 +973,7 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
       star.dataset.id = p.id
       saveAppearance(star,saved(p.id))
       const box = make('div', 'remarks')
+      box.id = 'remarks' + p.id
       const menu = make('div', 'miniMenu')
       menu.hidden = true
       const more = button(
@@ -957,14 +1000,14 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
         decorate(like,'heart'),
         button('评论', () => {
           menu.hidden = true
-          compose(p)
+          startComment(p, box)
         }),
       )
       const directLike=button('',()=>{like.click();directLike.ariaPressed=String(s.likes.includes(p.id))},'likeNow')
       directLike.ariaLabel='点赞'
       directLike.ariaPressed=String(s.likes.includes(p.id))
       directLike.innerHTML=icon('heart')
-      const quick=button('',()=>compose(p),'commentNow')
+      const quick=button('',()=>startComment(p,box),'commentNow')
       quick.ariaLabel='评论这条动态'
       quick.innerHTML=icon('chat')
       menu.append(star)

@@ -1,4 +1,4 @@
-﻿import { RAIN } from './rain-story-data.js?v=21orbit11'
+﻿import { RAIN } from './rain-story-data.js?v=21orbit12'
 
 /* 《一把伞的距离》阅读器（卡2）。只负责故事本身：
    - 对白磨砂框 / 星夜金边场景 / 分支选项 / 记录回看
@@ -313,12 +313,31 @@ export function openRainReader({ s, persist, onFinish, music } = {}) {
     if (node.kind === 'say') state.log.push({ speaker: node.speaker, text: node.text })
   }
 
+  // 等新分镜图真正解码出来再撤黑幕；最多等 1.8 秒，避免“只有字、没有画面”。
+  function waitStageImage(limit = 1800) {
+    if (!land.src || land.complete) return Promise.resolve()
+    return new Promise((resolve) => {
+      let done = false
+      const finish = () => {
+        if (done) return
+        done = true
+        land.removeEventListener('load', finish)
+        land.removeEventListener('error', finish)
+        resolve()
+      }
+      land.addEventListener('load', finish, { once: true })
+      land.addEventListener('error', finish, { once: true })
+      setTimeout(finish, limit)
+    })
+  }
+
   function fadeThrough(action, { out = 420, hold = 120, inn = 420 } = {}) {
     fadeEl.classList.add('on')
     return sleep(out)
-      .then(() => {
+      .then(async () => {
         action?.()
-        return sleep(hold)
+        await sleep(hold)
+        await waitStageImage()
       })
       .then(() => {
         fadeEl.classList.remove('on')
@@ -516,12 +535,7 @@ export function openRainReader({ s, persist, onFinish, music } = {}) {
         audio.start()
       }, 360)
     }
-    if (!land.src || land.complete) reveal()
-    else {
-      land.addEventListener('load', reveal, { once: true })
-      land.addEventListener('error', reveal, { once: true })
-      setTimeout(reveal, 1000)
-    }
+    waitStageImage(2200).then(reveal)
   })
   preloadRainAssets()
   renderLog()
