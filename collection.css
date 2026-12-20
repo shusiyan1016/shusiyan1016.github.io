@@ -1,9 +1,9 @@
-/* Keepsakes — lettering, ornament and controls are independent of the illustrations. */
+﻿/* Keepsakes — lettering, ornament and controls are independent of the illustrations. */
 .keepsakeIcon{display:inline-block;width:1.25em;height:1.25em;flex:none;vertical-align:-.24em}
 #panel[data-view="图鉴"][open],.giftView,#viewer[open]{
  --walnut:#552c15;--caramel:#b77937;--fine-edge:#c28b524f;
  --gild:linear-gradient(175deg,#f2d196 -10%,#cc9a56 25%,#af7436 56%,#d9a968 83%,#f6e0ae);
- --vellum:linear-gradient(142deg,#fffdfaa8,#ffeddf4b 30%,#fff9f3a4 63%,#fffbf275),url(assets/paper.png) center/100% 100% #f9e6d4;
+ --vellum:linear-gradient(142deg,#fffdfaa8,#ffeddf4b 30%,#fff9f3a4 63%,#fffbf275),url(assets/paper.webp) center/100% 100% #f9e6d4;
  color:var(--walnut);font-family:var(--title);
 }
 #panel[data-view="图鉴"][open]{background:var(--vellum);width:min(100vw,48dvh);height:min(96dvh,970px)}

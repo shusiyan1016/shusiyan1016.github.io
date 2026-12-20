@@ -1,0 +1,12 @@
+{
+  "name": "shunian-2-1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node --test ../shunian-dev/*.test.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.0"
+  }
+}

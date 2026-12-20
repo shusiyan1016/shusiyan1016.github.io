@@ -1,5 +1,5 @@
-﻿import { RAIN } from './rain-story-data.js?v=21orbit7'
-import { icon } from './icons.js?v=21orbit7'
+﻿import { RAIN } from './rain-story-data.js?v=21orbit8'
+import { icon } from './icons.js?v=21orbit8'
 
 /* 卡2 次日视频来电。故事结束后回到书房自动弹出。
    接通后的界面直接复用游戏原生通话（#story .nightCall / .talkLayer / .said / .controls）：

@@ -1,4 +1,4 @@
-/* 2.0 • The room keeps only the portrait, shortcuts and an unobtrusive status line. */
+﻿/* 2.0 • The room keeps only the portrait, shortcuts and an unobtrusive status line. */
 :root{--ink:#3b3031;--paper:#faf7f3;--copper:#97624b;--rule:#6e4f381c}
 #intro.returning .nameField,#intro.returning .welcomeLine label{display:none}
 #game #dock{width:min(95vw,552px);padding:0;margin:0;bottom:max(15px,env(safe-area-inset-bottom))}
@@ -72,7 +72,7 @@
 #panel.peachPage[open] #content .postBody>strong{color:#734d42}
 #panel.peachPage[open] #content .postBody .shot img{border-radius:15px}
 #panel .callHistory{margin:0 auto;max-width:530px;padding:16px}
-#panel .contactHero{height:clamp(175px,31dvh,284px);background:linear-gradient(0deg,#241519c9,#40201c00 90%),url(assets/launch.png) 90% 34%/cover;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;position:relative;padding:20px;color:white;border-radius:20px;isolation:isolate}
+#panel .contactHero{height:clamp(175px,31dvh,284px);background:linear-gradient(0deg,#241519c9,#40201c00 90%),url(assets/launch.webp) 90% 34%/cover;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;position:relative;padding:20px;color:white;border-radius:20px;isolation:isolate}
 #panel .contactHero strong{font:600 25px/1.5 var(--title);letter-spacing:.1em}
 #panel .contactHero span{font-size:13px}
 #panel .contactHero .askCall{background:#ffffffee;border:0;color:#603d31;font:600 14px system-ui;display:inline-flex;gap:6px;align-items:center;justify-content:center;box-shadow:none;padding:0 14px;height:41px;border-radius:24px;position:absolute;bottom:19px;right:16px}

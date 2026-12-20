@@ -1,4 +1,4 @@
-/* The viewer sits in its own modal above the gallery. Keep raw art unobstructed. */
+﻿/* The viewer sits in its own modal above the gallery. Keep raw art unobstructed. */
 dialog#viewer[open] {
   --ink: #fff9ee;
   --accent: #ffe7c5;
@@ -12,7 +12,7 @@ dialog#viewer[open] {
   border: 0;
   background:
     linear-gradient(180deg,#020b1cb8,transparent 23%,#07192e1a 52%,#071932c9 83%,#071729b8),
-    url(assets/twilight.png) center 65% / cover no-repeat #0d213e !important;
+    url(assets/twilight.webp) center 65% / cover no-repeat #0d213e !important;
   color: var(--ink);
   box-shadow: none;
   backdrop-filter: none;

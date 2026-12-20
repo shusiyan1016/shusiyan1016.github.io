@@ -1,4 +1,4 @@
-/* 卡面、照片、往事和收藏共用同一个全屏图鉴。 */
+﻿/* 卡面、照片、往事和收藏共用同一个全屏图鉴。 */
 #panel[open][data-view="图鉴"] {
   --ink:#fff9f1;
   --accent:#ffe1b7;
@@ -19,7 +19,7 @@
   color:var(--ink);
   background:
     linear-gradient(#061329ab,transparent 26%,#0a1e3722 45%,#07172c99 68%,#08193265 85%,#04132a77),
-    url("./assets/twilight.png") center 58%/cover no-repeat,#0c1e39!important;
+    url("./assets/twilight.webp") center 58%/cover no-repeat,#0c1e39!important;
   box-shadow:none;
   backdrop-filter:none;
   -webkit-backdrop-filter:none;

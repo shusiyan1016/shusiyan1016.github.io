@@ -1,7 +1,7 @@
-/* Reference artboards use a 443.5 x 887 point grid. Background fragments are decorative. */
-:root{--title:'Noto Serif SC','Songti SC','STSong','SimSun',serif;--ink:#4c291e;--gold:#ae6a29;--honey:url(assets/milkBear.png);}
+﻿/* Reference artboards use a 443.5 x 887 point grid. Background fragments are decorative. */
+:root{--title:'Noto Serif SC','Songti SC','STSong','SimSun',serif;--ink:#4c291e;--gold:#ae6a29;--honey:url(assets/milkBear.webp);}
 #intro,#panel,#phone,#panel button,#phone button,#intro button,#panel input,#phone input,#intro input,#game #speech{font-family:var(--title)}
-#panel[open]{container-type:inline-size;padding:0;overflow:hidden;max-height:100dvh;height:min(94dvh,932px);width:min(46.9dvh,98vw);min-width:min(100vw,378px);border:none;border-radius:14px;background:linear-gradient(#fff7edb0,#fff3e8af),url(assets/paper.png) center/100% 100% #fcf0e0;color:var(--ink)}
+#panel[open]{container-type:inline-size;padding:0;overflow:hidden;max-height:100dvh;height:min(94dvh,932px);width:min(46.9dvh,98vw);min-width:min(100vw,378px);border:none;border-radius:14px;background:linear-gradient(#fff7edb0,#fff3e8af),url(assets/paper.webp) center/100% 100% #fcf0e0;color:var(--ink)}
 #panel[open] .bar{height:16.9cqw;min-height:58px;padding:0 4cqw;flex:none;position:relative;background:transparent;border:0;display:grid;grid-template-columns:10cqw 1fr 10cqw}
 #panel[open] .bar:after{content:'';position:absolute;bottom:0;height:1px;width:85%;left:7.5%;background:linear-gradient(90deg,transparent,#bf85487d,transparent)}
 #panel[open] .bar h2{font-size:5.5cqw;letter-spacing:.06em;font-weight:600;font-family:var(--title)}
@@ -165,10 +165,10 @@
 @media(min-width:601px){#phone[open] #stickers:not([hidden]){padding-top:24px}body:has(#phone[open]) #panel[open]{min-width:0}}
 
 #story .confessionArt{position:absolute;inset:0;z-index:4;opacity:0;transition:opacity .65s ease;pointer-events:none;overflow:hidden}
-#story .confessionArt.loaded:before{content:'';position:absolute;inset:0;background:url(assets/holdwide.png) 50% 43% /cover no-repeat;transform:scale(1.14);transform-origin:50% 48%;transition:transform 2.4s cubic-bezier(.22,.65,.36,1)}
+#story .confessionArt.loaded:before{content:'';position:absolute;inset:0;background:url(assets/holdwide.webp) 50% 43% /cover no-repeat;transform:scale(1.14);transform-origin:50% 48%;transition:transform 2.4s cubic-bezier(.22,.65,.36,1)}
 #story .confessionArt.revealed{opacity:1}
 #story .confessionArt[data-angle=nest]:before{transform:scale(1.06) translate(1%,.4%)}
 #story .confessionArt[data-angle=eyes]:before{transform:scale(1.17) translate(0,1.9%);transform-origin:50% 32%}
 #story .confessionArt[data-angle=hold]:before{transform:scale(1.02)}
 #story .confessionArt.still,#story .confessionArt.still:before{transition:none;transform:none}
-@media(orientation:portrait){#story .confessionArt.loaded:before{background-image:url(assets/holdtall.png);background-position:center 38%}}
+@media(orientation:portrait){#story .confessionArt.loaded:before{background-image:url(assets/holdtall.webp);background-position:center 38%}}

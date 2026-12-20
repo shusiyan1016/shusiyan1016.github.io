@@ -1,23 +1,23 @@
-﻿import {makeRoom} from './room.js?v=21orbit7'
-import { connectPanel } from './connect.js?v=21orbit7'
-import { roomSettings,paperSettings,profilePage,paperNotes,callLog } from './letter.js?v=21orbit7'
-import { soundtrack } from './music.js?v=21orbit7'
-import { answerBear } from './bears.js?v=21orbit7'
-import { links, relayHosted } from './links.js?v=21orbit7'
-import { effects } from './sound.js?v=21orbit7'
-import { incoming } from './call.js?v=21orbit7'
-import { wrapGifts } from './gifting.js?v=21orbit7'
-import { createAlbum } from './album.js?v=21orbit7'
-import { createStage } from './stage.js?v=21orbit7'
-import { makeChat, profile } from './chat.js?v=21orbit7'
-import { createContact } from './contact.js?v=21orbit7'
-import { createVoice } from './voice.js?v=21orbit7'
-import { activityFor, tick, conversation } from './life.js?v=21orbit7'
-import { icon } from './icons.js?v=21orbit7'
-import { fresh, adjust, emotions, visible, prepare, recall } from './core.js?v=21orbit7'
-import { save, listProfiles, loadProfile, newProfile, deleteProfile, clearProfile } from './storage.js?v=21orbit7'
-import { respond } from './persona.js?v=21orbit7'
-import { createDaily } from './daily.js?v=21orbit7'
+﻿import {makeRoom} from './room.js?v=21orbit8'
+import { connectPanel } from './connect.js?v=21orbit8'
+import { roomSettings,paperSettings,profilePage,paperNotes,callLog } from './letter.js?v=21orbit8'
+import { soundtrack } from './music.js?v=21orbit8'
+import { answerBear } from './bears.js?v=21orbit8'
+import { links, relayHosted } from './links.js?v=21orbit8'
+import { effects } from './sound.js?v=21orbit8'
+import { incoming } from './call.js?v=21orbit8'
+import { wrapGifts } from './gifting.js?v=21orbit8'
+import { createAlbum } from './album.js?v=21orbit8'
+import { createStage } from './stage.js?v=21orbit8'
+import { makeChat, profile } from './chat.js?v=21orbit8'
+import { createContact } from './contact.js?v=21orbit8'
+import { createVoice } from './voice.js?v=21orbit8'
+import { activityFor, tick, conversation } from './life.js?v=21orbit8'
+import { icon } from './icons.js?v=21orbit8'
+import { fresh, adjust, emotions, visible, prepare, recall } from './core.js?v=21orbit8'
+import { save, listProfiles, loadProfile, newProfile, deleteProfile, clearProfile } from './storage.js?v=21orbit8'
+import { respond } from './persona.js?v=21orbit8'
+import { createDaily } from './daily.js?v=21orbit8'
 const $ = (id) => document.getElementById(id)
 const stats = [
   ['好感', 'heart', '#d88487'],
@@ -970,7 +970,7 @@ $('meet').onsubmit = async (e) => {
     // 进入时不再显示加载进度条；关键立绘在后台预载即可。
     for (const id of ['adult-daily', 'adult-sofa', 'young-daily', 'young-sofa']) {
       const img = new Image()
-      img.src = window.artURL?.[id] || 'assets/' + id + '.png'
+      img.src = window.artURL?.[id] || 'assets/' + id + '.webp'
       img.decode?.().catch(() => {})
     }
   }

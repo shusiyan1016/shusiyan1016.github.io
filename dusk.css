@@ -1,10 +1,10 @@
-/* The scene, animated actor, controls and gilding use separate layers. */
+﻿/* The scene, animated actor, controls and gilding use separate layers. */
 :root{--glint:polygon(50% 0,55% 29%,63% 39%,78% 46%,100% 50%,75% 55%,60% 62%,54% 77%,50% 100%,45% 76%,39% 62%,23% 55%,0 50%,23% 45%,40% 38%,45% 25%);--tea:#f8dfab}
 #intro[open]{
   --fit:min(100vw,56dvh);
   --focus:50%;
   position:fixed;overflow:hidden;isolation:isolate;
-  background:#61402b url(assets/solarium.png) center center/cover no-repeat;
+  background:#61402b url(assets/solarium.webp) center center/cover no-repeat;
 }
 #intro::backdrop{background:#54311d}
 #firstLight,.sunDust{inset:0;position:absolute;pointer-events:none;overflow:hidden}
@@ -14,7 +14,7 @@
   filter:drop-shadow(-2px -1px 2px #fff7d648) drop-shadow(0 9px 22px #52200b54);
 }
 #firstLight .child{width:min(158vw,86dvh);top:9dvh}
-.movingPortrait{position:absolute;inset:0;overflow:hidden;background:#865035 url(assets/solarium.png) center/cover;isolation:isolate}
+.movingPortrait{position:absolute;inset:0;overflow:hidden;background:#865035 url(assets/solarium.webp) center/cover;isolation:isolate}
 .movingPortrait .puppet{width:284%;top:-9%;left:-92%}
 .movingPortrait .child{width:246%;left:-73%;top:-6%}
 .sunDust{background:
@@ -50,7 +50,7 @@
 #intro[open] #meet h1{
   position:fixed;z-index:2;top:max(1.7dvh,env(safe-area-inset-top));left:max(4.5vw,env(safe-area-inset-left));
   height:auto;width:min(43vw,25dvh);aspect-ratio:3/1;
-  background:url(assets/logo.png) center/contain no-repeat;
+  background:url(assets/logo.webp) center/contain no-repeat;
   margin:0;filter:brightness(0) invert(1) sepia(.37) drop-shadow(0 1px 4px #3d1608)
 }
 #intro[open] #meet .welcomeLine{
@@ -99,7 +99,7 @@
 #panel[open] .bar :is(#close,#returnHome,#inbox) svg{width:100%;height:100%;stroke-width:1.3}
 #panel[open] .bar :is(#close,#returnHome,#inbox):not([hidden]){display:grid;place-items:center}
 #panel[open] .bar [hidden]{display:none}
-#intro #passage:not([hidden]){background:linear-gradient(#39140933,transparent 55%,#331a0ed4),url(assets/load.png) center/cover;color:#fff4e0;text-shadow:0 1px 6px #4a270e}
+#intro #passage:not([hidden]){background:linear-gradient(#39140933,transparent 55%,#331a0ed4),url(assets/load.webp) center/cover;color:#fff4e0;text-shadow:0 1px 6px #4a270e}
 #intro #passage progress{height:3px;border-radius:4px;overflow:hidden}
 @media(min-aspect-ratio:1/1){
  #intro[open]{--focus:68%;background:linear-gradient(90deg,#31190a85,transparent 68%),url(assets/room.webp) center 30%/cover no-repeat}
@@ -139,7 +139,7 @@
 #game:not(.gifting) #stats{
   border-radius:4px 13px 4px 13px;outline:1px solid #bf874e72;outline-offset:-4px;
   border:1px solid #fff1ce;box-shadow:0 4px 7px #491c0929;
-  background:linear-gradient(135deg,#fff3d2c9,#fff9e8ad),url(assets/paper.png) center/cover;
+  background:linear-gradient(135deg,#fff3d2c9,#fff9e8ad),url(assets/paper.webp) center/cover;
   transform:rotate(-3deg);letter-spacing:.08em
 }
 #game:not(.gifting) #stats svg{width:19px;height:19px;stroke:#a86946;stroke-width:1.25}

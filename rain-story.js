@@ -1,4 +1,4 @@
-﻿import { RAIN } from './rain-story-data.js?v=21orbit7'
+﻿import { RAIN } from './rain-story-data.js?v=21orbit8'
 
 /* 《一把伞的距离》阅读器（卡2）。只负责故事本身：
    - 对白磨砂框 / 星夜金边场景 / 分支选项 / 记录回看
@@ -28,6 +28,43 @@ function parseArt(text) {
 }
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+// 阅读时提前把后面的分镜、以及次日视频来电的镜头缓存下来，避免换场/接电话时等图。
+const preloadKeep = []
+let preloadStarted = false
+function preloadRainAssets() {
+  if (preloadStarted) return
+  preloadStarted = true
+  const urls = new Set()
+  const add = (name) => {
+    if (!name || name === 'black') return
+    // 当前屏幕方向用哪版就预载哪版；视频来电固定用 V03V。
+    if (name === 'V03') urls.add(BASE + 'V03V.webp')
+    urls.add(artUrl(name))
+  }
+  for (const node of Object.values(RAIN.main.nodes || {})) {
+    if (!node?.art) continue
+    const { land, actor } = parseArt(node.art)
+    add(land)
+    add(actor)
+  }
+  // 视频通话：树年镜头、檐外镜头、两把伞与人物立绘。
+  for (const name of ['B03', 'B06', 'TV02', 'TVA', 'TVB', 'V03']) add(name)
+  urls.add('assets/card2.webp')
+  setTimeout(() => {
+    for (const url of urls) {
+      const img = new Image()
+      img.decoding = 'async'
+      img.src = url
+      preloadKeep.push(img)
+    }
+    try {
+      const ring = new Audio(AUDIO + 'ring.wav')
+      ring.preload = 'auto'
+      preloadKeep.push(ring)
+    } catch {}
+  }, 650)
+}
 
 function createAudio(s, persist) {
   const bgm = new Audio(AUDIO + 'bgm-story.mp3')
@@ -463,14 +500,27 @@ export function openRainReader({ s, persist, onFinish, music } = {}) {
   renderLine(first)
   logNode(first)
   state.locked = true
+  // 首图就绪后再撤黑幕；最多等 1 秒，避免白屏/空场景。
   requestAnimationFrame(() => {
-    fadeEl.classList.remove('on')
-    setTimeout(() => {
-      state.locked = false
-      dialog.focus?.({ preventScroll: true })
-      audio.start()
-    }, 360)
+    let shown = false
+    const reveal = () => {
+      if (shown) return
+      shown = true
+      fadeEl.classList.remove('on')
+      setTimeout(() => {
+        state.locked = false
+        dialog.focus?.({ preventScroll: true })
+        audio.start()
+      }, 360)
+    }
+    if (!land.src || land.complete) reveal()
+    else {
+      land.addEventListener('load', reveal, { once: true })
+      land.addEventListener('error', reveal, { once: true })
+      setTimeout(reveal, 1000)
+    }
   })
+  preloadRainAssets()
   renderLog()
   return { close }
 }

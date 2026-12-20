@@ -1,4 +1,4 @@
-/* The inner page follows the width of its own dialog on desktop and on a phone. */
+﻿/* The inner page follows the width of its own dialog on desktop and on a phone. */
 #panel[open]:is([data-view=设置],[data-view=今日状态],[data-view=树年的档案]){
   --ink:#4b2819;
   --ui:var(--title);
@@ -7,7 +7,7 @@
   background:
     radial-gradient(ellipse at 55% 25%,#fffaf4a8,transparent 89%),
     linear-gradient(128deg,#fffbf57d 5%,#fff5ee81 73%,#fcebd4a8),
-    url(assets/paper.png) center 44% / 143% 152% #fff1e3;
+    url(assets/paper.webp) center 44% / 143% 152% #fff1e3;
 }
 #panel[open]:is([data-view=设置],[data-view=今日状态],[data-view=树年的档案]) .bar{
   padding:3cqw 3cqw 0;

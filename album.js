@@ -1,17 +1,17 @@
-﻿import { ribbon, labeled, decorate, saveAppearance, pagination, albumStrip, toggleRow, glyph } from './collection.js?v=21orbit7'
-import {icon} from './icons.js?v=21orbit7'
-import { effects } from './sound.js?v=21orbit7'
-import { inspectCard } from './foil.js?v=21orbit7'
-import { pauseReply } from './intent.js?v=21orbit7'
-import { adjust, privateTopic } from './core.js?v=21orbit7'
-import { respond } from './persona.js?v=21orbit7'
-import { storyInfo } from './story.js?v=21orbit7'
-import { createExhibit } from './exhibit.js?v=21orbit7'
-import { createArchive } from './archive.js?v=21orbit7'
-import { openRainReader } from './rain-story.js?v=21orbit7'
-import { startRainCall } from './rain-call.js?v=21orbit7'
-import { rainSmsGroups, rainCallCard } from './rain-phone.js?v=21orbit7'
-import { RAIN } from './rain-story-data.js?v=21orbit7'
+﻿import { ribbon, labeled, decorate, saveAppearance, pagination, albumStrip, toggleRow, glyph } from './collection.js?v=21orbit8'
+import {icon} from './icons.js?v=21orbit8'
+import { effects } from './sound.js?v=21orbit8'
+import { inspectCard } from './foil.js?v=21orbit8'
+import { pauseReply } from './intent.js?v=21orbit8'
+import { adjust, privateTopic } from './core.js?v=21orbit8'
+import { respond } from './persona.js?v=21orbit8'
+import { storyInfo } from './story.js?v=21orbit8'
+import { createExhibit } from './exhibit.js?v=21orbit8'
+import { createArchive } from './archive.js?v=21orbit8'
+import { openRainReader } from './rain-story.js?v=21orbit8'
+import { startRainCall } from './rain-call.js?v=21orbit8'
+import { rainSmsGroups, rainCallCard } from './rain-phone.js?v=21orbit8'
+import { RAIN } from './rain-story-data.js?v=21orbit8'
 
 // 卡2 的朋友圈动态：试玩版用 F01 +「两条小鱼~」+ 第二组评论；只放朋友圈，不占相册。
 const RAIN_MOMENT = {
@@ -312,6 +312,16 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
     if (!total) return
     const shown = Math.max(1, Math.min(total, Number(s.rainStory.smsShown) || 1))
     s.rainStory.smsShown = shown
+    const remaining = total - shown
+    // 不放大按钮，也不显示“还有 N 条”；直接轻触对话气泡（或底部小字）看下一条。
+    const reveal = () => {
+      if (remaining <= 0) return
+      const nextItem = flat[shown]
+      s.rainStory.smsShown = Math.min(total, shown + 1)
+      persist?.()
+      effects.play(nextItem?.type === 'msg' && nextItem.from === 'me' ? 'send' : 'receive')
+      attachSms()
+    }
     const wrap = document.createElement('div')
     wrap.id = 'rainSmsThread'
     wrap.className = 'rainSmsThread'
@@ -346,28 +356,21 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
           bubble.textContent = item.text
           body.append(label, bubble)
           row.append(pic, body)
+          if (remaining > 0) {
+            row.classList.add('rainSmsAdvance')
+            row.onclick = reveal
+          }
           wrap.append(row)
         }
         left--
       }
     }
-    const remaining = total - shown
     if (remaining > 0) {
-      const next = document.createElement('button')
-      next.type = 'button'
-      next.className = 'rainSmsNext'
-      next.dataset.rainSmsNext = '1'
-      next.textContent = '轻触继续 · 还有 ' + remaining + ' 条'
-      next.setAttribute('aria-label', '查看下一条短信')
-      next.onclick = (e) => {
-        e.stopPropagation()
-        const nextItem = flat[shown]
-        s.rainStory.smsShown = Math.min(total, shown + 1)
-        persist?.()
-        effects.play(nextItem?.type === 'msg' && nextItem.from === 'me' ? 'send' : 'receive')
-        attachSms()
-      }
-      wrap.append(next)
+      const hint = document.createElement('div')
+      hint.className = 'rainSmsTap'
+      hint.textContent = '轻触消息，继续看'
+      hint.onclick = reveal
+      wrap.append(hint)
     }
     thread.append(wrap)
     thread.scrollTop = thread.scrollHeight

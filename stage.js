@@ -8,7 +8,7 @@ export function createStage(scene, change){
     const id=(young?'young':'adult')+(index<4?'-daily':'-sofa')
     const layer=document.createElement('div')
     layer.className='stillFigure'
-    layer.style.backgroundImage='url("'+(window.artURL?.[id] || 'assets/'+id+'.png')+'")'
+    layer.style.backgroundImage='url("'+(window.artURL?.[id] || 'assets/'+id+'.webp')+'")'
     layer.style.backgroundPosition=(index%2?100:0)+'% '+(index%4>1?100:0)+'%'
     layer.dataset.pose=poses[index]
     cast.setAttribute('aria-label','树年正在'+poses[index]+'，点一下听他说话')

@@ -1,4 +1,4 @@
-/* One spacing scale and the same paper / ink contrast across scenes. */
+﻿/* One spacing scale and the same paper / ink contrast across scenes. */
 :root {
   --ink: #4a3025;
   --sage: #855235;
@@ -12,7 +12,7 @@
   --round: 14px;
   --page:
     linear-gradient(#fff8ee77, #fff8ee77),
-    url(assets/paper.png) center / 100% 100% no-repeat #fff6e9;
+    url(assets/paper.webp) center / 100% 100% no-repeat #fff6e9;
   --title: 'Songti SC', 'Noto Serif CJK SC', STSong, SimSun, serif;
   --ui: 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
 }
@@ -828,7 +828,7 @@ body:has(#phone[open]) #panel::backdrop {
   visibility: hidden;
 }
 body.booting {
-  background: #fff2de url(assets/launch.png) center/cover;
+  background: #fff2de url(assets/launch.webp) center/cover;
 }
 #intro[open] {
   position: fixed;
@@ -841,7 +841,7 @@ body.booting {
   border: none;
   background:
     linear-gradient(90deg, #fff4e8a0, transparent 63%),
-    url(assets/launch.png) 65% center/cover #fcf3e4;
+    url(assets/launch.webp) 65% center/cover #fcf3e4;
   margin: 0;
   color: #512e1a;
   padding: 0;
@@ -862,7 +862,7 @@ body.booting {
 #meet h1 {
   width: 100%;
   aspect-ratio: 3;
-  background: url(assets/logo.png) center/contain no-repeat;
+  background: url(assets/logo.webp) center/contain no-repeat;
   margin: 12px auto 24px;
 }
 #meet section small:first-child {
@@ -931,7 +931,7 @@ body.booting {
 #passage:not([hidden]) {
   position: fixed;
   inset: 0;
-  background: url(assets/load.png) center/cover #ffedd6;
+  background: url(assets/load.webp) center/cover #ffedd6;
   z-index: 3;
   display: grid;
   align-items: end;
@@ -988,7 +988,7 @@ body.booting {
   body.booting {
     background:
       linear-gradient(transparent 29%, #fff3e73b 38%, #fff3e7eb 58%, #fff4e5 85%),
-      url(assets/launch.png) 85% top/auto 65dvh no-repeat #fff3e6;
+      url(assets/launch.webp) 85% top/auto 65dvh no-repeat #fff3e6;
   }
   #intro #meet {
     width: 100%;

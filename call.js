@@ -1,11 +1,11 @@
-﻿import { icon } from './icons.js?v=21orbit7'
-import { effects } from './sound.js?v=21orbit7'
-import { links, readLine, deepReply } from './links.js?v=21orbit7'
-import { createVoice } from './voice.js?v=21orbit7'
-import { treeName } from './contact.js?v=21orbit7'
+﻿import { icon } from './icons.js?v=21orbit8'
+import { effects } from './sound.js?v=21orbit8'
+import { links, readLine, deepReply } from './links.js?v=21orbit8'
+import { createVoice } from './voice.js?v=21orbit8'
+import { treeName } from './contact.js?v=21orbit8'
 
 const background=typeof Image==='undefined'?null:new Image()
-if(background)background.src='assets/solarium.png'
+if(background)background.src='assets/solarium.webp'
 const prepared=background?background.decode().then(()=>true,()=>false):Promise.resolve(false)
 const duration=n=>[Math.floor(n/60),n%60].map(i=>String(i).padStart(2,'0')).join(':')
 const hello=[

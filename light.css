@@ -1,4 +1,4 @@
-/* Shared rhythm across the room, phone, gallery and story */
+﻿/* Shared rhythm across the room, phone, gallery and story */
 :root {
   --edge: clamp(16px, 3vw, 48px);
   --sage: #255952;
@@ -1194,7 +1194,7 @@ body:has(#phone[open], #story[open] .messaging) #game {
   display: block;
   width: 100%;
   aspect-ratio: 1;
-  background: url(assets/bears.png) 0 0 / 300% 200% no-repeat;
+  background: url(assets/bears.webp) 0 0 / 300% 200% no-repeat;
 }
 #thread .bearSticker {
   width: clamp(94px, 30vw, 128px);

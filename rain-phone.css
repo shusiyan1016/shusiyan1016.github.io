@@ -84,15 +84,12 @@ dialog#viewer[open]:has(.rainStoryLink) .viewerFoot { padding-bottom: calc(env(s
 #thread .rainSmsThread .rainSmsCallBtn:active { transform: scale(.97); }
 #thread .rainSmsThread .rainSmsCall.is-missed .rainSmsCallIcon { color: #b24d3c; background: #fbe8e2; border-color: #f3d2c9; }
 #thread .rainSmsThread .rainSmsCall.is-interrupted .rainSmsCallIcon { color: #9c7a60; background: #f6ede4; }
-#thread .rainSmsThread .rainSmsNext {
-  display: flex; align-items: center; justify-content: center; width: 100%;
-  min-height: 44px; margin: 4px 0 10px; padding: 0 18px; border-radius: 999px;
-  background: linear-gradient(135deg, #fff8ee, #fbeadb); color: #8b5734;
-  border: 1px solid #eed7c1; font: 600 13px/1 var(--title); letter-spacing: .06em;
-  box-shadow: 0 4px 14px rgba(125, 76, 52, .1);
+#thread .rainSmsThread .rainSmsAdvance { cursor: pointer; }
+#thread .rainSmsThread .rainSmsTap {
+  text-align: center; margin: 3px 0 12px;
+  font: 11.5px/1.6 var(--title); letter-spacing: .1em; color: #b08b73; opacity: .85;
+  cursor: pointer; user-select: none;
 }
-#thread .rainSmsThread .rainSmsNext:hover { background: #fffaf3; }
-#thread .rainSmsThread .rainSmsNext:active { transform: scale(.99); }
 
 /* 消息入口红点（卡2短信未读；打开消息即清除） */
 #phone #messageNav button[data-target='消息'],

@@ -1,6 +1,6 @@
-﻿import { icon } from './icons.js?v=21orbit7'
-import { effects } from './sound.js?v=21orbit7'
-import { treeName } from './contact.js?v=21orbit7'
+﻿import { icon } from './icons.js?v=21orbit8'
+import { effects } from './sound.js?v=21orbit8'
+import { treeName } from './contact.js?v=21orbit8'
 const node=(tag,cls='',text='')=>{
  const el=document.createElement(tag);el.className=cls;el.textContent=text;return el
 }
@@ -172,7 +172,7 @@ export function profilePage(s,open){
  const detail=node('details','doubleSheet')
  detail.append(node('summary','','查看双形态档案'))
  const img=node('img','portraitSheet')
- img.src=window.artURL?.profile||'assets/profile.png';img.alt='树年双形态档案'
+ img.src=window.artURL?.profile||'assets/profile.webp';img.alt='树年双形态档案'
  detail.append(img)
  doc.append(draw('lastFold','0 0 444 94','<path d="M0 52L32 60L36 58L66 68L76 66L134 78L193 68L214 73L229 68L265 69L289 61L309 62L350 52L365 46L377 46L444 8V94H0Z" fill="#edd1b3" opacity=".57" stroke="#fffdf7" stroke-width="3"/>'+sparkle(324,35,.88)+sparkle(213,65,.68)+sparkle(270,53,.45)),detail,tag('相处手记',()=>open('今日状态')))
  frame().append(doc)
