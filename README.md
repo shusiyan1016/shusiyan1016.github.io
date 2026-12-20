@@ -12,12 +12,12 @@
 
 ## 加载优化（21orbit8）
 
-- 首屏从 60+ 个分散的模块 / 样式请求，改成 **1 个 JS bundle + 1 个 CSS bundle**（`app.bundle.js`、`app.bundle.css`）。缓存冷启动的本地实测：首屏约 **10 个资源、约 2.1MB**；此前是 60+ 请求、仅几张首屏图就 6MB 以上。
+- 首屏从 60+ 个分散的模块 / 样式请求，改成 **JS + CSS + relay 配置内联进 `index.html`**。线上首屏只剩 1 个 HTML 请求加图片；本地冷启动实测约 **7 个图片请求、约 1.5MB**（此前 60+ 请求、仅几张首屏图就 6MB 以上）。`app.bundle.js` / `app.bundle.css` 仍会生成并存档用于调试，但页面不再单独请求它们。
 - 大图转成 WebP：`launch / solarium / twilight / adult-daily / adult-sofa / young-daily / young-sofa / profile / paper / bears / load / holdtall / holdwide / logo / milkBear`（例如 launch 2.0MB→144KB、solarium 1.9MB→163KB、twilight 1.6MB→59KB、adult-daily 2.1MB→326KB）；`icon.png` 缩到 256px。原 PNG 仍保留在 `assets/`。
 - 音频：`rain.wav` 3.0MB→750KB、`ring.wav` 349KB→174KB（转 24k 单声道；原文件备份在 `shunian-dev/rain-audio-originals/`，不进站点）。`bgm-story.mp3` 保留原音质。
 - 预加载与过渡：首屏关键图 preload；阅读器打开后后台预载后续分镜和视频来电镜头，并预载来电铃声；**首图加载完成（最多等 1 秒）后再撤开黑幕**；来电图片已提前缓存。
 - 进入时先显示一个纯内联的启动页（“正在推门…”），模块到齐后立刻进入「自定义 / 选择存档」，不再白屏干等。
-- 构建方式：`npm install && npm run build`。产物 `app.bundle.js` / `app.bundle.css` 已提交；改完 JS / CSS 后需要重新构建。`index.html` 只引用两个 bundle，发版时同步改 `?v=21orbit8`；CSS 清单在 `tools/build.mjs`，新增样式文件要加进去。
+- 构建方式：`npm install && npm run build`。构建会生成 `app.bundle.js` / `app.bundle.css`，并把它们和 `relay-config.js` 内联进 `index.html` 的 `build:style` / `build:js` / `build:relay` 标记之间；产物已提交。改完 JS / CSS 后需要重新构建；CSS 清单在 `tools/build.mjs`，新增样式文件要加进去。
 - 注意：打包 CSS 时会去掉各个文件开头的 BOM，并以 UTF-8 保留中文属性选择器（如 `[data-view="图鉴"]`）；否则图鉴星空等样式会失效。源码测试仍直接导入 `.js` 模块，不依赖 bundle。
 
 ## 进入方式与多存档（21orbit8）
@@ -51,7 +51,7 @@ node preview.mjs
 # 打开 http://127.0.0.1:4279/
 ```
 
-也可以不带环境变量启动，在游戏内“AI 与语音”里填自己的密钥。SiliconFlow 只用于听写，男主语音输出仍停用。本机预览直接读仓库根目录的 `index.html`，因此会加载已构建的 `app.bundle.js` / `app.bundle.css`；如果刚改过源码，请先在仓库根目录执行 `npm install && npm run build`。
+也可以不带环境变量启动，在游戏内“AI 与语音”里填自己的密钥。SiliconFlow 只用于听写，男主语音输出仍停用。本机预览直接读仓库根目录的 `index.html`（已内联样式与脚本）；如果刚改过源码，请先在仓库根目录执行 `npm install && npm run build`。
 
 ## 公开 AI 中继（已启用）
 

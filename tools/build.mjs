@@ -87,3 +87,21 @@ for (const file of ['app.bundle.js', 'app.bundle.css']) {
   const stat = await readFile(path.join(root, file))
   console.log(`${file}  ${(stat.byteLength / 1024).toFixed(1)} KB`)
 }
+
+// 再把两个 bundle 与 relay-config 内联进 index.html：
+// 线上首屏只需 1 个 HTML 请求 + 图片，少掉几次高延迟的往返。
+const jsText = await readFile(path.join(root, 'app.bundle.js'), 'utf8')
+const relayText = await readFile(path.join(root, 'relay-config.js'), 'utf8')
+const escapeScript = (text) => text.replace(/<\/script/gi, '<\\/script')
+let html = await readFile(path.join(root, 'index.html'), 'utf8')
+for (const [name, content] of [
+  ['style', `<style>${minified.code}</style>`],
+  ['relay', `<script>${escapeScript(relayText)}</script>`],
+  ['js', `<script type="module">${escapeScript(jsText)}</script>`],
+]) {
+  const re = new RegExp(`<!-- build:${name}:start -->[\\s\\S]*?<!-- build:${name}:end -->`)
+  if (!re.test(html)) throw new Error(`index.html 缺少构建标记：${name}`)
+  html = html.replace(re, () => `<!-- build:${name}:start -->${content}<!-- build:${name}:end -->`)
+}
+await writeFile(path.join(root, 'index.html'), html)
+console.log(`index.html  ${(Buffer.byteLength(html) / 1024).toFixed(1)} KB（已内联样式、脚本与 relay 配置）`)
