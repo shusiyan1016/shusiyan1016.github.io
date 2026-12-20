@@ -1,12 +1,13 @@
-﻿import { RAIN } from './rain-story-data.js?v=21orbit6'
-import { icon } from './icons.js?v=21orbit6'
+﻿import { RAIN } from './rain-story-data.js?v=21orbit7'
+import { icon } from './icons.js?v=21orbit7'
 
-/* 卡2 次日视频来电。故事结束后回到书房自动弹出，复用游戏原生来电外壳 + 预设镜头。
+/* 卡2 次日视频来电。故事结束后回到书房自动弹出。
+   接通后的界面直接复用游戏原生通话（#story .nightCall / .talkLayer / .said / .controls）：
+   大立绘居中、无画中画、原生字幕位置与挂断键；只在场景与选项上做卡2的预设内容。
    未接听不发尾信；完整看到第 08 轮挂断才按“选择二”发一条短信。 */
 
 const BASE = 'assets/rain/'
 const AUDIO = BASE + 'audio/'
-const AVA = 'assets/avatars/tree-adult-1.webp'
 const wide = () => window.matchMedia('(orientation: landscape)').matches
 
 function artUrl(name, w = wide()) {
@@ -14,7 +15,9 @@ function artUrl(name, w = wide()) {
   if (name === 'card') return 'assets/card2.webp'
   if (name === 'black') return ''
   if (name === 'F01') return BASE + 'F01.webp'
-  if (['S01', 'S07', 'S08A', 'V03'].includes(name)) return BASE + name + (w ? 'H' : 'V') + '.webp'
+  // 视频通话是竖屏框，V03 用竖版才能同时看见两把伞，不被横版裁掉右边。
+  if (name === 'V03') return BASE + 'V03V.webp'
+  if (['S01', 'S07', 'S08A'].includes(name)) return BASE + name + (w ? 'H' : 'V') + '.webp'
   return BASE + name + '.webp'
 }
 const parseArt = (text) => {
@@ -89,11 +92,6 @@ function makeAudio(musicOn = true) {
   }
 }
 
-function speakerHtml(line) {
-  const named = line.speaker === '树年' || line.speaker === '我'
-  return `<div class="rcLine"><div class="rcLineHead"${named ? '' : ' hidden'}><i>✧</i><b>${esc(line.speaker)}</b><span></span></div><p>${esc(line.text)}</p><span class="rcHint">轻触继续</span></div>`
-}
-
 /**
  * 打开次日视频来电。
  * mode: incoming（自动来电/未接回拨）| callback（回拨直接接通）| rewatch（回看直接接通）
@@ -125,6 +123,9 @@ export function startRainCall({ s, persist, toast, onDone, mode = 'incoming', mu
     locked: false,
     closed: false,
     result: null,
+    logLines: [],
+    logSet: new Set(),
+    logOpen: false,
   }
   const root = document.createElement('section')
   let tick = 0
@@ -168,7 +169,7 @@ export function startRainCall({ s, persist, toast, onDone, mode = 'incoming', mu
       s.rainStory.videoTried = true
       s.rainStory.videoStatus = 'missed'
     }
-    // 记录有变化（尾信或未接/挂断记录）→ 手机短信红点。
+    // 记录有变化（尾信或未接/挂断记录）→ 手机消息红点。
     s.rainStory.smsUnread = true
     s.rainStory.lastCallResult = result
     persist?.()
@@ -184,17 +185,14 @@ export function startRainCall({ s, persist, toast, onDone, mode = 'incoming', mu
     state.result = result
     if (!silent) {
       if (result === 'completed') toast?.('视频挂断了。树年发来一条短信。')
-      else if (result === 'missed') toast?.('未接听树年的视频。可以在短信里回拨。')
+      else if (result === 'missed') toast?.('未接听树年的视频。可以在消息里回拨。')
       else if (result === 'interrupted') toast?.('视频已挂断，没有新短信。')
     }
     onDone?.({ result, tail: result === 'completed' ? s.rainStory.tail : null })
   }
 
-  function timerHtml() {
-    return `<span class="rcTime" data-start="${state.startedAt || Date.now()}">00:00</span>`
-  }
   function refreshTime() {
-    const el = root.querySelector('.rcTime')
+    const el = root.querySelector('.talkLayer header time')
     if (el) el.textContent = mmss(Date.now() - Number(el.dataset.start || Date.now()))
   }
   function startTimer() {
@@ -203,7 +201,7 @@ export function startRainCall({ s, persist, toast, onDone, mode = 'incoming', mu
     tick = setInterval(refreshTime, 500)
   }
 
-  /* ---------- 来电 ---------- */
+  /* ---------- 来电（原生来电壳） ---------- */
   function renderIncoming() {
     clearRoot()
     root.className = 'nightCall incoming rainCall'
@@ -224,7 +222,7 @@ export function startRainCall({ s, persist, toast, onDone, mode = 'incoming', mu
     requestAnimationFrame(() => root.querySelector('[data-rc="pick"]')?.focus({ preventScroll: true }))
   }
 
-  /* ---------- 接通 ---------- */
+  /* ---------- 接通（原生通话界面） ---------- */
   async function connect() {
     if (state.closed) return
     audio.stopRing()
@@ -237,6 +235,9 @@ export function startRainCall({ s, persist, toast, onDone, mode = 'incoming', mu
     state.await = null
     state.choice1 = null
     state.choice2 = null
+    state.logLines = []
+    state.logSet = new Set()
+    state.logOpen = false
     s.rainStory.videoTried = true
     s.rainStory.videoStatus = 'connected'
     persist?.()
@@ -267,12 +268,6 @@ export function startRainCall({ s, persist, toast, onDone, mode = 'incoming', mu
     state.locked = false
   }
 
-  function pipFor(round) {
-    if (!round || round.art === 'black') return null
-    if (round.art === 'B06') return { name: 'TV02', label: '树年' }
-    return { name: 'B06', label: '我' }
-  }
-
   function currentRound() {
     return state.rounds[state.r]
   }
@@ -281,44 +276,128 @@ export function startRainCall({ s, persist, toast, onDone, mode = 'incoming', mu
     return round?.lines[state.l]
   }
 
+  function remember(line) {
+    if (!line || state.logSet.has(line)) return
+    state.logSet.add(line)
+    state.logLines.push(line)
+  }
+
+  function showLine(line) {
+    const said = root.querySelector('.said')
+    if (!said || !line) return
+    const small = said.querySelector('small')
+    const p = said.querySelector('p')
+    const named = line.speaker === '树年' || line.speaker === '我'
+    small.hidden = !named
+    small.textContent = named ? line.speaker : ''
+    p.textContent = line.text
+    said.scrollTop = 0
+    remember(line)
+  }
+
+  function syncControls() {
+    const said = root.querySelector('.said')
+    const choices = root.querySelector('.rcChoices')
+    const next = root.querySelector('.rcNext')
+    const transcript = root.querySelector('.transcript')
+    if (transcript) transcript.hidden = !state.logOpen
+    if (said) said.hidden = !!state.logOpen || !!state.await
+    if (choices) choices.hidden = !!state.logOpen || !state.await
+    if (next) next.hidden = !!state.logOpen || !!state.await
+  }
+
+  function toggleLog(show) {
+    const btn = root.querySelector('.logCall')
+    const transcript = root.querySelector('.transcript')
+    if (!btn || !transcript) return
+    state.logOpen = !!show
+    btn.setAttribute('aria-expanded', String(state.logOpen))
+    if (state.logOpen) {
+      transcript.replaceChildren()
+      for (const line of state.logLines) {
+        const p = document.createElement('p')
+        p.textContent = (line.speaker === '树年' || line.speaker === '我' ? line.speaker + '　' : '') + line.text
+        transcript.append(p)
+      }
+      transcript.scrollTop = transcript.scrollHeight
+    }
+    syncControls()
+  }
+
+  function bindRound() {
+    root.querySelectorAll('[data-rc="hang"]').forEach((b) => {
+      b.onclick = (e) => {
+        e.stopPropagation()
+        finish('interrupted')
+      }
+    })
+    root.querySelectorAll('[data-rc="choice"]').forEach((b) => {
+      b.onclick = (e) => {
+        e.stopPropagation()
+        choose(b.dataset.key)
+      }
+    })
+    const logBtn = root.querySelector('.logCall')
+    if (logBtn) {
+      logBtn.onclick = (e) => {
+        e.stopPropagation()
+        toggleLog(!state.logOpen)
+      }
+    }
+    const next = root.querySelector('.rcNext')
+    if (next) {
+      next.onclick = (e) => {
+        e.stopPropagation()
+        advance()
+      }
+    }
+  }
+
   function renderRound() {
     const round = currentRound()
     if (!round) return
     const art = round.art || 'black'
     const { land: b, actor: a } = parseArt(art)
-    const pip = pipFor(round)
+    // B06 是“我”翻给树年看的檐外镜头：只放这个镜头，不再叠人物、不再有画中画。
+    const showActor = !!a && b !== 'B06'
     const line = currentLine()
+    state.logOpen = false
     root.className = 'nightCall rainCall connected' + (art === 'black' ? ' isBlack' : '')
     root.dataset.bg = b || ''
     root.innerHTML = `
-      <div class="rcStage">
-        <img class="rcLand" src="${artUrl(b)}" alt="">
-        ${a ? `<img class="rcActor" src="${artUrl(a)}" alt="">` : ''}
-        <div class="rcShade"></div>
-        <div class="rcRain" aria-hidden="true"></div>
+      <div class="callImage">
+        ${b ? `<img class="rcLand" src="${artUrl(b)}" alt="">` : ''}
+        ${showActor ? `<img class="rcActor" src="${artUrl(a)}" alt="">` : ''}
       </div>
-      <div class="rcTop">
-        <button type="button" class="rcRound" data-rc="hang" aria-label="挂断">‹</button>
-        <div class="rcCallWho"><b>树年</b><small>视频通话</small></div>
-        ${timerHtml()}
-        <button type="button" class="rcHang" data-rc="hang" aria-label="挂断视频">挂断</button>
+      <div class="callShade"></div>
+      <div class="talkLayer">
+        <header>
+          <span class="signal"><i></i><i></i><i></i><i></i></span>
+          <strong>树年</strong>
+          <time data-start="${state.startedAt || Date.now()}">00:00</time>
+          <button type="button" class="logCall" data-rc="log" aria-label="本次对话" aria-expanded="false">${icon('chat')}</button>
+        </header>
+        <div class="said" aria-live="polite"><small hidden></small><p></p></div>
+        <div class="rcChoices" hidden></div>
+        <aside class="transcript" hidden></aside>
+        <div class="controls">
+          <button type="button" class="writeCall rcNext" data-rc="next"><span>轻触继续</span></button>
+          <button type="button" class="hang" data-rc="hang" aria-label="挂断">${icon('call')}</button>
+        </div>
       </div>
-      ${pip ? `<div class="rcPip"><img src="${artUrl(pip.name)}" alt=""><span>${esc(pip.label)}</span></div>` : ''}
-      <div class="rcBottom">${
-        state.await
-          ? `<div class="rcChoices">${(state.await === 'c1' ? RAIN.video.choice1 : RAIN.video.choice2)
-              .map((o, i) => `<button type="button" class="rcChoice" data-rc="choice" data-key="${esc(o.key)}"><span>${i === 0 ? 'A' : 'B'}</span><b>${esc(o.label)}</b></button>`)
-              .join('')}<small>选一个</small></div>`
-          : line
-            ? speakerHtml(line)
-            : ''
-      }</div>
       <div class="rcFade"></div>`
-    root.querySelectorAll('[data-rc="hang"]').forEach((b) => (b.onclick = () => finish('interrupted')))
-    root.querySelectorAll('[data-rc="choice"]').forEach((b) => (b.onclick = (e) => {
-      e.stopPropagation()
-      choose(b.dataset.key)
-    }))
+    if (line) showLine(line)
+    if (state.await) {
+      const choices = root.querySelector('.rcChoices')
+      choices.innerHTML = (state.await === 'c1' ? RAIN.video.choice1 : RAIN.video.choice2)
+        .map(
+          (o, i) =>
+            `<button type="button" class="rcChoice" data-rc="choice" data-key="${esc(o.key)}"><span>${i === 0 ? 'A' : 'B'}</span><b>${esc(o.label)}</b></button>`,
+        )
+        .join('')
+    }
+    bindRound()
+    syncControls()
     refreshTime()
     if (state.await) requestAnimationFrame(() => root.querySelector('.rcChoice')?.focus({ preventScroll: true }))
     else root.focus?.({ preventScroll: true })
@@ -326,14 +405,13 @@ export function startRainCall({ s, persist, toast, onDone, mode = 'incoming', mu
 
   function renderLineOnly() {
     const line = currentLine()
-    const bottom = root.querySelector('.rcBottom')
-    if (!bottom || !line) return
-    bottom.innerHTML = speakerHtml(line)
-    root.querySelector('.rcFade')?.classList.remove('on')
+    if (!line) return
+    showLine(line)
+    syncControls()
   }
 
   function advance() {
-    if (state.closed || state.locked || state.mode !== 'connected' || state.await) return
+    if (state.closed || state.locked || state.mode !== 'connected' || state.await || state.logOpen) return
     const round = currentRound()
     if (!round) return
     if (state.l < round.lines.length - 1) {
@@ -393,14 +471,20 @@ export function startRainCall({ s, persist, toast, onDone, mode = 'incoming', mu
 
   const onDialogClick = (e) => {
     if (e.target.closest?.('[data-rc]')) return
+    if (state.logOpen || e.target.closest?.('.transcript')) return
     if (state.mode === 'connected') advance()
   }
   const onDialogKey = (e) => {
     if (e.key === 'Escape') {
       e.preventDefault()
+      if (state.logOpen) {
+        toggleLog(false)
+        return
+      }
       finish(state.mode === 'incoming' ? 'missed' : 'interrupted')
       return
     }
+    if (state.logOpen) return
     if (e.target.closest?.('button,input,textarea,select,a')) return
     if (['ArrowRight', ' ', 'Enter'].includes(e.key)) {
       e.preventDefault()
@@ -411,6 +495,10 @@ export function startRainCall({ s, persist, toast, onDone, mode = 'incoming', mu
   dialog.onkeydown = onDialogKey
   const onCancel = (e) => {
     e.preventDefault()
+    if (state.logOpen) {
+      toggleLog(false)
+      return
+    }
     if (state.mode === 'incoming') finish('missed')
     else finish('interrupted')
   }
@@ -419,7 +507,6 @@ export function startRainCall({ s, persist, toast, onDone, mode = 'incoming', mu
   }
   dialog.oncancel = onCancel
   dialog.onclose = onClose
-  dialog.onkeydown = null
 
   audio.start()
   if (state.mode === 'incoming') {

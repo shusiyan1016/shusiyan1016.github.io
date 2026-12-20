@@ -1,4 +1,4 @@
-﻿import { RAIN } from './rain-story-data.js?v=21orbit6'
+﻿import { RAIN } from './rain-story-data.js?v=21orbit7'
 
 /* 《一把伞的距离》阅读器（卡2）。只负责故事本身：
    - 对白磨砂框 / 星夜金边场景 / 分支选项 / 记录回看

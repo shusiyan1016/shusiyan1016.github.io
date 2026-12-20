@@ -1,122 +1,80 @@
-/* 卡2 次日视频来电。来电壳沿用游戏原生 #story .nightCall；接通后的预设镜头与
-   磨砂对白走 2.1 星夜蓝金玻璃，和阅读器、图鉴同一套语言。 */
+/* 卡2 次日视频来电。
+   来电与接通都复用游戏原生 #story .nightCall / .talkLayer / .said / .controls；
+   这里只补卡2的预设画面（大立绘居中、无画中画）和两处选择。 */
 
-#story .nightCall.rainCall .callImage {
-  background: url('./assets/card2.webp') center 28% / cover no-repeat, #0b1829;
-}
-#story .nightCall.rainCall .callImage::before { display: none; }
-#story .nightCall.rainCall .callerFace { background: url('./assets/card2.webp') center 22% / cover no-repeat, #241a18; }
-#story .nightCall.rainCall .callShade { background: linear-gradient(160deg, #071a31b8, #0a182bcc 46%, #040d1cf5); }
-#story .nightCall.rainCall.incoming .callShade { background: linear-gradient(160deg, #1e3a5cb0, #0c1c3266 43%, #040b1af8 105%); }
+/* ---------- 来电：完全沿用原生来电画面（solarium + 树年头像圈）；文字改为视频邀请 ---------- */
 
-#story .nightCall.rainCall.connected {
-  background: #02060c; overflow: hidden; text-align: left;
-  --rc-serif: 'Songti SC', STSong, SimSun, 'Noto Serif CJK SC', serif;
-  --rc-gold: #ffe1b7;
+/* ---------- 接通：原生通话界面 + 卡2镜头 ---------- */
+#story .rainCall.connected { background: #02060c; overflow: hidden; }
+#story .rainCall.connected .callImage { background: #02060c; }
+#story .rainCall.connected .callImage::before { display: none; }
+#story .rainCall .rcLand {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: 50% 50%;
 }
-#story .rainCall.connected button { font: inherit; }
-#story .rainCall .rcStage { position: absolute; inset: 0; z-index: 0; overflow: hidden; background: #02060c; }
-#story .rainCall .rcLand { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; animation: rcDrift 14s ease-in-out infinite alternate; }
-#story .rainCall .rcActor {
-  position: absolute; right: 3%; bottom: -2%; height: 101%; width: auto; max-width: 64%;
-  object-fit: contain; object-position: bottom right; animation: rcSway 9s ease-in-out infinite alternate;
-  filter: drop-shadow(0 14px 42px rgba(0, 0, 0, .42));
-}
-#story .rainCall[data-bg='B03'] .rcLand { object-position: 65% 50%; }
-#story .rainCall[data-bg='B06'] .rcLand { object-position: 55% 50%; }
+#story .rainCall[data-bg='B06'] .rcLand { object-position: 50% 50%; }
 #story .rainCall[data-bg='V03'] .rcLand { object-position: 50% 50%; }
-#story .rainCall .rcShade {
-  position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(180deg, rgba(3, 9, 17, .62) 0%, rgba(3, 9, 17, .14) 22%, transparent 43%, transparent 58%, rgba(3, 9, 17, .78) 100%);
+/* 立绘放大、居中：不再偏在一角，也不再额外叠画中画。 */
+#story .rainCall .rcActor {
+  position: absolute; left: 50%; bottom: 0; translate: -50% 0;
+  height: 96%; width: auto; max-width: 126%;
+  object-fit: contain; object-position: center bottom;
+  filter: drop-shadow(0 14px 42px rgba(0, 0, 0, .4));
 }
-#story .rainCall .rcRain {
-  position: absolute; inset: -25% -10% -10%; pointer-events: none; opacity: .4; mix-blend-mode: screen;
-  background-image: repeating-linear-gradient(104deg, transparent 0 24px, rgba(209, 232, 255, .13) 24px 25px, transparent 25px 49px);
-  background-size: 146px 146px; animation: rcRainFall 1.7s linear infinite;
-}
-#story .rainCall.isBlack .rcStage { background: #01050a; }
-#story .rainCall.isBlack .rcLand, #story .rainCall.isBlack .rcActor, #story .rainCall.isBlack .rcRain { visibility: hidden; }
-#story .rainCall.isBlack .rcShade { opacity: .35; }
+#story .rainCall.isBlack .rcLand,
+#story .rainCall.isBlack .rcActor { visibility: hidden; }
+#story .rainCall.isBlack .callImage { background: #01050a; }
 
-/* 顶栏 */
-#story .rainCall .rcTop {
-  position: absolute; z-index: 6; top: 0; left: 0; right: 0;
-  height: calc(env(safe-area-inset-top, 0px) + clamp(64px, 9.4dvh, 86px));
-  padding: env(safe-area-inset-top, 0px) max(env(safe-area-inset-right, 0px), clamp(12px, 3.4vw, 34px)) 0 max(env(safe-area-inset-left, 0px), clamp(12px, 3.4vw, 34px));
-  display: flex; align-items: center; gap: 10px;
-}
-#story .rainCall .rcRound {
-  width: 44px; height: 44px; flex: 0 0 44px; display: inline-grid; place-items: center; border-radius: 50%;
-  color: #fff9ee; background: rgba(11, 27, 51, .48); border: 1px solid rgba(255, 234, 200, .36);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-  font: 400 29px/1 Georgia, serif; padding-bottom: 4px;
-}
-#story .rainCall .rcCallWho { display: flex; flex-direction: column; line-height: 1.22; min-width: 0; text-shadow: 0 2px 12px rgba(0, 0, 0, .8); }
-#story .rainCall .rcCallWho b { font: 500 18px/1.2 var(--rc-serif); letter-spacing: .12em; color: #fff9ee; }
-#story .rainCall .rcCallWho small { font-size: 10.5px; letter-spacing: .12em; color: #d7c7b0; margin-top: 2px; }
-#story .rainCall .rcTime { margin-left: 4px; font-variant-numeric: tabular-nums; font-size: 13px; letter-spacing: .08em; color: var(--rc-gold); text-shadow: 0 2px 12px rgba(0, 0, 0, .8); }
-#story .rainCall .rcHang {
-  margin-left: auto; min-height: 42px; padding: 0 18px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
-  background: linear-gradient(135deg, #f08a7d, #c94d43); color: #fff6ef; font: 600 13px/1 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  letter-spacing: .1em; border: 1px solid rgba(255, 232, 214, .65); box-shadow: 0 10px 28px rgba(120, 28, 22, .38);
-}
+/* 无画中画：直接不放 .rcPip；旧样式已移除。 */
 
-/* 画中画 */
-#story .rainCall .rcPip {
-  position: absolute; z-index: 4; top: calc(env(safe-area-inset-top, 0px) + 76px); right: clamp(12px, 2.6vw, 28px);
-  width: clamp(86px, 11vw, 144px); aspect-ratio: 3 / 4; border-radius: 16px; overflow: hidden;
-  border: 1.5px solid rgba(255, 238, 208, .68); box-shadow: 0 14px 44px rgba(0, 0, 0, .5); background: #0a1728;
-  animation: rcPipIn .4s ease both;
+/* ---------- 选择：沿用原生玻璃控件语言，放在原字幕区域上方 ---------- */
+#story .rainCall .rcChoices {
+  position: absolute; z-index: 6;
+  left: 7%; right: 7%; bottom: calc(15dvh + var(--end));
+  display: flex; flex-direction: column; gap: 10px;
+  max-height: 44dvh; overflow-y: auto; scrollbar-width: none;
 }
-#story .rainCall .rcPip img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
-#story .rainCall .rcPip span {
-  position: absolute; left: 7px; bottom: 6px; padding: 2px 7px; border-radius: 999px;
-  background: rgba(4, 10, 18, .62); font: 400 9.5px/1.4 'PingFang SC', 'Microsoft YaHei', sans-serif; letter-spacing: .1em; color: #fff4df;
-  backdrop-filter: blur(6px);
-}
-
-/* 底部对白 / 选择 */
-#story .rainCall .rcBottom {
-  position: absolute; z-index: 5; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + clamp(14px, 4dvh, 34px));
-  padding: 0 14px; display: flex; justify-content: center;
-}
-#story .rainCall .rcLine {
-  width: min(88vw, 960px); max-height: min(42dvh, 330px); overflow-y: auto;
-  padding: clamp(14px, 2.2dvh, 22px) clamp(18px, 2.8vw, 34px) clamp(18px, 2.5dvh, 24px);
-  background: linear-gradient(135deg, rgba(15, 40, 76, .72), rgba(7, 22, 44, .6));
-  border: 1px solid rgba(255, 232, 197, .42); border-radius: 22px;
-  backdrop-filter: blur(20px) saturate(1.16); -webkit-backdrop-filter: blur(20px) saturate(1.16);
-  box-shadow: 0 22px 70px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255, 255, 255, .14);
-  cursor: pointer; user-select: none; animation: rcLineIn .32s cubic-bezier(.22, .8, .3, 1) both;
-}
-#story .rainCall .rcLineHead { display: flex; align-items: center; gap: 9px; margin-bottom: 7px; font-family: var(--rc-serif); font-size: clamp(14px, 1.3vw, 17px); letter-spacing: .18em; color: var(--rc-gold); }
-#story .rainCall .rcLineHead i { font-style: normal; font-size: 11px; }
-#story .rainCall .rcLineHead b { font-weight: 600; }
-#story .rainCall .rcLineHead span { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(255, 230, 190, .58), rgba(255, 230, 190, .08) 62%, transparent); }
-#story .rainCall .rcLine p {
-  margin: 0; font-family: var(--rc-serif); font-size: clamp(17px, 1.55vw, 23px); line-height: 1.9; letter-spacing: .045em;
-  color: #fff9ee; text-shadow: 0 2px 12px rgba(0, 0, 0, .42); white-space: pre-wrap; word-break: break-word;
-}
-#story .rainCall .rcHint {
-  display: block; text-align: right; margin-top: 6px; font-size: 10px; letter-spacing: .16em;
-  color: rgba(255, 241, 219, .52); animation: rcPulse 2.6s ease-in-out infinite;
-}
-#story .rainCall .rcChoices { width: min(88vw, 560px); display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+#story .rainCall .rcChoices::-webkit-scrollbar { display: none; }
 #story .rainCall .rcChoice {
-  width: 100%; min-height: 58px; display: flex; align-items: center; gap: 14px; padding: 12px 20px; text-align: left;
-  border-radius: 18px; border: 1px solid rgba(255, 232, 197, .44);
-  background: linear-gradient(120deg, rgba(15, 40, 76, .84), rgba(8, 22, 44, .72));
-  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-  box-shadow: 0 16px 46px rgba(0, 0, 0, .36), inset 0 1px 0 rgba(255, 255, 255, .13);
-  transition: transform .2s, background .2s, border-color .2s;
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px;
+  padding: 11px 17px; border-radius: 24px; text-align: left; color: #fff;
+  background: rgba(35, 24, 28, .56); border: 1px solid rgba(255, 255, 255, .22);
+  backdrop-filter: blur(18px) saturate(1.05); -webkit-backdrop-filter: blur(18px) saturate(1.05);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .12);
+  transition: background .18s, border-color .18s, transform .18s;
 }
 #story .rainCall .rcChoice > span {
-  width: 30px; height: 30px; flex: 0 0 30px; display: inline-grid; place-items: center; border-radius: 50%;
-  border: 1px solid rgba(255, 232, 197, .46); color: var(--rc-gold); font: 400 13px/1 Georgia, serif;
+  width: 28px; height: 28px; flex: 0 0 28px; display: inline-grid; place-items: center;
+  border-radius: 50%; border: 1px solid rgba(255, 255, 255, .34);
+  color: #ffe3c0; font: 400 12px/1 Georgia, serif;
 }
-#story .rainCall .rcChoice b { font-family: var(--rc-serif); font-weight: 500; font-size: clamp(17px, 1.55vw, 21px); letter-spacing: .045em; color: #fff9ef; }
-#story .rainCall .rcChoice:hover { transform: translateY(-2px); border-color: rgba(255, 232, 197, .86); background: linear-gradient(120deg, rgba(38, 58, 86, .92), rgba(64, 54, 48, .72)); }
-#story .rainCall .rcChoices > small { text-align: center; font-size: 11.5px; letter-spacing: .2em; color: rgba(255, 241, 219, .56); }
+#story .rainCall .rcChoice b {
+  font: 500 clamp(16px, 4.6cqw, 20px) / 1.45 var(--title); letter-spacing: .03em; color: #fffaf4;
+}
+#story .rainCall .rcChoice:hover { background: rgba(59, 38, 42, .66); border-color: rgba(255, 255, 255, .48); transform: translateY(-1px); }
+#story .rainCall .rcChoice:active { transform: scale(.99); }
+
+/* 原生挂断键始终靠右；只有继续键或选择时才让出左侧。 */
+#story .rainCall .controls .hang { margin-left: auto; }
+
+/* ---------- 底部继续键：接在原生控制条里，和挂断并排 ---------- */
+#story .rainCall .controls .rcNext {
+  flex: 1 1 auto; width: auto; min-width: 0; height: 48px;
+  display: flex; align-items: center; justify-content: flex-start;
+  padding: 0 20px; color: #fff; letter-spacing: .03em;
+  background: rgba(255, 255, 255, .13); border: 1px solid rgba(255, 255, 255, .16);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+}
+#story .rainCall .controls .rcNext span { font: 400 15px/1 var(--title); color: #fffaf4; letter-spacing: .06em; }
+#story .rainCall .controls .rcNext:hover { background: rgba(255, 255, 255, .2); }
+
+/* 原生字幕：只让树年 / 我出现名字；旁白不挂标题。 */
+#story .rainCall .said small { color: #fff; }
+#story .rainCall .said small[hidden] { display: none !important; }
+
+/* 记录面板：沿用原生 transcript 的排版，加一点暖色边。 */
+#story .rainCall .transcript { border: 1px solid rgba(255, 255, 255, .08); }
+#story .rainCall .transcript p { font-family: var(--title); font-size: 16px; line-height: 1.8; }
 
 #story .rainCall .rcFade {
   position: absolute; inset: 0; z-index: 20; background: #01050a; opacity: 0; pointer-events: none;
@@ -124,38 +82,17 @@
 }
 #story .rainCall .rcFade.on { opacity: 1; }
 
-@keyframes rcDrift { from { transform: scale(1.02) translate3d(0, 0, 0); } to { transform: scale(1.075) translate3d(-1%, -0.9%, 0); } }
-@keyframes rcSway { from { transform: translateY(0) scale(1.005); } to { transform: translateY(-0.7%) scale(1.024); } }
-@keyframes rcRainFall { from { background-position: 0 0; } to { background-position: -46px 146px; } }
-@keyframes rcPipIn { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: scale(1); } }
-@keyframes rcLineIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes rcPulse { 0%, 100% { opacity: .42; } 50% { opacity: .88; } }
-
-@media (orientation: portrait) {
-  /* 用独立的 translate 居中，避免被呼吸动画的 transform 覆盖。 */
-  #story .rainCall .rcActor { left: 50%; right: auto; translate: -50% 0; height: 97%; max-width: 88%; }
-  #story .rainCall .rcLand { object-position: 60% 50%; }
-  #story .rainCall[data-bg='B03'] .rcLand { object-position: 62% 50%; }
-  #story .rainCall[data-bg='B06'] .rcLand { object-position: 55% 50%; }
-}
+/* ---------- 手机 ---------- */
 @media (max-width: 720px) {
-  #story .rainCall .rcTop { height: calc(env(safe-area-inset-top, 0px) + 58px); left: 10px; right: 10px; padding-left: max(env(safe-area-inset-left, 0px), 0px); padding-right: max(env(safe-area-inset-right, 0px), 0px); gap: 7px; }
-  #story .rainCall .rcRound { width: 42px; height: 42px; flex-basis: 42px; }
-  #story .rainCall .rcCallWho b { font-size: 16px; }
-  #story .rainCall .rcHang { min-height: 40px; padding: 0 14px; font-size: 12px; }
-  #story .rainCall .rcPip { top: calc(env(safe-area-inset-top, 0px) + 62px); right: 10px; width: 86px; border-radius: 13px; }
-  #story .rainCall .rcBottom { bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); padding: 0 10px; }
-  #story .rainCall .rcLine { width: 100%; max-height: 38dvh; padding: 13px 16px 18px; border-radius: 20px; }
-  #story .rainCall .rcLine p { font-size: 16px; line-height: 1.84; }
-  #story .rainCall .rcLineHead { font-size: 13px; margin-bottom: 5px; }
-  #story .rainCall .rcChoices { width: 100%; gap: 10px; }
-  #story .rainCall .rcChoice { min-height: 56px; padding: 11px 16px; }
-  #story .rainCall .rcChoice b { font-size: 17px; }
+  #story .rainCall .rcActor { height: 94%; max-width: 128%; }
+  #story .rainCall .rcChoices { left: 6%; right: 6%; bottom: calc(15dvh + var(--end)); gap: 9px; max-height: 40dvh; }
+  #story .rainCall .rcChoice { min-height: 52px; padding: 10px 14px; border-radius: 22px; }
+  #story .rainCall .controls .rcNext { padding: 0 16px; }
 }
 @media (max-height: 620px) and (orientation: landscape) {
-  #story .rainCall .rcLine { max-height: 44dvh; padding: 10px 18px 13px; }
-  #story .rainCall .rcLine p { font-size: 15.5px; line-height: 1.72; }
-  #story .rainCall .rcTop { height: calc(env(safe-area-inset-top, 0px) + 54px); }
+  #story .rainCall .rcActor { height: 98%; max-width: 96%; }
+  #story .rainCall .rcChoices { bottom: calc(13dvh + var(--end)); max-height: 50dvh; }
+  #story .rainCall .controls .rcNext { height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   #story .rainCall *, #story .rainCall *::before, #story .rainCall *::after { animation: none !important; transition: none !important; }

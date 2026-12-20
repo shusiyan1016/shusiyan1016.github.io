@@ -1,17 +1,17 @@
-﻿import { ribbon, labeled, decorate, saveAppearance, pagination, albumStrip, toggleRow, glyph } from './collection.js?v=21orbit6'
-import {icon} from './icons.js?v=21orbit6'
-import { effects } from './sound.js?v=21orbit6'
-import { inspectCard } from './foil.js?v=21orbit6'
-import { pauseReply } from './intent.js?v=21orbit6'
-import { adjust, privateTopic } from './core.js?v=21orbit6'
-import { respond } from './persona.js?v=21orbit6'
-import { storyInfo } from './story.js?v=21orbit6'
-import { createExhibit } from './exhibit.js?v=21orbit6'
-import { createArchive } from './archive.js?v=21orbit6'
-import { openRainReader } from './rain-story.js?v=21orbit6'
-import { startRainCall } from './rain-call.js?v=21orbit6'
-import { renderRainSms } from './rain-phone.js?v=21orbit6'
-import { RAIN } from './rain-story-data.js?v=21orbit6'
+﻿import { ribbon, labeled, decorate, saveAppearance, pagination, albumStrip, toggleRow, glyph } from './collection.js?v=21orbit7'
+import {icon} from './icons.js?v=21orbit7'
+import { effects } from './sound.js?v=21orbit7'
+import { inspectCard } from './foil.js?v=21orbit7'
+import { pauseReply } from './intent.js?v=21orbit7'
+import { adjust, privateTopic } from './core.js?v=21orbit7'
+import { respond } from './persona.js?v=21orbit7'
+import { storyInfo } from './story.js?v=21orbit7'
+import { createExhibit } from './exhibit.js?v=21orbit7'
+import { createArchive } from './archive.js?v=21orbit7'
+import { openRainReader } from './rain-story.js?v=21orbit7'
+import { startRainCall } from './rain-call.js?v=21orbit7'
+import { rainSmsGroups, rainCallCard } from './rain-phone.js?v=21orbit7'
+import { RAIN } from './rain-story-data.js?v=21orbit7'
 
 // 卡2 的朋友圈动态：试玩版用 F01 +「两条小鱼~」+ 第二组评论；只放朋友圈，不占相册。
 const RAIN_MOMENT = {
@@ -23,6 +23,19 @@ const RAIN_MOMENT = {
   form: 'adult',
   src: 'assets/rain/F01.webp',
   at: 0,
+}
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+// 卡2 朋友圈的回复选项：只见证玩家自己选的那句，不再替玩家自动发评论。
+function rainReplyPairs() {
+  const comments = RAIN.moments.comments || []
+  const pairs = []
+  for (let i = 0; i < comments.length - 1; i++) {
+    if (comments[i].from === '我' && comments[i + 1].from === '树年') {
+      pairs.push({ t: comments[i].text, answer: comments[i + 1].text })
+      i++
+    }
+  }
+  return pairs
 }
 
 const photographs = [
@@ -182,11 +195,9 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
     for (const nav of [$('messageNav'), $('socialNav')]) {
       if (!nav) continue
       nav.querySelector('[data-target=朋友圈]')?.classList.toggle('unread', !!count || rainMoments)
-      nav.querySelector('[data-target=短信]')?.classList.toggle('unread', rainSms)
+      // 卡2 的短信就在「消息」里；红点亮在消息入口上。
+      nav.querySelector('[data-target=消息]')?.classList.toggle('unread', rainSms)
     }
-    document.querySelectorAll('[data-target=短信]').forEach((b) => {
-      b.hidden = !s.rainStory?.smsUnlocked
-    })
     $('feed')?.classList.toggle('fresh', rainMoments)
     $('inbox').classList.toggle('red', !!count)
   }
@@ -208,32 +219,13 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
     if (id !== 'card2') return ''
     return s.rainStory?.read ? '重温故事' : '阅读故事'
   }
+  // 旧版自动替玩家发过两条评论、并立刻贴上树年的回复；这里清掉旧自动项。
+  // 新流程里，评论必须由玩家点选/输入，树年的回复会延后出现。
   function seedRainMoment() {
     s.discussion ??= []
-    const comments = RAIN.moments.comments || []
-    const pairs = []
-    for (let i = 0; i < comments.length - 1; i++) {
-      if (comments[i].from === '我' && comments[i + 1].from === '树年') {
-        pairs.push({ t: comments[i].text, answer: comments[i + 1].text })
-        i++
-      }
-    }
-    const existing = new Set(s.discussion.filter((c) => c.id === 'rain').map((c) => c.t))
-    let added = false
-    pairs.forEach((c, i) => {
-      if (existing.has(c.t)) return
-      s.discussion.push({
-        id: 'rain',
-        form: false,
-        t: c.t,
-        answer: c.answer,
-        at: Date.now() + i,
-        seen: true,
-        source: '一把伞的距离',
-      })
-      added = true
-    })
-    if (added) persist?.()
+    const before = s.discussion.length
+    s.discussion = s.discussion.filter((c) => !(c.id === 'rain' && c.source === '一把伞的距离'))
+    if (s.discussion.length !== before) persist?.()
   }
   function recordRainEcho() {
     const echo = s.rainStory?.echoText
@@ -286,6 +278,7 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
         s.rainStory.momentAt ||= Date.now()
         s.rainStory.smsUnread = true
         s.rainStory.momentsUnread = true
+        if (!(s.rainStory.smsShown > 0)) s.rainStory.smsShown = 1
         seedRainMoment()
         recordRainEcho()
         persist()
@@ -306,14 +299,78 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
       },
     })
   }
-  function sms() {
-    content.replaceChildren()
-    content.scrollTop = 0
-    if (!s.rainStory?.smsUnlocked) {
-      content.append(make('p', 'blankReplies', '还没有短信。'))
-      return
+  // 卡2 短信接在手机「消息」的对话下面：一点一句，玩家自己点开；
+  // 视频记录与尾信也在同一段对话里，不再单独开「短信」页。
+  function attachSms() {
+    const thread = $('thread')
+    if (!thread) return
+    thread.querySelector('#rainSmsThread')?.remove()
+    if (!s.rainStory?.smsUnlocked || s.young) return
+    const groups = rainSmsGroups(s)
+    const flat = groups.flatMap((g) => g.items)
+    const total = flat.length
+    if (!total) return
+    const shown = Math.max(1, Math.min(total, Number(s.rainStory.smsShown) || 1))
+    s.rainStory.smsShown = shown
+    const wrap = document.createElement('div')
+    wrap.id = 'rainSmsThread'
+    wrap.className = 'rainSmsThread'
+    const heading = document.createElement('div')
+    heading.className = 'chatDate rainSmsHeading'
+    heading.textContent = '《一把伞的距离》之后'
+    wrap.append(heading)
+    let left = shown
+    for (const group of groups) {
+      if (left <= 0) break
+      const date = document.createElement('div')
+      date.className = 'chatTime rainSmsDate'
+      date.textContent = group.label
+      wrap.append(date)
+      for (const item of group.items) {
+        if (left <= 0) break
+        if (item.type === 'call') {
+          const row = document.createElement('div')
+          row.className = 'rainSmsCallRow'
+          row.append(rainCallCard(s, (kind) => startRainCallFlow(kind === 'rewatch' ? 'rewatch' : 'callback')))
+          wrap.append(row)
+        } else {
+          const mine = item.from === 'me'
+          const row = document.createElement('div')
+          row.className = 'message' + (mine ? ' mine' : '')
+          const pic = avatar(s.young, mine)
+          const body = document.createElement('div')
+          const label = document.createElement('small')
+          label.textContent = mine ? (s.nickname === 'user' ? '我' : s.nickname) : '树年'
+          const bubble = document.createElement('div')
+          bubble.className = 'bubble'
+          bubble.textContent = item.text
+          body.append(label, bubble)
+          row.append(pic, body)
+          wrap.append(row)
+        }
+        left--
+      }
     }
-    content.append(renderRainSms({ s, onCall: (kind) => startRainCallFlow(kind === 'rewatch' ? 'rewatch' : 'callback') }))
+    const remaining = total - shown
+    if (remaining > 0) {
+      const next = document.createElement('button')
+      next.type = 'button'
+      next.className = 'rainSmsNext'
+      next.dataset.rainSmsNext = '1'
+      next.textContent = '轻触继续 · 还有 ' + remaining + ' 条'
+      next.setAttribute('aria-label', '查看下一条短信')
+      next.onclick = (e) => {
+        e.stopPropagation()
+        const nextItem = flat[shown]
+        s.rainStory.smsShown = Math.min(total, shown + 1)
+        persist?.()
+        effects.play(nextItem?.type === 'msg' && nextItem.from === 'me' ? 'send' : 'receive')
+        attachSms()
+      }
+      wrap.append(next)
+    }
+    thread.append(wrap)
+    thread.scrollTop = thread.scrollHeight
   }
 
   function display(list, index, plain = viewer.open && !!viewer.querySelector('.framed.plain')) {
@@ -621,13 +678,20 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
     const prev=(parent?[...history.filter(x=>x!==parent).slice(-2),parent]:history.slice(-3))
       .flatMap(x=>['我　'+x.t,'树年　'+x.answer])
     const actor={young:!!c.form}
-    const cloud=!publicBoundary(c.t)
+    const rain=p.id==='rain'
+    const cloud=!rain&&!publicBoundary(c.t)
     if(cloud&&!remote()){open('AI 与语音');return}
     delete c.failed;delete c.error
     const task={ctrl:new AbortController(),text:''}
     pending.set(c,task);refreshReply(p,c)
     try{
-      if(cloud){
+      // 朋友圈的回复都先等一会儿：玩家能看见“正在回复…”，不会立刻弹出来。
+      await sleep(rain?5500:4500+Math.random()*3000)
+      if(!s.discussion.includes(c)||task.ctrl.signal.aborted)return
+      if(rain){
+        const approved=rainReplyPairs().find(x=>x.t===c.t)
+        c.answer=approved?approved.answer:momentAnswer(actor,p,c.t,prev)
+      }else if(cloud){
         const r=await respond({young:!!c.form,channel:'public',post:p.text,postId:p.id,postTitle:p.title,
           postAlt:p.alt || undefined,text:c.t,publicRecent:prev,remote:true},'',true,task.ctrl.signal,(line)=>{
           if(task.ctrl.signal.aborted)return
@@ -710,6 +774,40 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
       row.append(del)
       box.append(row, replyRow(p, c))
     }
+    // 卡2 动态：评论由玩家自己点选；没选之前不会出现“我”的评论或树年的回复。
+    if (p.id === 'rain') {
+      const used = new Set(s.discussion.filter((c) => owns(c) && c.id === 'rain').map((c) => c.t))
+      const remaining = rainReplyPairs().filter((x) => !used.has(x.t))
+      if (remaining.length) {
+        const opts = make('div', 'rainReplyOptions')
+        opts.append(make('span', 'rainReplyLabel', '你可以这样回'))
+        for (const pair of remaining) {
+          const b = button(
+            pair.t,
+            () => {
+              if (s.discussion.some((c) => c.id === 'rain' && owns(c) && c.t === pair.t)) return
+              const c = {
+                form: s.young,
+                id: p.id,
+                t: pair.t,
+                at: Math.max(Date.now(), (s.discussion.at(-1)?.at || 0) + 1),
+                target: 0,
+                choice: true,
+              }
+              s.discussion = [...s.discussion, c].slice(-100)
+              persist()
+              effects.play('send')
+              drawComments(box, p)
+              box.lastElementChild?.scrollIntoView({ block: 'nearest' })
+              answer(p, c)
+            },
+            'rainReplyOption',
+          )
+          opts.append(b)
+        }
+        box.append(opts)
+      }
+    }
   }
   let replyFilter=0
   function notifications() {
@@ -745,7 +843,8 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
     content.append(button('返回朋友圈', () => open('朋友圈')))
   }
   function feed() {
-
+    // 打开朋友圈时顺手清掉旧版替玩家自动发的卡2评论；新的评论必须由玩家自己选。
+    seedRainMoment()
     const n = button('', () => open('互动消息'), 'alertBar')
     n.id = 'newReplies'
     content.append(n)
@@ -913,5 +1012,5 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
     c.error ||= '上次回复未完成，评论已保留'
   }
   badge()
-  return {feed,photos,gallery,notifications,badge,sms}
+  return {feed,photos,gallery,notifications,badge,attachSms}
 }

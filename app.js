@@ -1,23 +1,23 @@
-﻿import {makeRoom} from './room.js?v=21orbit6'
-import { connectPanel } from './connect.js?v=21orbit6'
-import { roomSettings,paperSettings,profilePage,paperNotes,callLog } from './letter.js?v=21orbit6'
-import { soundtrack } from './music.js?v=21orbit6'
-import { answerBear } from './bears.js?v=21orbit6'
-import { links, relayHosted } from './links.js?v=21orbit6'
-import { effects } from './sound.js?v=21orbit6'
-import { incoming } from './call.js?v=21orbit6'
-import { wrapGifts } from './gifting.js?v=21orbit6'
-import { createAlbum } from './album.js?v=21orbit6'
-import { createStage } from './stage.js?v=21orbit6'
-import { makeChat, profile } from './chat.js?v=21orbit6'
-import { createContact } from './contact.js?v=21orbit6'
-import { createVoice } from './voice.js?v=21orbit6'
-import { activityFor, tick, conversation } from './life.js?v=21orbit6'
-import { icon } from './icons.js?v=21orbit6'
-import { fresh, adjust, emotions, visible, prepare, recall } from './core.js?v=21orbit6'
-import { save, listProfiles, loadProfile, newProfile, deleteProfile, clearProfile } from './storage.js?v=21orbit6'
-import { respond } from './persona.js?v=21orbit6'
-import { createDaily } from './daily.js?v=21orbit6'
+﻿import {makeRoom} from './room.js?v=21orbit7'
+import { connectPanel } from './connect.js?v=21orbit7'
+import { roomSettings,paperSettings,profilePage,paperNotes,callLog } from './letter.js?v=21orbit7'
+import { soundtrack } from './music.js?v=21orbit7'
+import { answerBear } from './bears.js?v=21orbit7'
+import { links, relayHosted } from './links.js?v=21orbit7'
+import { effects } from './sound.js?v=21orbit7'
+import { incoming } from './call.js?v=21orbit7'
+import { wrapGifts } from './gifting.js?v=21orbit7'
+import { createAlbum } from './album.js?v=21orbit7'
+import { createStage } from './stage.js?v=21orbit7'
+import { makeChat, profile } from './chat.js?v=21orbit7'
+import { createContact } from './contact.js?v=21orbit7'
+import { createVoice } from './voice.js?v=21orbit7'
+import { activityFor, tick, conversation } from './life.js?v=21orbit7'
+import { icon } from './icons.js?v=21orbit7'
+import { fresh, adjust, emotions, visible, prepare, recall } from './core.js?v=21orbit7'
+import { save, listProfiles, loadProfile, newProfile, deleteProfile, clearProfile } from './storage.js?v=21orbit7'
+import { respond } from './persona.js?v=21orbit7'
+import { createDaily } from './daily.js?v=21orbit7'
 const $ = (id) => document.getElementById(id)
 const stats = [
   ['好感', 'heart', '#d88487'],
@@ -40,6 +40,8 @@ function updateChat() {
       : relayHosted ? '站点 AI 未配置' : '点此配置 AI',
   )
   if(busy && partial)chat?.stream(partial)
+  // 卡2 的短信接在「消息」对话里，随聊天一起重绘。
+  album?.attachSms?.()
 }
 let s = fresh(),
   logs = [],
@@ -459,7 +461,7 @@ function backPage(){
 function open(name,returning=false) {
   const panel=$('panel'),prev=panel.dataset.view
   const scroll=$('content').scrollTop
-  const section=['通话','朋友圈','相册','手机设置','短信']
+  const section=['通话','朋友圈','相册','手机设置']
   if(!returning&&$('phone').open&&section.includes(name)&&section.includes(prev)){
     if(name===prev&&panel.open){$('content').scrollTop=0;return}
     trail.length=0
@@ -487,17 +489,12 @@ function open(name,returning=false) {
       album?.badge()
     }
   }
-  if (name === '短信' && s.rainStory?.smsUnread) {
-    s.rainStory.smsUnread = false
-    persist()
-    album?.badge()
-  }
   voice?.cancel()
   if ($('panel').open && $('panel').dataset.view === '手机设置') links.stop()
   $('panel').dataset.view = name
-  $('title').textContent = ({今日状态:'相处手记',设置:'个人设置',互动消息:'朋友圈回复',树年的档案:'人物档案',手机设置:$('phone').open?'我':'头像与拍一拍',图鉴:'回忆图鉴',修改称呼:'修改称呼',短信:'短信'})[name]||name
-  $('returnHome').hidden=name==='朋友圈'||name==='短信'||$('story').open
-  $('socialNav').hidden=$('story').open||!$('phone').open || !['朋友圈','互动消息','手机设置','相册','通话','短信'].includes(name)
+  $('title').textContent = ({今日状态:'相处手记',设置:'个人设置',互动消息:'朋友圈回复',树年的档案:'人物档案',手机设置:$('phone').open?'我':'头像与拍一拍',图鉴:'回忆图鉴',修改称呼:'修改称呼'})[name]||name
+  $('returnHome').hidden=name==='朋友圈'||$('story').open
+  $('socialNav').hidden=$('story').open||!$('phone').open || !['朋友圈','互动消息','手机设置','相册','通话'].includes(name)
   for(const b of $('socialNav').children)b.ariaPressed=String(b.dataset.target===(name==='互动消息'?'朋友圈':name))
   $('inbox').hidden = name !== '朋友圈'
   $('content').replaceChildren()
@@ -505,7 +502,6 @@ function open(name,returning=false) {
   else if (name === '相册') album.photos()
   else if (name === '图鉴') album.gallery()
   else if (name === '朋友圈') album.feed()
-  else if (name === '短信') album.sms()
   else if (name === '互动消息') album.notifications()
   else if (name === '手机设置')
     profile({
@@ -650,6 +646,12 @@ $('history').onclick = () => {
   silence()
   parcel.close()
   links.stop()
+  // 打开消息即读掉卡2的短信红点；短信就在消息对话里。
+  if (s.rainStory?.smsUnread) {
+    s.rainStory.smsUnread = false
+    persist()
+    album?.badge()
+  }
   chat.show(true)
   updateChat()
 }
@@ -671,13 +673,13 @@ $('modeLabel').onclick=()=>open('AI 与语音')
 $('callList').onclick=()=>open('通话')
 $('smiley').onclick=()=> $('emoji').click()
 $('expandTools').onclick=()=>{$('tools').hidden=!$('tools').hidden;$('stickers').hidden=true}
-for(const [target,label,art] of [['消息','消息','chat'],['短信','短信','chat'],['通话','通话','call'],['朋友圈','朋友圈','moments'],['相册','相册','image'],['手机设置','我','user']]){
+for(const [target,label,art] of [['消息','消息','chat'],['通话','通话','call'],['朋友圈','朋友圈','moments'],['相册','相册','image'],['手机设置','我','user']]){
  const b=document.createElement('button')
- b.dataset.target=target;b.innerHTML=icon(art);b.append(label);b.hidden=target==='短信'
+ b.dataset.target=target;b.innerHTML=icon(art);b.append(label)
  b.onclick=()=>target==='消息'?$('panel').close():open(target)
  $('socialNav').append(b)
  const twin=b.cloneNode(true)
- twin.onclick=b.onclick;twin.ariaPressed=String(target==='消息');twin.hidden=b.hidden
+ twin.onclick=b.onclick;twin.ariaPressed=String(target==='消息')
  $('messageNav').append(twin)
 }
 $('panel').onclose = () => {
