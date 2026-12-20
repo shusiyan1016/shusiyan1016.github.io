@@ -1,5 +1,5 @@
-﻿import { glyph } from './collection.js?v=21orbit13'
-import { effects } from './sound.js?v=21orbit13'
+﻿import { glyph } from './collection.js?v=21orbit14'
+import { effects } from './sound.js?v=21orbit14'
 
 const pad = n => String(n).padStart(2, '0')
 const full = id => window.artURL?.[id] || 'assets/' + id + '.webp'

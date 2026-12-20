@@ -1,4 +1,4 @@
-﻿import { STORY_VERSION, storyInfo, formFor } from './story-core.js?v=21orbit13'
+﻿import { STORY_VERSION, storyInfo, formFor } from './story-core.js?v=21orbit14'
 
 const pending = new Set(storyInfo.map((item) => item.id))
 const placeholder = (id) => {

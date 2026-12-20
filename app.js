@@ -1,23 +1,23 @@
-﻿import {makeRoom} from './room.js?v=21orbit13'
-import { connectPanel } from './connect.js?v=21orbit13'
-import { roomSettings,paperSettings,profilePage,paperNotes,callLog } from './letter.js?v=21orbit13'
-import { soundtrack } from './music.js?v=21orbit13'
-import { answerBear } from './bears.js?v=21orbit13'
-import { links, relayHosted } from './links.js?v=21orbit13'
-import { effects } from './sound.js?v=21orbit13'
-import { incoming } from './call.js?v=21orbit13'
-import { wrapGifts } from './gifting.js?v=21orbit13'
-import { createAlbum } from './album.js?v=21orbit13'
-import { createStage } from './stage.js?v=21orbit13'
-import { makeChat, profile } from './chat.js?v=21orbit13'
-import { createContact } from './contact.js?v=21orbit13'
-import { createVoice } from './voice.js?v=21orbit13'
-import { activityFor, tick, conversation } from './life.js?v=21orbit13'
-import { icon } from './icons.js?v=21orbit13'
-import { fresh, adjust, emotions, visible, prepare, recall } from './core.js?v=21orbit13'
-import { save, listProfiles, loadProfile, newProfile, deleteProfile, clearProfile } from './storage.js?v=21orbit13'
-import { respond } from './persona.js?v=21orbit13'
-import { createDaily } from './daily.js?v=21orbit13'
+﻿import {makeRoom} from './room.js?v=21orbit14'
+import { connectPanel } from './connect.js?v=21orbit14'
+import { roomSettings,paperSettings,profilePage,paperNotes,callLog } from './letter.js?v=21orbit14'
+import { soundtrack } from './music.js?v=21orbit14'
+import { answerBear } from './bears.js?v=21orbit14'
+import { links, relayHosted } from './links.js?v=21orbit14'
+import { effects } from './sound.js?v=21orbit14'
+import { incoming } from './call.js?v=21orbit14'
+import { wrapGifts } from './gifting.js?v=21orbit14'
+import { createAlbum } from './album.js?v=21orbit14'
+import { createStage } from './stage.js?v=21orbit14'
+import { makeChat, profile } from './chat.js?v=21orbit14'
+import { createContact } from './contact.js?v=21orbit14'
+import { createVoice } from './voice.js?v=21orbit14'
+import { activityFor, tick, conversation } from './life.js?v=21orbit14'
+import { icon } from './icons.js?v=21orbit14'
+import { fresh, adjust, emotions, visible, prepare, recall } from './core.js?v=21orbit14'
+import { save, listProfiles, loadProfile, newProfile, deleteProfile, clearProfile } from './storage.js?v=21orbit14'
+import { respond } from './persona.js?v=21orbit14'
+import { createDaily } from './daily.js?v=21orbit14'
 const $ = (id) => document.getElementById(id)
 const stats = [
   ['好感', 'heart', '#d88487'],
@@ -712,17 +712,25 @@ const entryMusic = (() => {
   document.body.append(a)
   return a
 })()
+// iOS/Safari 只认 click/touchend 这类“完成”手势，pointerdown 常常放行不了；
+// 所以四种事件都试，直到真的播起来才撤监听。
+const entryMusicEvents = ['pointerdown', 'touchend', 'click', 'keydown']
+let entryMusicKick = true
+function stopEntryMusicKick() {
+  entryMusicKick = false
+  for (const ev of entryMusicEvents) document.removeEventListener(ev, kickEntryMusic, true)
+}
 function kickEntryMusic() {
-  document.removeEventListener('pointerdown', kickEntryMusic, true)
-  document.removeEventListener('keydown', kickEntryMusic, true)
+  if (!entryMusicKick) return
   try {
     entryMusic.volume = Math.min(1, (s.volume ?? 40) * 0.009)
     const p = entryMusic.play()
-    if (p?.catch) p.catch(() => {})
+    if (p?.then) {
+      p.then(() => stopEntryMusicKick()).catch(() => {})
+    } else stopEntryMusicKick()
   } catch {}
 }
-document.addEventListener('pointerdown', kickEntryMusic, true)
-document.addEventListener('keydown', kickEntryMusic, true)
+for (const ev of entryMusicEvents) document.addEventListener(ev, kickEntryMusic, true)
 
 // 每次进入游戏都先选“自定义”或“选择存档”。每份存档各自独立，存在本机。
 function openEntryGate() {
@@ -739,6 +747,7 @@ function openEntryGate() {
     const finish = (value) => {
       if (done) return
       done = true
+      stopEntryMusicKick()
       intro.classList.remove('atGate')
       gate.hidden = true
       saves.hidden = true
@@ -1025,8 +1034,9 @@ const wakeMusic = () => {
     music.play()
   } catch {}
 }
-window.addEventListener('pointerdown', wakeMusic, { once: true, capture: true })
-window.addEventListener('keydown', wakeMusic, { once: true })
+for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) {
+  window.addEventListener(ev, wakeMusic, { once: true, capture: true })
+}
 document.body.classList.remove('booting')
 // 进书房后后台预热故事音频：BGM（1.4MB）、雨声、来电铃声。等玩家点进阅读器时
 // 这些已在浏览器缓存里，故事一打开就有声音，不会卡在音频下载上。

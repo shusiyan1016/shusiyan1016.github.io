@@ -1,4 +1,4 @@
-﻿import { RAIN } from './rain-story-data.js?v=21orbit13'
+﻿import { RAIN } from './rain-story-data.js?v=21orbit14'
 
 /* 《一把伞的距离》阅读器（卡2）。只负责故事本身：
    - 对白磨砂框 / 星夜金边场景 / 分支选项 / 记录回看
@@ -516,7 +516,9 @@ export function openRainReader({ s, persist, onFinish, music } = {}) {
   dialog.showModal()
   // 在打开阅读器的这次点击里立刻起音乐，别等首图加载完；浏览器才更愿意放行。
   audio.start()
-  dialog.addEventListener('pointerdown', () => audio.start(), { once: true, capture: true })
+  for (const ev of ['pointerdown', 'touchend', 'click']) {
+    dialog.addEventListener(ev, () => audio.start(), { once: true, capture: true })
+  }
   updateMusic()
   state.log = []
   state.node = RAIN.main.start

@@ -1,4 +1,4 @@
-﻿import { links } from './links.js?v=21orbit13'
+﻿import { links } from './links.js?v=21orbit14'
 export function soundtrack(s, save, notify) {
   // 复用入场页已经起播的 #themeMusic，避免异步启动被浏览器自动播放策略拦截。
   const audio = document.getElementById('themeMusic') || new Audio()
@@ -51,6 +51,12 @@ export function soundtrack(s, save, notify) {
   if (!s.musicFixed) {
     if (s.music === false) s.music = true
     s.musicFixed = true
+    save()
+  }
+  // 又一轮“主页没有音乐”：若之前把书房音乐关过，本版再一次性恢复为开。
+  if (!s.homeMusicForce) {
+    s.music = true
+    s.homeMusicForce = true
     save()
   }
   function resolve() {
