@@ -1,5 +1,5 @@
-﻿import { RAIN } from './rain-story-data.js?v=21orbit4'
-import { icon } from './icons.js?v=21orbit4'
+﻿import { RAIN } from './rain-story-data.js?v=21orbit5'
+import { icon } from './icons.js?v=21orbit5'
 
 /* 卡2 次日视频来电。故事结束后回到书房自动弹出，复用游戏原生来电外壳 + 预设镜头。
    未接听不发尾信；完整看到第 08 轮挂断才按“选择二”发一条短信。 */
@@ -151,7 +151,7 @@ export function startRainCall({ s, persist, toast, onDone, mode = 'incoming' } =
     if (state.closed) return
     state.closed = true
     clearInterval(tick)
-    if (result !== 'completed') audio.play('hang')
+    audio.play('hang')
     audio.stop()
     if (result === 'completed') {
       s.rainStory.videoDone = true
