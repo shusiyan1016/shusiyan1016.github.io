@@ -1,17 +1,17 @@
-﻿import { ribbon, labeled, decorate, saveAppearance, pagination, albumStrip, toggleRow, glyph } from './collection.js?v=21orbit10'
-import {icon} from './icons.js?v=21orbit10'
-import { effects } from './sound.js?v=21orbit10'
-import { inspectCard } from './foil.js?v=21orbit10'
-import { pauseReply } from './intent.js?v=21orbit10'
-import { adjust, privateTopic } from './core.js?v=21orbit10'
-import { respond } from './persona.js?v=21orbit10'
-import { storyInfo } from './story.js?v=21orbit10'
-import { createExhibit } from './exhibit.js?v=21orbit10'
-import { createArchive } from './archive.js?v=21orbit10'
-import { openRainReader } from './rain-story.js?v=21orbit10'
-import { startRainCall } from './rain-call.js?v=21orbit10'
-import { rainSmsGroups, rainCallCard } from './rain-phone.js?v=21orbit10'
-import { RAIN } from './rain-story-data.js?v=21orbit10'
+﻿import { ribbon, labeled, decorate, saveAppearance, pagination, albumStrip, toggleRow, glyph } from './collection.js?v=21orbit11'
+import {icon} from './icons.js?v=21orbit11'
+import { effects } from './sound.js?v=21orbit11'
+import { inspectCard } from './foil.js?v=21orbit11'
+import { pauseReply } from './intent.js?v=21orbit11'
+import { adjust, privateTopic } from './core.js?v=21orbit11'
+import { respond } from './persona.js?v=21orbit11'
+import { storyInfo } from './story.js?v=21orbit11'
+import { createExhibit } from './exhibit.js?v=21orbit11'
+import { createArchive } from './archive.js?v=21orbit11'
+import { openRainReader } from './rain-story.js?v=21orbit11'
+import { startRainCall } from './rain-call.js?v=21orbit11'
+import { rainSmsGroups, rainCallCard } from './rain-phone.js?v=21orbit11'
+import { RAIN } from './rain-story-data.js?v=21orbit11'
 
 // 卡2 的朋友圈动态：试玩版用 F01 +「两条小鱼~」+ 第二组评论；只放朋友圈，不占相册。
 const RAIN_MOMENT = {
@@ -167,6 +167,13 @@ export function createAlbum(s, { stage, $, open, persist, toast, avatar, remote,
   if (s.rainStory.music === false && !s.rainStory.musicPolicyFixed) {
     s.rainStory.music = true
     s.rainStory.musicPolicyFixed = true
+    persist?.()
+  }
+  // 又一轮反馈“故事没有声音”：若此前在阅读器里点过静音，本版一次性恢复为开。
+  // 之后玩家仍可点右上角「音乐 / 静音」自行关闭。
+  if (!s.rainStory.storyMusicFix) {
+    s.rainStory.music = true
+    s.rainStory.storyMusicFix = true
     persist?.()
   }
   let category = '全部',

@@ -1,23 +1,23 @@
-import {makeRoom} from './room.js?v=21orbit10'
-import { connectPanel } from './connect.js?v=21orbit10'
-import { roomSettings,paperSettings,profilePage,paperNotes,callLog } from './letter.js?v=21orbit10'
-import { soundtrack } from './music.js?v=21orbit10'
-import { answerBear } from './bears.js?v=21orbit10'
-import { links, relayHosted } from './links.js?v=21orbit10'
-import { effects } from './sound.js?v=21orbit10'
-import { incoming } from './call.js?v=21orbit10'
-import { wrapGifts } from './gifting.js?v=21orbit10'
-import { createAlbum } from './album.js?v=21orbit10'
-import { createStage } from './stage.js?v=21orbit10'
-import { makeChat, profile } from './chat.js?v=21orbit10'
-import { createContact } from './contact.js?v=21orbit10'
-import { createVoice } from './voice.js?v=21orbit10'
-import { activityFor, tick, conversation } from './life.js?v=21orbit10'
-import { icon } from './icons.js?v=21orbit10'
-import { fresh, adjust, emotions, visible, prepare, recall } from './core.js?v=21orbit10'
-import { save, listProfiles, loadProfile, newProfile, deleteProfile, clearProfile } from './storage.js?v=21orbit10'
-import { respond } from './persona.js?v=21orbit10'
-import { createDaily } from './daily.js?v=21orbit10'
+﻿import {makeRoom} from './room.js?v=21orbit11'
+import { connectPanel } from './connect.js?v=21orbit11'
+import { roomSettings,paperSettings,profilePage,paperNotes,callLog } from './letter.js?v=21orbit11'
+import { soundtrack } from './music.js?v=21orbit11'
+import { answerBear } from './bears.js?v=21orbit11'
+import { links, relayHosted } from './links.js?v=21orbit11'
+import { effects } from './sound.js?v=21orbit11'
+import { incoming } from './call.js?v=21orbit11'
+import { wrapGifts } from './gifting.js?v=21orbit11'
+import { createAlbum } from './album.js?v=21orbit11'
+import { createStage } from './stage.js?v=21orbit11'
+import { makeChat, profile } from './chat.js?v=21orbit11'
+import { createContact } from './contact.js?v=21orbit11'
+import { createVoice } from './voice.js?v=21orbit11'
+import { activityFor, tick, conversation } from './life.js?v=21orbit11'
+import { icon } from './icons.js?v=21orbit11'
+import { fresh, adjust, emotions, visible, prepare, recall } from './core.js?v=21orbit11'
+import { save, listProfiles, loadProfile, newProfile, deleteProfile, clearProfile } from './storage.js?v=21orbit11'
+import { respond } from './persona.js?v=21orbit11'
+import { createDaily } from './daily.js?v=21orbit11'
 const $ = (id) => document.getElementById(id)
 const stats = [
   ['好感', 'heart', '#d88487'],
@@ -27,6 +27,7 @@ const stats = [
 
 let noteFilter = 0
 let parcel, daily, album, voice, chat, stage
+const audioPrewarm = []
 function remote() {
   return links.active
 }
@@ -1027,6 +1028,22 @@ const wakeMusic = () => {
 window.addEventListener('pointerdown', wakeMusic, { once: true, capture: true })
 window.addEventListener('keydown', wakeMusic, { once: true })
 document.body.classList.remove('booting')
+// 进书房后后台预热故事音频：BGM（1.4MB）、雨声、来电铃声。等玩家点进阅读器时
+// 这些已在浏览器缓存里，故事一打开就有声音，不会卡在音频下载上。
+setTimeout(() => {
+  for (const src of [
+    'assets/rain/audio/bgm-story.mp3',
+    'assets/rain/audio/rain.mp3',
+    'assets/rain/audio/ring.mp3',
+  ]) {
+    try {
+      const a = new Audio(src)
+      a.preload = 'auto'
+      a.load()
+      audioPrewarm.push(a)
+    } catch {}
+  }
+}, 1500)
 
 window.addEventListener('pageshow', (e) => {
   if (e.persisted) {

@@ -1,5 +1,5 @@
-﻿import { RAIN } from './rain-story-data.js?v=21orbit10'
-import { icon } from './icons.js?v=21orbit10'
+﻿import { RAIN } from './rain-story-data.js?v=21orbit11'
+import { icon } from './icons.js?v=21orbit11'
 
 /* 卡2 次日视频来电。故事结束后回到书房自动弹出。
    接通后的界面直接复用游戏原生通话（#story .nightCall / .talkLayer / .said / .controls）：
@@ -32,10 +32,10 @@ const mmss = (ms) => {
 }
 
 function makeAudio(musicOn = true) {
-  const ring = new Audio(AUDIO + 'ring.wav')
+  const ring = new Audio(AUDIO + 'ring.mp3')
   ring.loop = true
   ring.volume = 0.42
-  const rain = new Audio(AUDIO + 'rain.wav')
+  const rain = new Audio(AUDIO + 'rain.mp3')
   rain.loop = true
   rain.volume = 0.13
   const bgm = new Audio(AUDIO + 'bgm-story.mp3')

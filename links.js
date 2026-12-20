@@ -1,5 +1,5 @@
-﻿import {message,moods} from './writing.js?v=21orbit10'
-import {readReply, responseError, safeError, ServiceError} from './stream.js?v=21orbit10'
+﻿import {message,moods} from './writing.js?v=21orbit11'
+import {readReply, responseError, safeError, ServiceError} from './stream.js?v=21orbit11'
 // 公共演示可由站点所有者在 relay-config.js 里填写中继地址（例如 Netlify Function）。
 // 密钥只存在中继环境变量里；public/ 永远不保存任何真实密钥。
 const relayOrigin = String(globalThis.SHUNIAN_RELAY || '').replace(/\/$/, '')

@@ -1,4 +1,4 @@
-import { links } from './links.js?v=21orbit10'
+﻿import { links } from './links.js?v=21orbit11'
 export function soundtrack(s, save, notify) {
   // 复用入场页已经起播的 #themeMusic，避免异步启动被浏览器自动播放策略拦截。
   const audio = document.getElementById('themeMusic') || new Audio()

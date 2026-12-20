@@ -1,4 +1,4 @@
-﻿import { RAIN } from './rain-story-data.js?v=21orbit10'
+﻿import { RAIN } from './rain-story-data.js?v=21orbit11'
 
 /* 卡2 的短信不再单独开「短信」页，而是放回手机「消息」里，和树年的对话接在一起。
    每条消息由玩家点一下出现一条；视频记录与尾信也在这条对话里。 */

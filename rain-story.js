@@ -1,4 +1,4 @@
-﻿import { RAIN } from './rain-story-data.js?v=21orbit10'
+﻿import { RAIN } from './rain-story-data.js?v=21orbit11'
 
 /* 《一把伞的距离》阅读器（卡2）。只负责故事本身：
    - 对白磨砂框 / 星夜金边场景 / 分支选项 / 记录回看
@@ -59,7 +59,7 @@ function preloadRainAssets() {
       preloadKeep.push(img)
     }
     try {
-      const ring = new Audio(AUDIO + 'ring.wav')
+      const ring = new Audio(AUDIO + 'ring.mp3')
       ring.preload = 'auto'
       preloadKeep.push(ring)
     } catch {}
@@ -70,7 +70,7 @@ function createAudio(s, persist) {
   const bgm = new Audio(AUDIO + 'bgm-story.mp3')
   bgm.loop = true
   bgm.volume = 0.3
-  const rain = new Audio(AUDIO + 'rain.wav')
+  const rain = new Audio(AUDIO + 'rain.mp3')
   rain.loop = true
   rain.volume = 0.16
   const pool = {}
